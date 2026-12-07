@@ -1,4 +1,18 @@
 services:
+  backend:
+    build: .
+    command: npm run dev
+    volumes:
+      - ./backend:/usr/app
+      - /usr/app/node_modules
+    ports:
+      - "3000:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://username:password@database:5432/username
+
   database:
     image: postgres:latest
     ports:
@@ -6,5 +20,13 @@ services:
     env_file:
       - .env
     volumes:
-      - ./db-data/:/var/lib/postgresql
-      - ./init-scripts/:/docker-entrypoint-initdb.d/
+      - postgres_data:/var/lib/postgresql
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
