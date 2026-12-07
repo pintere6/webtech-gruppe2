@@ -20,6 +20,3 @@ Wenn man wieder auf das Repository online geht müsste ein Feld mit Pull-Request
 git switch <nachname>
 git rebase Main
 ```
-
-
-test test test
