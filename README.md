@@ -22,12 +22,21 @@ git push
 ```
 Wenn man wieder auf das Repository online geht müsste ein Feld mit Pull-Requests auftauchen. Bitte dann irgendwen anderes zumm Durchschauen assignen und Pull-Request abschicken. Der der Assigned ist muss den Code durchschauen und freigeben, dann wird es erst ins Main gepusht
 
+## Docker installieren
+```bash
+sudo apt install docker.io
+sudo apt install docker-compose-v2
+```
+
 ## Rootless Docker
 ```bash
 sudo usermod -aG docker $USER
 newgrp docker
 ```
-
+## Container starten
+```bash
+docker compose up
+```
 
 ## Projekt 
 ### Common Functionalities
