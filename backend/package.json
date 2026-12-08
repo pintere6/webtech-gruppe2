@@ -2,10 +2,8 @@
   "name": "webtech-backend",
   "version": "1.0.0",
   "description": "Backend for Webtech Ticketsystem",
-  "main": "src/index.js",
-  "scripts": {
-    "start": "node src/index.js"
-  },
+  "main": "src/server.js",
+ 
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

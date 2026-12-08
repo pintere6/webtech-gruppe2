@@ -1,7 +1,6 @@
 services:
   backend:
-    build: .
-    command: npm run dev
+    build: ./backend
     volumes:
       - ./backend:/usr/app
       - /usr/app/node_modules
@@ -10,13 +9,12 @@ services:
     depends_on:
       database:
         condition: service_healthy
-    environment:
-      DATABASE_URL: postgresql://username:password@database:5432/username
+   
 
   database:
     image: postgres:latest
     ports:
-      - "5432:5432"
+      - "5432"
     env_file:
       - .env
     volumes:
