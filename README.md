@@ -2,20 +2,14 @@
 ## Setup für Teammitglieder
 ```bash
 git clone https://github.com/pintere6/webtech-gruppe2.git
-git switch <nachname>
+git switch -c <featurename>
 ```
 
-## Branches mit Main updaten
-Bevor man irgendwas macht soll man das ausführen
-```bash
-git switch <nachname>
-git merge main
-```
 
 ## Hochpushen
 Wichtig bitte nicht direkt ins Main pushen
 ```bash
-git switch <nachname>
+git switch -c <featurname>
 git add .
 git commit -m 'sinnvolle Message'
 git push
@@ -33,6 +27,7 @@ sudo apt install docker-compose-v2
 sudo usermod -aG docker $USER
 newgrp docker
 ```
+
 ## Container starten
 ```bash
 docker compose up
@@ -57,7 +52,7 @@ Groups with 3 students – Implement the following roles and still deliver a ful
 system:
 -  Client (Pinter)
 -  Manager
-- Service Owner
+-  Service Owner
 
 #### Manager Module
 - **Dashboard**
