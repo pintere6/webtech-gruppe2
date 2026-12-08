@@ -9,7 +9,7 @@ git switch <nachname>
 Bevor man irgendwas macht soll man das ausführen
 ```bash
 git switch <nachname>
-git rebase Main
+git merge main
 ```
 
 ## Hochpushen
