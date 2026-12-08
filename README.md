@@ -55,8 +55,8 @@ All team members share responsibility for the shared foundation used by every ro
 ### Rollen
 Groups with 3 students – Implement the following roles and still deliver a fully functional
 system:
-– Client (Pinter)
-– Manager
+-  Client (Pinter)
+-  Manager
 - Service Owner
 
 #### Manager Module
