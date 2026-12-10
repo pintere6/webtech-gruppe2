@@ -30,8 +30,17 @@ newgrp docker
 
 ## Container starten
 ```bash
-docker compose up
+docker compose down -v # Um alte daten zu löschen
+docker compose up --build # Neu builden
 ```
+
+## Alte Builds entfernen
+```bash
+docker builder prune
+```
+
+## Info zu Angula fetch Anweisung
+Als Urlbasis `/api` nutzen. Beipsiel steht in `frontend/src/app/app.ts` drin. Wichtig für den fetch zum Backend Container ist die `frontend/proxy.conf.json` Datei
 
 ## Projekt 
 ### Common Functionalities
