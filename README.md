@@ -60,8 +60,8 @@ All team members share responsibility for the shared foundation used by every ro
 Groups with 3 students – Implement the following roles and still deliver a fully functional
 system:
 -  Client (Pinter)
--  Manager
--  Service Owner
+-  Manager (Hautz)
+-  Service Owner (Mayer)
 
 #### Manager Module
 - **Dashboard**
