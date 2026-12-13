@@ -42,6 +42,9 @@ docker builder prune
 ## Info zu Angula fetch Anweisung
 Als Urlbasis `/api` nutzen. Beipsiel steht in `frontend/src/app/app.ts` drin. Wichtig für den fetch zum Backend Container ist die `frontend/proxy.conf.json` Datei
 
+## Database Schema
+![Database Schema](planning/database.drawio.svg)
+
 ## Projekt 
 ### Common Functionalities
 All team members share responsibility for the shared foundation used by every role. It contributes **20%** to the project grade.
