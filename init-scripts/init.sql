@@ -151,9 +151,9 @@ CREATE TABLE rating (
 );
 -- 1. address
 INSERT INTO address (country, province, street, house_nr, room_nr, floor) VALUES
-('AT', 'Kärnten', 'Mittagskogelweg', '12', Null, Null),
+('AT', 'Kärnten', 'Mittagskogelweg', '12', NULL, NULL),
 ('AT', 'Kärnten', 'Spittaler Straße', '10', NULL, 1),
-('AT', 'Kärnten', 'St. Martiner Straße', '30', Null, Null);
+('AT', 'Kärnten', 'St. Martiner Straße', '30', NULL, NULL);
 
 
 -- 2. security_question
