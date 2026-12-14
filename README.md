@@ -49,7 +49,7 @@ Als Urlbasis `/api` nutzen. Beipsiel steht in `frontend/src/app/app.ts` drin. Wi
 ![Database Schema](planning/database.drawio.svg)
 Standard User Passwörter
   - elpinter@edu.aau.at:password2
-  - damayer@edu.aau.at:password1
+  - danielmay@edu.aau.at:password1
   - jhautz@edu.aau.at:password3
 ## Projekt 
 ### Common Functionalities

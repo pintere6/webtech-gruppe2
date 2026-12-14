@@ -3,168 +3,168 @@ CREATE DATABASE ticketSystem;
 ALTER DATABASE ticketSystem SET timezone TO 'Europe/Vienna';
 
 -- Enums
-create type states as enum ('NEW', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED');
-create type priorities as enum ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL');
-create type roles as enum ('CLIENT', 'MANAGER', 'SERVICE_OWNER');
+CREATE type states AS ENUM ('NEW', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED');
+CREATE type priorities AS ENUM ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL');
+CREATE type roles AS ENUM ('CLIENT', 'MANAGER', 'SERVICE_OWNER');
 
--- Tables
-create table address (
-    id serial primary key,
-    country varchar(100) not null,
-    province varchar(100) not null,
-    street varchar(100) not null,
-    house_nr varchar(5) not null,
-    room_nr varchar(10),
-    floor int
+-- TABLEs
+CREATE TABLE address (
+    id SERIAL PRIMARY KEY,
+    country VARCHAR(2) NOT NULL,
+    province VARCHAR(100) NOT NULL,
+    street VARCHAR(100) NOT NULL,
+    house_nr VARCHAR(5) NOT NULL,
+    room_nr VARCHAR(10),
+    floor INT
 );
 
-create table security_question (
-    id serial primary key,
-    question_text text not null
+CREATE TABLE security_question (
+    id SERIAL PRIMARY KEY,
+    question_TEXT TEXT NOT NULL
 );
 
-create table users (
-    id serial primary key,
-    email varchar(100) unique not null,
-    hashed_pw varchar(255) not null, 
-    role roles not null default 'CLIENT',
-    created_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
-    firstname varchar(100) not null,
-    lastname varchar(100) not null,
-    address_id int,
-    constraint fk_address
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    hashed_pw VARCHAR(255) NOT NULL, 
+    role roles NOT NULL default 'CLIENT',
+    created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    firstname VARCHAR(100) NOT NULL,
+    lastname VARCHAR(100) NOT NULL,
+    address_id INT,
+    CONSTRAINT fk_address
         foreign key (address_id)
-        references address (id)
-        on delete set null
+        REFERENCES address (id)
+        ON DELETE SET NULL
 );
 
-create table service_category (
-    id serial primary key, 
-    title varchar(100) not null unique,
-    description text
+CREATE TABLE service_category (
+    id SERIAL PRIMARY KEY, 
+    title VARCHAR(100) NOT NULL unique,
+    description TEXT
 );
 
 
-create table user_question (
-    user_id int not null,
-    question_id int not null,
-    correct_answer varchar(255) not null,
-    primary key (user_id, question_id),
-    constraint fk_uq_user
-        foreign key (user_id)
-        references users (id)
-        on delete cascade,
-    constraint fk_uq_question
-        foreign key (question_id)
-        references security_question (id)
-        on delete restrict
+CREATE TABLE user_question (
+    user_id INT NOT NULL,
+    question_id INT NOT NULL,
+    correct_answer VARCHAR(255) NOT NULL,
+    PRIMARY KEY (user_id, question_id),
+    CONSTRAINT fk_uq_user
+        FOREIGN KEY (user_id)
+        REFERENCES users (id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_uq_question
+        FOREIGN KEY (question_id)
+        REFERENCES security_question (id)
+        ON DELETE RESTRICT
 );
 
-create table service (
-    id serial primary key,
-    owner_id int not null,
-    category_id int,
-    name varchar(150) not null,
-    description text,
-    priority priorities not null default 'LOW',
-    price decimal(10, 2) not null,
-    available boolean not null default true,
-    visible boolean not null default true,
-    created_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
-    constraint fk_service_owner
-        foreign key (owner_id)
-        references users (id)
-        on delete restrict,
-    constraint fk_service_category
-        foreign key (category_id)
-        references service_category (id)
-        on delete set null
+CREATE TABLE service (
+    id SERIAL PRIMARY KEY,
+    owner_id INT NOT NULL,
+    category_id INT,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    priority priorities NOT NULL default 'LOW',
+    price decimal(10, 2) NOT NULL,
+    available boolean NOT NULL default true,
+    visible boolean NOT NULL default true,
+    created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    CONSTRAINT fk_service_owner
+        FOREIGN KEY (owner_id)
+        REFERENCES users (id)
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_service_category
+        FOREIGN KEY (category_id)
+        REFERENCES service_category (id)
+        ON DELETE SET NULL
 );
 
-create table ticket (
-    id serial primary key,
-    service_id int not null,
-    client_id int not null,
-    title varchar(200) not null,
-    description text not null,
-    priority priorities not null default 'LOW',
-    status states not null default 'NEW',
-    reason text,
-    resolve_summary text,
-    created_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
-    updated_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
-    constraint fk_ticket_service
-        foreign key (service_id)
-        references service (id)
-        on delete set null,
-    constraint fk_ticket_client
-        foreign key (client_id)
-        references users (id)
-        on delete set null
+CREATE TABLE ticket (
+    id SERIAL PRIMARY KEY,
+    service_id INT,
+    client_id INT,
+    title VARCHAR(200) NOT NULL,
+    description TEXT NOT NULL,
+    priority priorities NOT NULL default 'LOW',
+    status states NOT NULL default 'NEW',
+    reason TEXT,
+    resolve_summary TEXT,
+    created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    updated_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    CONSTRAINT fk_ticket_service
+        FOREIGN KEY (service_id)
+        REFERENCES service (id)
+        ON DELETE SET NULL,
+    CONSTRAINT fk_ticket_client
+        FOREIGN KEY (client_id)
+        REFERENCES users (id)
+        ON DELETE SET NULL
 );
 
-create table ticket_state_change (
-    id serial primary key,
-    ticket_id int not null,
-    changed_by_id int,
-    old_status states not null,
-    new_status states not null,
-    notes text,
-    updated_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
-    constraint fk_tsc_ticket
-        foreign key (ticket_id)
-        references ticket (id)
-        on delete restrict,
-    constraint fk_tsc_user
-        foreign key (changed_by_id)
-        references users (id)
-        on delete set null
+CREATE TABLE ticket_state_change (
+    id SERIAL PRIMARY KEY,
+    ticket_id INT NOT NULL,
+    changed_by_id INT,
+    old_status states NOT NULL,
+    new_status states NOT NULL,
+    notes TEXT,
+    updated_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    CONSTRAINT fk_tsc_ticket
+        FOREIGN KEY (ticket_id)
+        REFERENCES ticket (id)
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_tsc_user
+        FOREIGN KEY (changed_by_id)
+        REFERENCES users (id)
+        ON DELETE SET NULL
 );
 
-create table work_log (
-    id serial primary key,
-    ticket_id int not null,
-    time_spent decimal(10,2) not null,
-    material text,
-    created_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
-    constraint fk_worklog_ticket
-        foreign key (ticket_id)
-        references ticket (id)
-        on delete restrict
+CREATE TABLE work_log (
+    id SERIAL PRIMARY KEY,
+    ticket_id INT NOT NULL,
+    time_spent decimal(10,2) NOT NULL,
+    material TEXT,
+    created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    CONSTRAINT fk_worklog_ticket
+        FOREIGN KEY (ticket_id)
+        REFERENCES ticket (id)
+        ON DELETE RESTRICT
 );
 
-create table rating (
-    service_id int not null,
-    client_id int not null,
-    rating int not null check (rating >= 1 and rating <= 5),
-    message text,
-    created_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
-    primary key (service_id, client_id),
-    constraint fk_rating_service
-        foreign key (service_id)
-        references service (id)
-        on delete cascade,
-    constraint fk_rating_client
-        foreign key (client_id)
-        references users (id)
-        on delete cascade
+CREATE TABLE rating (
+    service_id INT NOT NULL,
+    client_id INT NOT NULL,
+    rating INT NOT NULL check (rating >= 1 and rating <= 5),
+    message TEXT,
+    created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    PRIMARY KEY (service_id, client_id),
+    CONSTRAINT fk_rating_service
+        FOREIGN KEY (service_id)
+        REFERENCES service (id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_rating_client
+        FOREIGN KEY (client_id)
+        REFERENCES users (id)
+        ON DELETE CASCADE
 );
 -- 1. address
 INSERT INTO address (country, province, street, house_nr, room_nr, floor) VALUES
-('Österreich', 'Kärnten', 'Mittagskogelweg', '12', Null, Null),
-('Österreich', 'Kärnten', 'Spittaler Straße', '10', NULL, 1),
-('Österreich', 'Kärnten', 'St. Martiner Straße', '30', Null, Null);
+('AT', 'Kärnten', 'Mittagskogelweg', '12', Null, Null),
+('AT', 'Kärnten', 'Spittaler Straße', '10', NULL, 1),
+('AT', 'Kärnten', 'St. Martiner Straße', '30', Null, Null);
 
 
 -- 2. security_question
-INSERT INTO security_question (question_text) VALUES
+INSERT INTO security_question (question_TEXT) VALUES
 ('Wie lautet der Name Ihres ersten Haustiers?'),
 ('In welcher Stadt wurden Sie geboren?');
 
 -- 3. users (1 Client, 1 Serviceowner)
 INSERT INTO users (email, hashed_pw, role, firstname, lastname, address_id) VALUES
-('elpinter@edu.aau.at', '6cf615d5bcaac778352a8f1f3360d23f02f34ec182e259897fd6ce485d7870d4', 'CLIENT', 'Elias', 'Pinter', 1),
-('madaniel@edu.aau.at', '0b14d501a594442a01c6859541bcb3e8164d183d32937b851835442f69d5c94e', 'SERVICE_OWNER', 'Daniel', 'Mayer', 2),
+('elpINTer@edu.aau.at', '6cf615d5bcaac778352a8f1f3360d23f02f34ec182e259897fd6ce485d7870d4', 'CLIENT', 'Elias', 'PINTer', 1),
+('danielmay@edu.aau.at', '0b14d501a594442a01c6859541bcb3e8164d183d32937b851835442f69d5c94e', 'SERVICE_OWNER', 'Daniel', 'Mayer', 2),
 ('jhautz@edu.aau.at', '5906ac361a137e2d286465cd6588ebb5ac3f5ae955001100bc41577c3d751764', 'MANAGER', 'Jessica', 'Hautz', 3);
 
 
