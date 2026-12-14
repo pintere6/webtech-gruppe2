@@ -50,7 +50,7 @@ Als Urlbasis `/api` nutzen. Beipsiel steht in `frontend/src/app/app.ts` drin. Wi
 Standard User Passwörter
   - elpinter@edu.aau.at:password2
   - damayer@edu.aau.at:password1
-
+  - jhautz@edu.aau.at:password3
 ## Projekt 
 ### Common Functionalities
 All team members share responsibility for the shared foundation used by every role. It contributes **20%** to the project grade.

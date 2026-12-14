@@ -5,7 +5,7 @@ ALTER DATABASE ticketSystem SET timezone TO 'Europe/Vienna';
 -- Enums
 create type states as enum ('NEW', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED');
 create type priorities as enum ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL');
-create type roles as enum ('CLIENT', 'MANAGER', 'SERVICEOWNER');
+create type roles as enum ('CLIENT', 'MANAGER', 'SERVICE_OWNER');
 
 -- Tables
 create table address (
@@ -13,7 +13,7 @@ create table address (
     country varchar(100) not null,
     province varchar(100) not null,
     street varchar(100) not null,
-    house_nr varchar(10) not null,
+    house_nr varchar(5) not null,
     room_nr varchar(10),
     floor int
 );
@@ -26,7 +26,7 @@ create table security_question (
 create table users (
     id serial primary key,
     email varchar(100) unique not null,
-    hashed_pw varchar(256) not null, 
+    hashed_pw varchar(255) not null, 
     role roles not null default 'CLIENT',
     created_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
     firstname varchar(100) not null,
@@ -66,6 +66,7 @@ create table service (
     category_id int,
     name varchar(150) not null,
     description text,
+    priority priorities not null default 'LOW',
     price decimal(10, 2) not null,
     available boolean not null default true,
     visible boolean not null default true,
@@ -123,7 +124,7 @@ create table ticket_state_change (
 create table work_log (
     id serial primary key,
     ticket_id int not null,
-    time_spent int not null,
+    time_spent decimal(10,2) not null,
     material text,
     created_at bigint NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::bigint,
     constraint fk_worklog_ticket
@@ -151,7 +152,9 @@ create table rating (
 -- 1. address
 INSERT INTO address (country, province, street, house_nr, room_nr, floor) VALUES
 ('Österreich', 'Kärnten', 'Mittagskogelweg', '12', Null, Null),
-('Österreich', 'Kärnten', 'Spittal', '10', NULL, 1);
+('Österreich', 'Kärnten', 'Spittaler Straße', '10', NULL, 1),
+('Österreich', 'Kärnten', 'St. Martiner Straße', '30', Null, Null);
+
 
 -- 2. security_question
 INSERT INTO security_question (question_text) VALUES
@@ -161,7 +164,9 @@ INSERT INTO security_question (question_text) VALUES
 -- 3. users (1 Client, 1 Serviceowner)
 INSERT INTO users (email, hashed_pw, role, firstname, lastname, address_id) VALUES
 ('elpinter@edu.aau.at', '6cf615d5bcaac778352a8f1f3360d23f02f34ec182e259897fd6ce485d7870d4', 'CLIENT', 'Elias', 'Pinter', 1),
-('damayer@edu.aau.at', '0b14d501a594442a01c6859541bcb3e8164d183d32937b851835442f69d5c94e', 'SERVICEOWNER', 'Daniel', 'Mayer', 2);
+('madaniel@edu.aau.at', '0b14d501a594442a01c6859541bcb3e8164d183d32937b851835442f69d5c94e', 'SERVICE_OWNER', 'Daniel', 'Mayer', 2),
+('jhautz@edu.aau.at', '5906ac361a137e2d286465cd6588ebb5ac3f5ae955001100bc41577c3d751764', 'MANAGER', 'Jessica', 'Hautz', 3);
+
 
 -- 4. service_category
 INSERT INTO service_category (title, description) VALUES
@@ -171,7 +176,8 @@ INSERT INTO service_category (title, description) VALUES
 -- 5. user_question
 INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
 (1, 1, 'Bello'),
-(2, 2, 'Graz');
+(2, 2, 'Graz'), 
+(3, 1, 'IDK');
 
 -- 6. service (erstellt von Serviceowner mit id = 2)
 INSERT INTO service (owner_id, category_id, name, description, price, available, visible) VALUES
