@@ -40,7 +40,7 @@ CREATE TABLE users (
 
 CREATE TABLE service_category (
     id SERIAL PRIMARY KEY, 
-    title VARCHAR(100) NOT NULL unique,
+    title VARCHAR(100) NOT NULL UNIQUE,
     description TEXT
 );
 
