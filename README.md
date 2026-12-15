@@ -31,6 +31,9 @@ newgrp docker
 ## Container starten
 ```bash
 docker compose down -v # Um alte daten zu löschen
+docker compose up # Neue DB Daten einspielen 
+
+# Nur machen, wenn configs sich geändert haben (z.B. package.json)
 docker compose up --build # Neu builden
 ```
 
@@ -44,7 +47,10 @@ Als Urlbasis `/api` nutzen. Beipsiel steht in `frontend/src/app/app.ts` drin. Wi
 
 ## Database Schema
 ![Database Schema](planning/database.drawio.svg)
-
+Standard User Passwörter
+  - elpinter@edu.aau.at:password2
+  - danielmay@edu.aau.at:password1
+  - jhautz@edu.aau.at:password3
 ## Projekt 
 ### Common Functionalities
 All team members share responsibility for the shared foundation used by every role. It contributes **20%** to the project grade.
