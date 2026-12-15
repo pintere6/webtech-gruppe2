@@ -3,9 +3,9 @@ CREATE DATABASE ticketSystem;
 ALTER DATABASE ticketSystem SET timezone TO 'Europe/Vienna';
 
 -- Enums
-CREATE type states AS ENUM ('NEW', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED');
-CREATE type priorities AS ENUM ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL');
-CREATE type roles AS ENUM ('CLIENT', 'MANAGER', 'SERVICE_OWNER');
+CREATE TYPE states AS ENUM ('NEW', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED');
+CREATE TYPE priorities AS ENUM ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL');
+CREATE TYPE roles AS ENUM ('CLIENT', 'MANAGER', 'SERVICE_OWNER');
 
 -- TABLEs
 CREATE TABLE address (
@@ -27,13 +27,13 @@ CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     email VARCHAR(100) UNIQUE NOT NULL,
     hashed_pw VARCHAR(255) NOT NULL, 
-    role roles NOT NULL default 'CLIENT',
+    role roles NOT NULL DEFAULT 'CLIENT',
     created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
     firstname VARCHAR(100) NOT NULL,
     lastname VARCHAR(100) NOT NULL,
     address_id INT,
     CONSTRAINT fk_address
-        foreign key (address_id)
+        FOREIGN KEY (address_id)
         REFERENCES address (id)
         ON DELETE SET NULL
 );
@@ -66,10 +66,10 @@ CREATE TABLE service (
     category_id INT,
     name VARCHAR(150) NOT NULL,
     description TEXT,
-    priority priorities NOT NULL default 'LOW',
+    priority priorities NOT NULL DEFAULT 'LOW',
     price decimal(10, 2) NOT NULL,
-    available boolean NOT NULL default true,
-    visible boolean NOT NULL default true,
+    available boolean NOT NULL DEFAULT true,
+    visible boolean NOT NULL DEFAULT true,
     created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
     CONSTRAINT fk_service_owner
         FOREIGN KEY (owner_id)
@@ -87,8 +87,8 @@ CREATE TABLE ticket (
     client_id INT,
     title VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
-    priority priorities NOT NULL default 'LOW',
-    status states NOT NULL default 'NEW',
+    priority priorities NOT NULL DEFAULT 'LOW',
+    status states NOT NULL DEFAULT 'NEW',
     reason TEXT,
     resolve_summary TEXT,
     created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
@@ -163,7 +163,7 @@ INSERT INTO security_question (question_TEXT) VALUES
 
 -- 3. users (1 Client, 1 Serviceowner)
 INSERT INTO users (email, hashed_pw, role, firstname, lastname, address_id) VALUES
-('elpINTer@edu.aau.at', '6cf615d5bcaac778352a8f1f3360d23f02f34ec182e259897fd6ce485d7870d4', 'CLIENT', 'Elias', 'PINTer', 1),
+('elpinter@edu.aau.at', '6cf615d5bcaac778352a8f1f3360d23f02f34ec182e259897fd6ce485d7870d4', 'CLIENT', 'Elias', 'Pinter', 1),
 ('danielmay@edu.aau.at', '0b14d501a594442a01c6859541bcb3e8164d183d32937b851835442f69d5c94e', 'SERVICE_OWNER', 'Daniel', 'Mayer', 2),
 ('jhautz@edu.aau.at', '5906ac361a137e2d286465cd6588ebb5ac3f5ae955001100bc41577c3d751764', 'MANAGER', 'Jessica', 'Hautz', 3);
 
