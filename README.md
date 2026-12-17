@@ -58,6 +58,8 @@ Standard User Passwörter
 | ------ | ----------------------------- | ---------------------------------------------------------- |
 | POST   | `/users/login`                | user login                                                 |
 | POST   | `/users`                      | create user                                                |
+| GET    | `/security-questions`         | get security questions                                     |
+| GET    | `/users/security-questions`   | get user id and assigned security question by email        |
 | GET    | `/users/:id`                  | get user info                                              |
 | PUT    | `/users/:id`                  | update user info                                           |
 | PATCH  | `/users/:id`                  | check answer, change password. answer hash in request body |
