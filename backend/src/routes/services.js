@@ -30,7 +30,7 @@ router.delete('/services/:id', async (req, res) => {
 });
 
 // get all categories
-router.get('/categories', async (req, res) => {
+router.get('services/categories', async (req, res) => {
     try {
         const response = await pool.query(
             `SELECT * FROM service_category sc`
