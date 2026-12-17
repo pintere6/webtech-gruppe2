@@ -54,27 +54,27 @@ Standard User Passwörter
 
 ## Backend Routes
 
-| Method | Endpoint                      | Description                          |
-| ------ | ----------------------------- | ------------------------------------ |
-| POST   | `/users/login`                | user login                           |
-| POST   | `/users`                      | create user                          |
-| GET    | `/users/:id`                  | get user info                        |
-| PUT    | `/users/:id`                  | update user info                     |
-| PATCH  | `/users/:id/:answerHash`      | check answer, change password        |
-| POST   | `/services`                   | create service                       |
-| GET    | `/services`                   | get all services                     |
-| PUT    | `/services/:id`               | update services                      |
-| DELETE | `/services/:id`               | delete services, set refs to null    |
-| GET    | `/categories`                 | get all service categories           |
-| POST   | `/tickets`                    | create ticket + history entry        |
-| GET    | `/tickets/:clientID`          | get all tickets from a client        |
-| GET    | `/tickets/:ownerID`           | get all tickets from a service owner |
-| PATCH  | `/tickets/:id/:state`         | update ticket state                  |
-| GET    | `/tickets/history/:id`        | get full ticket history              |
-| POST   | `/worklogs`                   | create work log                      |
-| POST   | `/ratings/:service/:clientID` | create rating                        |
-| PUT    | `/worklogs/:id`               | update work log                      |
-| GET    | `/ratings/:service`           | get all ratings for a service        |
+| Method | Endpoint                      | Description                                                |
+| ------ | ----------------------------- | ---------------------------------------------------------- |
+| POST   | `/users/login`                | user login                                                 |
+| POST   | `/users`                      | create user                                                |
+| GET    | `/users/:id`                  | get user info                                              |
+| PUT    | `/users/:id`                  | update user info                                           |
+| PATCH  | `/users/:id`                  | check answer, change password. answer hash in request body |
+| POST   | `/services`                   | create service                                             |
+| GET    | `/services`                   | get all services                                           |
+| PUT    | `/services/:id`               | update services                                            |
+| DELETE | `/services/:id`               | delete services, set refs to null                          |
+| GET    | `/categories`                 | get all service categories                                 |
+| POST   | `/tickets`                    | create ticket + history entry                              |
+| GET    | `/tickets/:clientID`          | get all tickets from a client                              |
+| GET    | `/tickets/:ownerID`           | get all tickets from a service owner                       |
+| PATCH  | `/tickets/:id/:state`         | update ticket state                                        |
+| GET    | `/tickets/history/:id`        | get full ticket history                                    |
+| POST   | `/worklogs`                   | create work log                                            |
+| POST   | `/ratings/:service/:clientID` | create rating                                              |
+| PUT    | `/worklogs/:id`               | update work log                                            |
+| GET    | `/ratings/:service`           | get all ratings for a service                              |
 
 
 ## Projekt 
