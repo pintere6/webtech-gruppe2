@@ -15,12 +15,25 @@ router.post('/users', async (req, res) => {
 // get user info
 router.get('/users/:id', async (req, res) => {
     try {
-        const result = await pool.query(
-            `SELECT id, email, role, created_at, firstname, lastname, address_id
+        let userInfo = await pool.query(
+            `SELECT u.email, u.role, u.created_at, u.firstname, u.lastname, u.address_id
             FROM users u WHERE u.id = $1`,
             [req.params.id]
         );
-        return res.status(200).json(result.rows[0]);
+        userInfo = userInfo.rows[0];
+
+        const userAddressResponse = await pool.query(
+            `SELECT a.country, a.province, a.street, a.house_nr, a.room_nr, floor
+            FROM address a
+            WHERE a.id = $1`,
+            [userInfo.address_id]
+        );
+
+        delete userInfo.address_id;
+        userInfo.address = userAddressResponse.rows[0];
+
+        return res.status(200).json(userInfo);
+
     } catch (err) {
         return res.status(500).json({error: "Database query failed: " + err.message})
     }
