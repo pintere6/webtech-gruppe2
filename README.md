@@ -67,8 +67,8 @@ Standard User Passwörter
 | DELETE | `/services/:id`               | delete services, set refs to null                          |
 | GET    | `/categories`                 | get all service categories                                 |
 | POST   | `/tickets`                    | create ticket + history entry                              |
-| GET    | `/tickets/:clientID`          | get all tickets from a client                              |
-| GET    | `/tickets/:ownerID`           | get all tickets from a service owner                       |
+| GET    | `/tickets/client/:clientID`   | get all tickets from a client                              |
+| GET    | `/tickets/owner/:ownerID`     | get all tickets from a service owner                       |
 | PATCH  | `/tickets/:id/:state`         | update ticket state                                        |
 | GET    | `/tickets/history/:id`        | get full ticket history                                    |
 | POST   | `/worklogs`                   | create work log                                            |
