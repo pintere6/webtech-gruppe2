@@ -8,7 +8,7 @@ router.post('/users/login', async (req, res) => {
     //res.status(501).json({error: "not yet implemented"});
 
     // input validation
-    const { email, password } = req.body ?? {};
+    const {email, password} = req.body ?? {};
 
     if (typeof email !== 'string' || email === '' || 
         typeof password !== 'string' || password === '') {
@@ -47,7 +47,71 @@ router.post('/users/login', async (req, res) => {
 
 // create user
 router.post('/users', async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+    //res.status(501).json({error: "not yet implemented"});
+
+    // input validation
+    const {email, password, firstname, lastname, question_id, answer} = req.body ?? {};
+
+    if (typeof email !== 'string' || email === '' ||
+        typeof password !== 'string' || password === '' ||
+        typeof firstname !== 'string' || firstname === '' ||
+        typeof lastname !== 'string' || lastname === '' ||
+        !Number.isInteger(question_id) || question_id <= 0 ||
+        typeof answer !== 'string' || answer === '') {
+
+        return res.status(400).json({error: 'All fields are required and must be valid!'}); 
+    }
+    
+    // validate field lengths
+    if (email.length > 100 || firstname.length > 100 || lastname.length > 100) {
+
+        return res.status(400).json({
+            error: 'Maximum number of characters exceeded!'
+        });
+    }
+
+    // validate password length
+    if (password.length < 6){
+        return res.status(400).json({error: "Password must be at least 6 characters long!"});
+    }
+
+    // db query
+    try {
+        const result = await pool.query(
+            `SELECT id
+            FROM users
+            WHERE email = $1`,
+            [email]
+        );
+
+        if (result.rows.length > 0) {
+            return res.status(409).json({error: 'Email already registered!'});
+        }
+
+        // hash password and security answer
+        const hashedPassword = await argon2.hash(password);
+        const hashedAnswer = await argon2.hash(answer);
+
+        // insert user
+        const newUser = await pool.query(
+            `INSERT INTO users (email, hashed_pw, firstname, lastname)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id`,
+            [email, hashedPassword, firstname, lastname]
+        );
+
+        // insert security answer
+        await pool.query(
+            `INSERT INTO user_question (user_id, question_id, correct_answer)
+            VALUES ($1, $2, $3)`,
+            [newUser.rows[0].id, question_id, hashedAnswer]
+        );
+        
+        return res.status(201).json({id: newUser.rows[0].id});
+
+    } catch (error) {
+        return res.status(500).json({error: 'Internal server error.'});
+    }
 });
 
 // get user info

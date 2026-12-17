@@ -175,9 +175,9 @@ INSERT INTO service_category (title, description) VALUES
 
 -- 5. user_question
 INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
-(1, 1, 'Bello'),
-(2, 2, 'Graz'), 
-(3, 1, 'IDK');
+(1, 1, '$argon2id$v=19$m=65536,t=3,p=4$M4umjE0gdKypXXM0c/j6Cw$HTf/Hd8w2jebKqJR8xokrXMoTYE5GVrfOQ3LucOnx6E'),
+(2, 2, '$argon2id$v=19$m=65536,t=3,p=4$cv9kHWRZL5cElutZx+ge7A$vYLVYA8n9LLgUGIOnva7+C3hqd3yRJIAxw+KVlYp7rw'), 
+(3, 1, '$argon2id$v=19$m=65536,t=3,p=4$jwKc5Z1821XsFAxL17Z55Q$54abZ5MnXCFwvrlU2qfzPpLQaM8b1SfH33qioVQrKIc');
 
 -- 6. service (erstellt von Serviceowner mit id = 2)
 INSERT INTO service (owner_id, category_id, name, description, price, available, visible) VALUES
