@@ -16,7 +16,8 @@ router.post('/users', async (req, res) => {
 router.get('/users/:id', async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT * FROM users u WHERE u.id = $1`,
+            `SELECT id, email, role, created_at, firstname, lastname, address_id
+            FROM users u WHERE u.id = $1`,
             [req.params.id]
         );
         return res.status(200).json(result.rows[0]);
