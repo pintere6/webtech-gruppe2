@@ -34,7 +34,7 @@ router.post('/services', async (req, res) => {
             
         }
         else {
-            res.status(400).json({ message: "Not all body elements are available" })
+            res.status(400).json({ message: "Not all body elements are available or correct" })
         }
     } catch (err) {
         console.log({ error: "Database query failed: " + err.message })
@@ -88,7 +88,7 @@ router.put('/services/:id', async (req, res) => {
 
             }
             else {
-                return res.status(400).json({ message: "Not all body elements are available" })
+                return res.status(400).json({ message: "Not all body elements are available or correct" })
             }
         } else {
             return res.status(404).json({ message: "Not found" })
