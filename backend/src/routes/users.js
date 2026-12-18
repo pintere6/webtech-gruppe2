@@ -8,7 +8,6 @@ const authenticateToken = require('../middlewares/auth');
 
 // user login
 router.post('/users/login', async (req, res) => {
-    //res.status(501).json({error: "not yet implemented"});
 
     // input validation
     const {email, password} = req.body ?? {};
@@ -28,11 +27,11 @@ router.post('/users/login', async (req, res) => {
                 [email]
         );
 
-        const user = result.rows[0];
-
-        if (!user) {
+        if (result.rowCount === 0) {
             return res.status(401).json({error: "Invalid email or password!"});
         }
+
+        const user = result.rows[0];
 
         // verify password
         const validPassword = await argon2.verify(user.hashed_pw, password);
@@ -57,7 +56,6 @@ router.post('/users/login', async (req, res) => {
 
 // create user
 router.post('/users', async (req, res) => {
-    //res.status(501).json({error: "not yet implemented"});
 
     // input validation
     const {email, password, firstname, lastname, question_id, answer} = req.body ?? {};
@@ -75,9 +73,7 @@ router.post('/users', async (req, res) => {
     // validate field lengths
     if (email.length > 100 || firstname.length > 100 || lastname.length > 100) {
 
-        return res.status(400).json({
-            error: 'Maximum number of characters exceeded!'
-        });
+        return res.status(400).json({error: 'Maximum number of characters exceeded!'});
     }
 
     // validate password length
@@ -94,7 +90,7 @@ router.post('/users', async (req, res) => {
             [email]
         );
 
-        if (result.rows.length > 0) {
+        if (result.rowCount > 0) {
             return res.status(409).json({error: 'Email already registered!'});
         }
 
@@ -161,7 +157,7 @@ router.get('/users/security-question', async (req, res) => {
             [email]
         );
 
-        if (result.rows.length === 0) {
+        if (result.rowCount === 0) {
             return res.status(404).json({error: 'Security question not found!'});
         }
 
@@ -212,7 +208,6 @@ router.put('/users/:id', authenticateToken, async (req, res) => {
 
 // reset password
 router.patch('/users/:id', async (req, res) => {
-    //res.status(501).json({error: "not yet implemented"});
 
     // input validation
     const id = Number(req.params.id);
@@ -242,11 +237,11 @@ router.patch('/users/:id', async (req, res) => {
             [id, question_id]
         );
 
-        const userQuestion = result.rows[0];
-
-        if (!userQuestion) {
+        if (result.rowCount === 0) {
             return res.status(401).json({error: 'Invalid security answer!'});
         }
+
+        const userQuestion = result.rows[0];
 
         // verify security answer
         const validAnswer = await argon2.verify(userQuestion.correct_answer, answer);
