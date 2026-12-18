@@ -28,6 +28,13 @@ sudo usermod -aG docker $USER
 newgrp docker
 ```
 
+## JWT Configuration
+
+Before starting the application, generate a JWT secret ONCE by running in the root directory
+```bash
+node -e "require('fs').writeFileSync('.env.local', 'JWT_SECRET=' + require('crypto').randomBytes(64).toString('hex'), {flag: 'wx'})"
+```
+
 ## Container starten
 ```bash
 docker compose down -v # Um alte daten zu löschen
