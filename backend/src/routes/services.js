@@ -3,6 +3,8 @@ const router = express.Router();
 const pool = require('../db');
 const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
+const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0;
+
 // create service
 router.post('/services', async (req, res) => {
     try {
@@ -57,6 +59,10 @@ router.get('/services', async (req, res) => {
 // update service
 router.put('/services/:id', async (req, res) => {
     try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).json({ message: "Invalid ID" });
+        }
+
         const user = await pool.query("SELECT id FROM service WHERE id=$1", [req.params.id]);
         if (user.rowCount != 0) {
             if (typeof req.body.name == "string" && req.body.name.trim() != ""
@@ -106,6 +112,10 @@ router.put('/services/:id', async (req, res) => {
 // delete service, set refs to null
 router.delete('/services/:id', async (req, res) => {
     try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).json({ message: "Invalid ID" });
+        }
+
         const response = await pool.query(`
         DELETE FROM service where id =$1 RETURNING *`,
             [req.params.id]);
@@ -121,7 +131,7 @@ router.delete('/services/:id', async (req, res) => {
     }
 });
 
-// get all categories
+// create category
 router.post('/services/categories', async (req, res) => {
     try {
         if (typeof req.body.title == "string" && req.body.title != "" && typeof req.body.desc == "string" && req.body.desc != "") {
@@ -155,6 +165,7 @@ router.post('/services/categories', async (req, res) => {
         return res.status(500).json({ error: "Internal Server error" });
     }
 });
+
 // get all categories
 router.get('/services/categories', async (req, res) => {
     try {
@@ -162,6 +173,64 @@ router.get('/services/categories', async (req, res) => {
             `SELECT * FROM service_category sc`
         );
         return res.status(200).json(response.rows);
+    } catch (err) {
+        console.log({ error: "Database query failed: " + err.message })
+        return res.status(500).json({ error: "Internal Server error" });
+    }
+});
+
+// update category
+router.put('/services/categories/:id', async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).json({ message: "Invalid ID" });
+        }
+
+        const category = await pool.query("SELECT id FROM service_category WHERE id=$1", [req.params.id]);
+        if (category.rowCount != 0) {
+            if (typeof req.body.title == "string" && req.body.title.trim() != "" &&
+                typeof req.body.desc == "string" && req.body.desc.trim() != "") {
+
+                const response = await pool.query(
+                    `UPDATE service_category 
+                    SET 
+                        title = $1, 
+                        description = $2
+                    WHERE id = $3;`,
+                    [req.body.title, req.body.desc, req.params.id]
+                );
+                return res.status(200).json({
+                    message: "successful",
+                    rowCount: response.rowCount
+                });
+            } else {
+                return res.status(400).json({ message: "title and desc are needed in the body" });
+            }
+        } else {
+            return res.status(404).json({ message: "Not found" });
+        }
+    } catch (err) {
+        console.log({ error: "Database query failed: " + err.message })
+        return res.status(500).json({ error: "Internal Server error" });
+    }
+});
+
+// delete category
+router.delete('/services/categories/:id', async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).json({ message: "Invalid ID" });
+        }
+
+        const response = await pool.query(
+            `DELETE FROM service_category WHERE id = $1 RETURNING *`,
+            [req.params.id]
+        );
+        if (response.rows.length != 0) {
+            return res.status(200).json(response.rows);
+        } else {
+            return res.status(404).json({ error: "Not found" });
+        }
     } catch (err) {
         console.log({ error: "Database query failed: " + err.message })
         return res.status(500).json({ error: "Internal Server error" });
