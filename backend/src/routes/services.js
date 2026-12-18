@@ -4,21 +4,24 @@ const pool = require('../db');
 const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0;
-
+function validateServiceBody(body) {
+    return (
+        typeof body.name === 'string' && body.name.trim() !== '' &&
+        typeof body.desc === 'string' && body.desc.trim() !== '' &&
+        typeof body.priority === 'string' &&
+        VALID_PRIORITIES.includes(body.priority.trim().toUpperCase()) &&
+        Number.isInteger(body.cID) && body.cID > 0 &&
+        typeof body.visible === 'boolean' &&
+        typeof body.available === 'boolean' &&
+        Number.isFinite(body.price) && body.price > 0 &&
+        Number.isInteger(body.oID) && body.oID > 0
+    );
+}
 // create service
 router.post('/services', async (req, res) => {
     try {
-        if (typeof req.body.name == "string" && req.body.name.trim() != ""
-            && typeof req.body.desc == "string" && req.body.desc.trim() != "" &&
-            typeof req.body.priority === 'string' &&
-            VALID_PRIORITIES.includes(req.body.priority.trim().toUpperCase())
-            && Number.isInteger(req.body.cID) && req.body.cID > 0 &&
-            typeof req.body.visible == "boolean" &&
-            typeof req.body.available == "boolean" &&
-            typeof req.body.price == "number" && req.body.price > 0
-            && Number.isInteger(req.body.oID) && req.body.oID > 0) {
-            const service = await pool.query("SELECT * FROM service where name=$1", [req.body.name]);
-            if (service.rowCount == 0) {
+        if (validateServiceBody(req.body)) {
+          
                 const response = await pool.query(
                     `INSERT INTO service(owner_id, category_id, name, description, priority, price, available, visible)
             values ($1, $2, $3, $4, $5, $6, $7, $8)`,
@@ -28,11 +31,7 @@ router.post('/services', async (req, res) => {
                     message: "successful",
                     rowCount: response.rowCount
                 });
-            } else {
-                res.status(409).json({
-                    "message": "Already exists, please update it instead."
-                });
-            }
+            
         }
         else {
             res.status(400).json({ message: "Not all body elements are available" })
@@ -65,15 +64,7 @@ router.put('/services/:id', async (req, res) => {
 
         const user = await pool.query("SELECT id FROM service WHERE id=$1", [req.params.id]);
         if (user.rowCount != 0) {
-            if (typeof req.body.name == "string" && req.body.name.trim() != ""
-                && typeof req.body.desc == "string" && req.body.desc.trim() != "" &&
-                typeof req.body.priority === 'string' &&
-                VALID_PRIORITIES.includes(req.body.priority.trim().toUpperCase())
-                && Number.isInteger(req.body.cID) && req.body.cID > 0 &&
-                typeof req.body.visible == "boolean" &&
-                typeof req.body.available == "boolean" &&
-                typeof req.body.price == "number" && req.body.price > 0
-                && Number.isInteger(req.body.oID) && req.body.oID > 0) {
+            if (validateServiceBody(req.body)) {
 
                 const response = await pool.query(
                     `UPDATE service 
@@ -134,7 +125,8 @@ router.delete('/services/:id', async (req, res) => {
 // create category
 router.post('/services/categories', async (req, res) => {
     try {
-        if (typeof req.body.title == "string" && req.body.title != "" && typeof req.body.desc == "string" && req.body.desc != "") {
+        if (typeof req.body.title == "string" && req.body.title != "" &&
+            typeof req.body.desc == "string" && req.body.desc != "") {
             const serviceCategory = await pool.query("SELECT * FROM service_category where title=$1", [req.body.title]);
             if (serviceCategory.rowCount == 0) {
                 const response = await pool.query(

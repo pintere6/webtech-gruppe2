@@ -64,7 +64,7 @@ CREATE TABLE service (
     id SERIAL PRIMARY KEY,
     owner_id INT NOT NULL,
     category_id INT,
-    name VARCHAR(150) NOT NULL UNIQUE,
+    name VARCHAR(150) NOT NULL,
     description TEXT,
     priority priorities NOT NULL DEFAULT 'LOW',
     price decimal(10, 2) NOT NULL,
