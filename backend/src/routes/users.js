@@ -77,9 +77,9 @@ router.post('/users', async (req, res) => {
     }
 
     // validate password length
-    if (password.length < 6){
-        return res.status(400).json({error: "Password must be at least 6 characters long!"});
-    }
+  //  if (password.length < 6){
+    //    return res.status(400).json({error: "Password must be at least 6 characters long!"});
+    //}
 
     // db query
     try {
