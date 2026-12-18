@@ -28,6 +28,13 @@ sudo usermod -aG docker $USER
 newgrp docker
 ```
 
+## JWT Configuration
+
+Before starting the application, generate a JWT secret ONCE by running in the root directory
+```bash
+node -e "require('fs').writeFileSync('.env.local', 'JWT_SECRET=' + require('crypto').randomBytes(64).toString('hex'), {flag: 'wx'})"
+```
+
 ## Container starten
 ```bash
 docker compose down -v # Um alte daten zu löschen
@@ -47,10 +54,10 @@ Als Urlbasis `/api` nutzen. Beipsiel steht in `frontend/src/app/app.ts` drin. Wi
 
 ## Database Schema
 ![Database Schema](planning/database.drawio.svg)
-Standard User Passwörter
-  - elpinter@edu.aau.at:password2
-  - danielmay@edu.aau.at:password1
-  - jhautz@edu.aau.at:password3
+Standard User Passwords and Security Questions
+  - elpinter@edu.aau.at:password2:Wie lautet der Name Ihres ersten Haustiers?:Bello
+  - danielmay@edu.aau.at:password1:In welcher Stadt wurden Sie geboren?:Graz
+  - jhautz@edu.aau.at:password3:Wie lautet der Name Ihres ersten Haustiers?:IDK
 
 ## Backend Routes
 
@@ -58,6 +65,8 @@ Standard User Passwörter
 | ------ | ----------------------------- | ---------------------------------------------------------- |
 | POST   | `/users/login`                | user login                                                 |
 | POST   | `/users`                      | create user                                                |
+| GET    | `/security-questions`         | get security questions                                     |
+| GET    | `/users/security-questions`   | get user id and assigned security question by email        |
 | GET    | `/users/:id`                  | get user info                                              |
 | PUT    | `/users/:id`                  | update user info                                           |
 | PATCH  | `/users/:id`                  | check answer, change password. answer hash in request body |

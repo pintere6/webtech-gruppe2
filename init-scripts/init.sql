@@ -163,9 +163,9 @@ INSERT INTO security_question (question_TEXT) VALUES
 
 -- 3. users (1 Client, 1 Serviceowner)
 INSERT INTO users (email, hashed_pw, role, firstname, lastname, address_id) VALUES
-('elpinter@edu.aau.at', '6cf615d5bcaac778352a8f1f3360d23f02f34ec182e259897fd6ce485d7870d4', 'CLIENT', 'Elias', 'Pinter', 1),
-('danielmay@edu.aau.at', '0b14d501a594442a01c6859541bcb3e8164d183d32937b851835442f69d5c94e', 'SERVICE_OWNER', 'Daniel', 'Mayer', 2),
-('jhautz@edu.aau.at', '5906ac361a137e2d286465cd6588ebb5ac3f5ae955001100bc41577c3d751764', 'MANAGER', 'Jessica', 'Hautz', 3);
+('elpinter@edu.aau.at', 'argon2id$v=19$m=65536,t=3,p=4$LSCoU2x4LRLRh2axKqCG+A$co+EAW4ZlOa4WL/L8gNcHXHswN9KWTEf6enTHtg/IPg', 'CLIENT', 'Elias', 'Pinter', 1),
+('danielmay@edu.aau.at', '$argon2id$v=19$m=65536,t=3,p=4$vGMReSV0YTipGMOqP4LtWw$G3UrXRhFFVSs9ry5FXxHcijQvl86xyd5/h96Al3QlmY', 'SERVICE_OWNER', 'Daniel', 'Mayer', 2),
+('jhautz@edu.aau.at', 'argon2id$v=19$m=65536,t=3,p=4$yOJFW1M2fI+KeJifZYwNIw$uZ8O+bNe6GO5+EYVeFKgzdGlLEmd52KyeEt+0Ws27+Q', 'MANAGER', 'Jessica', 'Hautz', 3);
 
 
 -- 4. service_category
@@ -175,9 +175,9 @@ INSERT INTO service_category (title, description) VALUES
 
 -- 5. user_question
 INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
-(1, 1, 'Bello'),
-(2, 2, 'Graz'), 
-(3, 1, 'IDK');
+(1, 1, '$argon2id$v=19$m=65536,t=3,p=4$M4umjE0gdKypXXM0c/j6Cw$HTf/Hd8w2jebKqJR8xokrXMoTYE5GVrfOQ3LucOnx6E'),
+(2, 2, '$argon2id$v=19$m=65536,t=3,p=4$cv9kHWRZL5cElutZx+ge7A$vYLVYA8n9LLgUGIOnva7+C3hqd3yRJIAxw+KVlYp7rw'), 
+(3, 1, '$argon2id$v=19$m=65536,t=3,p=4$jwKc5Z1821XsFAxL17Z55Q$54abZ5MnXCFwvrlU2qfzPpLQaM8b1SfH33qioVQrKIc');
 
 -- 6. service (erstellt von Serviceowner mit id = 2)
 INSERT INTO service (owner_id, category_id, name, description, price, available, visible) VALUES
