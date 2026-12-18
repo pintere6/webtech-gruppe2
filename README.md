@@ -47,10 +47,10 @@ Als Urlbasis `/api` nutzen. Beipsiel steht in `frontend/src/app/app.ts` drin. Wi
 
 ## Database Schema
 ![Database Schema](planning/database.drawio.svg)
-Standard User Passwörter
-  - elpinter@edu.aau.at:password2
-  - danielmay@edu.aau.at:password1
-  - jhautz@edu.aau.at:password3
+Standard User Passwords and Security Questions
+  - elpinter@edu.aau.at:password2:Wie lautet der Name Ihres ersten Haustiers?:Bello
+  - danielmay@edu.aau.at:password1:In welcher Stadt wurden Sie geboren?:Graz
+  - jhautz@edu.aau.at:password3:Wie lautet der Name Ihres ersten Haustiers?:IDK
 
 ## Backend Routes
 

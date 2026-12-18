@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 const argon2 = require('argon2');
+const jwt = require('jsonwebtoken');
+
+const authenticateToken = require('../middlewares/auth');
 
 // user login
 router.post('/users/login', async (req, res) => {
@@ -38,7 +41,14 @@ router.post('/users/login', async (req, res) => {
             return res.status(401).json({error: "Invalid email or password!"});
         }
 
-        return res.status(200).json({id: user.id, role: user.role});
+        // generate JWT
+        const token = jwt.sign(
+            {id: user.id, role: user.role},
+            process.env.JWT_SECRET,
+            {expiresIn: '1h', algorithm: 'HS256'}
+        );
+
+        return res.status(200).json({token});
 
     } catch (error) {
         return res.status(500).json({error: "Internal server error."});
@@ -163,7 +173,13 @@ router.get('/users/security-question', async (req, res) => {
 });
 
 // get user info
-router.get('/users/:id', async (req, res) => {
+router.get('/users/:id', authenticateToken, async (req, res) => {
+
+    // check authorization
+    if (req.user.id !== Number(req.params.id)) {
+        return res.status(403).json({error: 'Access denied!'});
+    }
+
     try {
         let userInfo = await pool.query(
             `SELECT u.email, u.role, u.created_at, u.firstname, u.lastname, u.address_id
@@ -190,7 +206,7 @@ router.get('/users/:id', async (req, res) => {
 });
 
 // update user info
-router.put('/users/:id', async (req, res) => {
+router.put('/users/:id', authenticateToken, async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });
 
