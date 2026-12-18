@@ -222,11 +222,11 @@ router.patch('/users/:id', async (req, res) => {
     }
 
     // validate password length
-    if (newPassword.length < 6) {
-        return res.status(400).json({
-            error: 'Password must be at least 6 characters long!'
-        });
-    }
+  //  if (newPassword.length < 6) {
+    //    return res.status(400).json({
+      //      error: 'Password must be at least 6 characters long!'
+        //});
+    //}
 
     try {
         // get security answer
