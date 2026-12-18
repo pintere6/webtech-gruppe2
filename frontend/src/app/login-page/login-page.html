@@ -1,0 +1,25 @@
+<section>
+    <div class="loginbox">
+        <section>
+            [LOGO]
+        </section>
+        <section>
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+                <label for="loginemail">Email</label><br>
+                <input type="email" name="loginemail" id="loginemail" formControlName="loginemail"><br>
+                <label for="loginpassword">Password</label><br>
+                <input type="password" name="loginpassword" id="loginpassword" formControlName="loginpassword"><br>
+
+                @if(showFailedText) {
+                    <p class="errortext">Invalid Email or Password</p>
+                }
+
+                <button type="submit">LOG IN</button>
+            </form>
+        </section>
+        <section>
+            <a routerLink="/register">Register</a>
+            <a routerLink="/resetpassword">Forgot Password</a>
+        </section>
+    </div>
+</section>

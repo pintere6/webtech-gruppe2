@@ -1,18 +1,24 @@
 import {Routes} from '@angular/router';
-import {Home} from './home/home';
-import {Details} from './details/details';
+import { LoginPage } from './login-page/login-page';
+import { RegisterPage } from './register-page/register-page';
+import { ResetPasswordPage } from './reset-password-page/reset-password-page';
 
 const routeConfig: Routes = [
   {
     path: '',
-    component: Home,
-    title: 'Home page',
+    component: LoginPage,
+    title: 'Log In',
   },
   {
-    path: 'details/:id',
-    component: Details,
-    title: 'Home details',
+    path: 'register',
+    component: RegisterPage,
+    title: 'New User',
   },
+  {
+    path: 'resetpassword',
+    component: ResetPasswordPage,
+    title: 'Reset Password',
+  }
 ];
 
 export default routeConfig;
