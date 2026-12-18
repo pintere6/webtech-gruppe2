@@ -1,0 +1,71 @@
+.loginbox {
+    border: solid black 2px;
+    border-radius: 5px;
+    margin-left: 30%;
+    margin-right: 30%;
+    margin-top: 10%;
+    font-size: 1.5em;
+    text-align: center;
+    background-color: #d7f7ff;
+}
+
+/* logo */
+.loginbox section:first-child {
+    background-color: #AAEEFF;
+    padding: 10px;
+}
+
+.loginbox section form {
+    margin: 20px;
+    text-align: left;
+}
+
+.loginbox section form input,
+.loginbox section form select {
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    font-size: 1em;
+    width: 100%;
+    max-width: 100%;
+}
+
+form button {
+    background-color: cyan;
+    border: none;
+    padding: 5px;
+    font-size: medium;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+form button[type="submit"] {
+    padding: 10px;
+    font-size: larger;
+    display: block;
+    margin: 0 auto;
+}
+
+form button:hover {
+    background-color: darkcyan;
+}
+
+.loginbox section:last-child {
+    display: flex;
+    justify-content: center;
+    gap: 1em;
+    margin: 10px;
+}
+
+a {
+    color: blue;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.errortext {
+    color: red;
+    font-weight: bold;
+}
