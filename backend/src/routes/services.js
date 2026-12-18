@@ -5,22 +5,52 @@ const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0;
 function validateServiceBody(body) {
-    return (
-        typeof body.name === 'string' && body.name.trim() !== '' &&
-        typeof body.desc === 'string' && body.desc.trim() !== '' &&
-        typeof body.priority === 'string' &&
-        VALID_PRIORITIES.includes(body.priority.trim().toUpperCase()) &&
-        Number.isInteger(body.cID) && body.cID > 0 &&
-        typeof body.visible === 'boolean' &&
-        typeof body.available === 'boolean' &&
-        Number.isFinite(body.price) && body.price > 0 &&
-        Number.isInteger(body.oID) && body.oID > 0
-    );
+    const errors = [];
+
+    if (!body || typeof body !== 'object') {
+        return ['Request body is missing or invalid'];
+    }
+
+    if (typeof body.name !== 'string' || body.name.trim() === '') {
+        errors.push('name must be a non-empty string');
+    }
+
+    if (typeof body.desc !== 'string' || body.desc.trim() === '') {
+        errors.push('desc must be a non-empty string');
+    }
+
+    if (typeof body.priority !== 'string' || !VALID_PRIORITIES.includes(body.priority.trim().toUpperCase())) {
+        errors.push(`priority must be one of: ${VALID_PRIORITIES.join(', ')}`);
+    }
+
+    if (!Number.isInteger(body.cID) || body.cID <= 0) {
+        errors.push('cID must be a positive integer');
+    }
+
+    if (typeof body.visible !== 'boolean') {
+        errors.push('visible must be a boolean');
+    }
+
+    if (typeof body.available !== 'boolean') {
+        errors.push('available must be a boolean');
+    }
+
+    if (!Number.isFinite(body.price) || body.price <= 0) {
+        errors.push('price must be a number greater than 0');
+    }
+
+    if (!Number.isInteger(body.oID) || body.oID <= 0) {
+        errors.push('oID must be a positive integer');
+    }
+
+    return errors;
 }
+
 // create service
 router.post('/services', async (req, res) => {
     try {
-        if (validateServiceBody(req.body)) {
+        let errors = validateServiceBody(req.body)
+        if (errors.length == 0) {
           
                 const response = await pool.query(
                     `INSERT INTO service(owner_id, category_id, name, description, priority, price, available, visible)
@@ -34,7 +64,7 @@ router.post('/services', async (req, res) => {
             
         }
         else {
-            res.status(400).json({ message: "Not all body elements are available or correct" })
+            res.status(400).json({ message: "Invalid Input", error: errors })
         }
     } catch (err) {
         console.log({ error: "Database query failed: " + err.message })
@@ -64,7 +94,8 @@ router.put('/services/:id', async (req, res) => {
 
         const user = await pool.query("SELECT id FROM service WHERE id=$1", [req.params.id]);
         if (user.rowCount != 0) {
-            if (validateServiceBody(req.body)) {
+             let errors = validateServiceBody(req.body)
+        if (errors.length == 0) {
 
                 const response = await pool.query(
                     `UPDATE service 
@@ -88,7 +119,7 @@ router.put('/services/:id', async (req, res) => {
 
             }
             else {
-                return res.status(400).json({ message: "Not all body elements are available or correct" })
+            res.status(400).json({ message: "Invalid Input", error: errors })
             }
         } else {
             return res.status(404).json({ message: "Not found" })
