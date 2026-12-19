@@ -2,6 +2,8 @@ import { Component, inject, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 
+import { hashTextSha256 } from '../util/sha256';
+
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get("registerpassword")?.value;
   const confirm = group.get("registerpasswordconfirm")?.value;
@@ -74,21 +76,25 @@ export class RegisterPage implements OnInit {
     
     const formData = this.registerForm.value;
     try{
-    const response = await fetch("/api/users", { 
-      method: "POST",
-  headers: {
-    "Content-Type": "application/json; charset=UTF-8",
-  },
- body: JSON.stringify({
-        email: formData.registeremail,
-        firstname: formData.registerfirstname,
-        lastname: formData.registerlastname,
-        password: formData.registerpassword,
-        question_id: Number(formData.registersecurityquestion),
-        answer: formData.registerquestionanswer
-      }),})
+      const passwordHash = await hashTextSha256(formData.registerpassword ?? "");
+      const answerHash = await hashTextSha256(formData.registerquestionanswer ?? "");
 
-  if (response.status === 201) {
+      const response = await fetch("/api/users", { 
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+        },
+        body: JSON.stringify({
+          email: formData.registeremail,
+          firstname: formData.registerfirstname,
+          lastname: formData.registerlastname,
+          password: passwordHash,
+          question_id: Number(formData.registersecurityquestion),
+          answer: answerHash
+        })
+      });
+
+      if (response.status === 201) {
         await this.router.navigate(['']);
       } 
     } catch (err) {

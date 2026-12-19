@@ -2,6 +2,8 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 
+import { hashTextSha256 } from '../util/sha256';
+
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get("resetpassword")?.value;
   const confirm = group.get("resetpasswordconfirm")?.value;
@@ -96,6 +98,8 @@ export class ResetPasswordPage {
     const formData = this.resetForm.getRawValue();
 
     try {
+      const passwordHash = await hashTextSha256(formData.resetpassword ?? "");
+      const answerHash = await hashTextSha256(formData.resetquestionanswer ?? "");
 
       const response = await fetch(`/api/users/${this.userId}`, {
         method: "PATCH",
@@ -104,8 +108,8 @@ export class ResetPasswordPage {
         },
         body: JSON.stringify({
           question_id: this.questionId,
-          answer: formData.resetquestionanswer,
-          newPassword: formData.resetpassword
+          answer: answerHash,
+          newPassword: passwordHash
         }),
       });
 

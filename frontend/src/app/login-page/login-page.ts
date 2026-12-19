@@ -1,6 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+
+import { hashTextSha256 } from '../util/sha256';
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
@@ -12,7 +14,7 @@ export class LoginPage {
 
   private fb = inject(FormBuilder);
 
-  showFailedText: boolean = false;
+  showFailedText = signal(false);
   
   loginForm = this.fb.group({
     loginemail: ['', [Validators.required, Validators.email]],
@@ -21,31 +23,38 @@ export class LoginPage {
 
   async onSubmit() {
     if (this.loginForm.invalid) {
-      this.showFailedText = true;
+      this.showFailedText.set(true);
       return;
     }
     
     const formData = this.loginForm.value;
     
     try {
-      const response = await fetch("api/users/login", {
-            method: "POST",
-  headers: {
-    "Content-Type": "application/json; charset=UTF-8",
-  },
- body: JSON.stringify({
-        email: formData.loginemail,
+      const passwordHash = await hashTextSha256(formData.loginpassword ?? "");
 
-        password: formData.loginpassword,
-    
-      }),})
-         const data = await response.json();
-      
+      const response = await fetch("api/users/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+        },
+        body: JSON.stringify({
+          email: formData.loginemail,
+          password: passwordHash,
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        this.showFailedText.set(true);
+        return;
+      }
+        
       localStorage.setItem("auth_token", data.token);
       console.log(localStorage["auth_token"])
-    }catch(error) {
-      this.showFailedText = true;
+      alert(await hashTextSha256(formData.loginpassword ?? ""));
 
-  }
+    } catch(error) {
+      this.showFailedText.set(true);
+    }
   }
 }
