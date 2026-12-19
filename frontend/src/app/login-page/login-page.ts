@@ -19,7 +19,7 @@ export class LoginPage {
     loginpassword: ['', [Validators.required]]
   });
 
-  onSubmit() {
+  async onSubmit() {
     if (this.loginForm.invalid) {
       this.showFailedText = true;
       return;
@@ -27,7 +27,25 @@ export class LoginPage {
     
     const formData = this.loginForm.value;
     
-    // placeholder
-    alert(`email: ${formData.loginemail}\npassword: ${formData.loginpassword}`);
+    try {
+      const response = await fetch("api/users/login", {
+            method: "POST",
+  headers: {
+    "Content-Type": "application/json; charset=UTF-8",
+  },
+ body: JSON.stringify({
+        email: formData.loginemail,
+
+        password: formData.loginpassword,
+    
+      }),})
+         const data = await response.json();
+      
+      localStorage.setItem("auth_token", data.token);
+      console.log(localStorage["auth_token"])
+    }catch(error) {
+      this.showFailedText = true;
+
+  }
   }
 }

@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
@@ -22,25 +22,31 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 export class RegisterPage implements OnInit {
 
   private fb = inject(FormBuilder);
+    private router = inject(Router);
   
-  questions: string[] = [];
+  questions_data: any[]= [];
   failureText: string = "";
 
   registerForm = this.fb.group({
     registeremail: ['', [Validators.required, Validators.email]],
+    registerfirstname: ['', [Validators.required]], 
+    registerlastname: ['', [Validators.required]],
     registerpassword: ['', [Validators.required]],
     registerpasswordconfirm: ['', [Validators.required]],
     registersecurityquestion: ['', [Validators.required]],
-    registerquestionanswer: ['', [Validators.required]]
+    registerquestionanswer: ['', [Validators.required]],
+  
+
   }, {
     validators: passwordMatchValidator
   });
 
 
   ngOnInit() :void {
+
     this.getQuestions()
     .then(response => {
-      this.questions = response;
+      this.questions_data = response;
     })
     .catch(err => {
       alert("error: " + err);
@@ -48,11 +54,14 @@ export class RegisterPage implements OnInit {
   }
 
   async getQuestions() {
-    // placeholder
-    return ["test", "test2", "test3"];
+  const response = await fetch("api/security-questions");
+  const data = await response.json();
+    console.log(data);
+    return data;
   }
 
-  onSubmit() {
+  async onSubmit() {
+    this.failureText="";
     if (this.registerForm.invalid) {
       // specific error messages
       if (this.registerForm.hasError('passwordMismatch')) {
@@ -64,14 +73,28 @@ export class RegisterPage implements OnInit {
     }
     
     const formData = this.registerForm.value;
-    
-    // placeholder
-    alert(`registermail: ${formData.registeremail}
-      registerpassword: ${formData.registerpassword}
-      registerpasswordconfirm: ${formData.registerpasswordconfirm}
-      registersecurityquestion: ${formData.registersecurityquestion}
-      registerquestionanswer: ${formData.registerquestionanswer}`
-    );
-  }
+    try{
+    const response = await fetch("/api/users", { 
+      method: "POST",
+  headers: {
+    "Content-Type": "application/json; charset=UTF-8",
+  },
+ body: JSON.stringify({
+        email: formData.registeremail,
+        firstname: formData.registerfirstname,
+        lastname: formData.registerlastname,
+        password: formData.registerpassword,
+        question_id: Number(formData.registersecurityquestion),
+        answer: formData.registerquestionanswer
+      }),})
 
-}
+  if (response.status === 201) {
+        await this.router.navigate(['']);
+      } 
+    } catch (err) {
+      this.failureText = "Server not reachable: " + err;
+    }
+  } 
+  } 
+
+
