@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 
 import { hashTextSha256 } from '../util/sha256';
+import { emailError } from '@angular/forms/signals';
 
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get("resetpassword")?.value;
@@ -31,10 +32,10 @@ export class ResetPasswordPage {
   questionText :string = "";
   failureText :string = "";
 
-  emailChecked :boolean = false;
-  showEmailError :boolean = false;
-  showAnswerError :boolean = false;
-  showPasswordError :boolean = false;
+  emailChecked = signal(false);
+  showEmailError = signal(false);
+  showAnswerError = signal(false);
+  showPasswordError = signal(false);
 
   resetForm = this.fb.group({
     resetemail: ['', [Validators.required, Validators.email]],
@@ -56,41 +57,44 @@ export class ResetPasswordPage {
     const email = emailControl.value;
 
     if (emailControl.invalid || !email) {
-      this.showEmailError = true;
+      this.showEmailError.set(true);
       return;
     }
 
     try {
       const response = await fetch(`/api/users/security-question?email=${encodeURIComponent(email)}`);
 
-    
+      if (!response.ok) {
+        this.showEmailError.set(true);
+        return;
+      }
 
       const data = await response.json();
       this.userId = Number(data.user_id);
       this.questionId = Number(data.question_id);
       this.questionText = data.question_text;
 
-      this.showEmailError = false;
+      this.showEmailError.set(false);
       emailControl.disable();
-      this.emailChecked = true;
+      this.emailChecked.set(true);
 
       this.resetForm.controls.resetquestionanswer.enable();
       this.resetForm.controls.resetpassword.enable();
       this.resetForm.controls.resetpasswordconfirm.enable();
 
     } catch (err) {
-      this.showEmailError = true;
+      this.showEmailError.set(true);
     }
   }
 
   async onSubmit() {
     this.failureText = "";
-    this.showAnswerError = false;
-    this.showPasswordError = false;
+    this.showAnswerError.set(false);
+    this.showPasswordError.set(false);
 
     if (this.resetForm.invalid || !this.userId || !this.questionId) {
       if (this.resetForm.hasError('passwordMismatch')) {
-        this.showPasswordError = true;
+        this.showPasswordError.set(true);
       }
       return;
     }
