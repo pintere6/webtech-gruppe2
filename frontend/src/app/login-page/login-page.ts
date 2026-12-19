@@ -51,7 +51,7 @@ export class LoginPage {
         
       localStorage.setItem("auth_token", data.token);
       console.log(localStorage["auth_token"])
-      alert(await hashTextSha256(formData.loginpassword ?? ""));
+      // alert(await hashTextSha256(formData.loginpassword ?? "")); please remove things for testing after finishing testing
 
     } catch(error) {
       this.showFailedText.set(true);

@@ -85,7 +85,10 @@
           },
           "defaultConfiguration": "development", 
 "options": {
-            "proxyConfig": "proxy.conf.json"
+            "proxyConfig": "proxy.conf.json", 
+            "allowedHosts": [
+      "webtech_gruppe2.at"
+    ]
           }
         },
         "extract-i18n": {
