@@ -30,7 +30,7 @@ export class ResetPasswordPage {
   userId: number | null = null;
   questionId :number | null = null;
   questionText :string = "";
-  failureText :string = "";
+  failureText = signal("");
 
   emailChecked = signal(false);
   showEmailError = signal(false);
@@ -88,7 +88,7 @@ export class ResetPasswordPage {
   }
 
   async onSubmit() {
-    this.failureText = "";
+    this.failureText.set("");
     this.showAnswerError.set(false);
     this.showPasswordError.set(false);
 
@@ -119,9 +119,12 @@ export class ResetPasswordPage {
 
       if (response.status === 200) {
         await this.router.navigate(['']);
+      } else if (!response.ok) {
+        const error = await response.json();
+        this.failureText.set(error.error ?? "");
       }
     } catch (err) {
-      this.failureText = "Server not reachable: " + err;
+      this.failureText.set("Server not reachable: " + err);
     }
   }
 }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 
@@ -27,7 +27,7 @@ export class RegisterPage implements OnInit {
     private router = inject(Router);
   
   questions_data: any[]= [];
-  failureText: string = "";
+  failureText = signal("");
 
   registerForm = this.fb.group({
     registeremail: ['', [Validators.required, Validators.email]],
@@ -56,20 +56,25 @@ export class RegisterPage implements OnInit {
   }
 
   async getQuestions() {
-  const response = await fetch("api/security-questions");
-  const data = await response.json();
-    console.log(data);
+    const response = await fetch("api/security-questions");
+    const data = await response.json();
+  
+    if (!response.ok) {
+      this.failureText.set(response.status + " Failed to fetch security questions from backend.");
+      return [];
+    }
+  
     return data;
   }
 
   async onSubmit() {
-    this.failureText="";
+    this.failureText.set("");
     if (this.registerForm.invalid) {
       // specific error messages
       if (this.registerForm.hasError('passwordMismatch')) {
-        this.failureText = "Passwords do not match";
+        this.failureText.set("Passwords do not match");
       } else {
-        this.failureText = "Please enter valid values";
+        this.failureText.set("Please enter valid values");
       }
       return;
     }
@@ -96,9 +101,12 @@ export class RegisterPage implements OnInit {
 
       if (response.status === 201) {
         await this.router.navigate(['']);
-      } 
+      } else if (!response.ok) {
+        const error = await response.json();
+        this.failureText.set(error.error ?? "");
+      }
     } catch (err) {
-      this.failureText = "Server not reachable: " + err;
+      this.failureText.set("Server not reachable: " + err);
     }
   } 
   } 
