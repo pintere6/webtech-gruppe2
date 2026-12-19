@@ -1,6 +1,9 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors, CheckboxControlValueAccessor } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+
+import { hashTextSha256 } from '../util/sha256';
+import { emailError } from '@angular/forms/signals';
 
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get("resetpassword")?.value;
@@ -12,6 +15,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
   return { passwordMismatch: true };
 }
+
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
   selector: 'app-reset-password-page',
@@ -21,14 +25,17 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 export class ResetPasswordPage {
 
   private fb = inject(FormBuilder);
+  private router = inject(Router);
 
-  email :string = "";
+  userId: number | null = null;
+  questionId :number | null = null;
   questionText :string = "";
+  failureText = signal("");
 
-  emailChecked :boolean = false;
-  showEmailError :boolean = false;
-  showAnswerError :boolean = false;
-  showPasswordError :boolean = false;
+  emailChecked = signal(false);
+  showEmailError = signal(false);
+  showAnswerError = signal(false);
+  showPasswordError = signal(false);
 
   resetForm = this.fb.group({
     resetemail: ['', [Validators.required, Validators.email]],
@@ -39,56 +46,85 @@ export class ResetPasswordPage {
     validators: passwordMatchValidator
   });
 
-  checkEmail() {
+  constructor() {
+    this.resetForm.controls.resetquestionanswer.disable();
+    this.resetForm.controls.resetpassword.disable();
+    this.resetForm.controls.resetpasswordconfirm.disable();
+  }
+
+  async checkEmail() {
     const emailControl = this.resetForm.controls.resetemail;
     const email = emailControl.value;
-    
-    // placeholder condition
-    if (email === 'test@email.com') {
-      this.showEmailError = false;
-      this.questionText = "abcdefg?";
-      
-      // block changes to email after it's been checked
+
+    if (emailControl.invalid || !email) {
+      this.showEmailError.set(true);
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/users/security-question?email=${encodeURIComponent(email)}`);
+
+      if (!response.ok) {
+        this.showEmailError.set(true);
+        return;
+      }
+
+      const data = await response.json();
+      this.userId = Number(data.user_id);
+      this.questionId = Number(data.question_id);
+      this.questionText = data.question_text;
+
+      this.showEmailError.set(false);
       emailControl.disable();
-      this.emailChecked = true;
+      this.emailChecked.set(true);
 
       this.resetForm.controls.resetquestionanswer.enable();
       this.resetForm.controls.resetpassword.enable();
       this.resetForm.controls.resetpasswordconfirm.enable();
 
-    } else {
-      this.showEmailError = true;
-
-      this.resetForm.controls.resetquestionanswer.disable();
-      this.resetForm.controls.resetpassword.disable();
-      this.resetForm.controls.resetpasswordconfirm.disable();
+    } catch (err) {
+      this.showEmailError.set(true);
     }
   }
 
-  onSubmit() {
-    if (this.resetForm.invalid) {
-      // specific error messages
+  async onSubmit() {
+    this.failureText.set("");
+    this.showAnswerError.set(false);
+    this.showPasswordError.set(false);
+
+    if (this.resetForm.invalid || !this.userId || !this.questionId) {
       if (this.resetForm.hasError('passwordMismatch')) {
-        this.showPasswordError = true;
+        this.showPasswordError.set(true);
       }
       return;
     }
 
     const formData = this.resetForm.getRawValue();
 
-    // placeholder
-    alert(`resetemail: ${formData.resetemail}
-      resetquestionanswer: ${formData.resetquestionanswer}
-      resetpassword: ${formData.resetpassword}
-      resetpasswordconfirm: ${formData.resetpasswordconfirm}`
-    );
+    try {
+      const passwordHash = await hashTextSha256(formData.resetpassword ?? "");
+      const answerHash = await hashTextSha256(formData.resetquestionanswer ?? "");
 
+      const response = await fetch(`/api/users/${this.userId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+        },
+        body: JSON.stringify({
+          question_id: this.questionId,
+          answer: answerHash,
+          newPassword: passwordHash
+        }),
+      });
+
+      if (response.status === 200) {
+        await this.router.navigate(['']);
+      } else if (!response.ok) {
+        const error = await response.json();
+        this.failureText.set(error.error ?? "");
+      }
+    } catch (err) {
+      this.failureText.set("Server not reachable: " + err);
+    }
   }
-
-  constructor() {
-      this.resetForm.controls.resetquestionanswer.disable();
-      this.resetForm.controls.resetpassword.disable();
-      this.resetForm.controls.resetpasswordconfirm.disable();
-  }
-
 }

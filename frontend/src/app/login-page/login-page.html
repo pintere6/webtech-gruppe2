@@ -10,7 +10,7 @@
                 <label for="loginpassword">Password</label><br>
                 <input type="password" name="loginpassword" id="loginpassword" formControlName="loginpassword"><br>
 
-                @if(showFailedText) {
+                @if(showFailedText()) {
                     <p class="errortext">Invalid Email or Password</p>
                 }
 

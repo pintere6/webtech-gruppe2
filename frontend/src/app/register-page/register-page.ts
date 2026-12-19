@@ -1,6 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+
+import { hashTextSha256 } from '../util/sha256';
 
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get("registerpassword")?.value;
@@ -22,25 +24,31 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 export class RegisterPage implements OnInit {
 
   private fb = inject(FormBuilder);
+    private router = inject(Router);
   
-  questions: string[] = [];
-  failureText: string = "";
+  questions_data: any[]= [];
+  failureText = signal("");
 
   registerForm = this.fb.group({
     registeremail: ['', [Validators.required, Validators.email]],
+    registerfirstname: ['', [Validators.required]], 
+    registerlastname: ['', [Validators.required]],
     registerpassword: ['', [Validators.required]],
     registerpasswordconfirm: ['', [Validators.required]],
     registersecurityquestion: ['', [Validators.required]],
-    registerquestionanswer: ['', [Validators.required]]
+    registerquestionanswer: ['', [Validators.required]],
+  
+
   }, {
     validators: passwordMatchValidator
   });
 
 
   ngOnInit() :void {
+
     this.getQuestions()
     .then(response => {
-      this.questions = response;
+      this.questions_data = response;
     })
     .catch(err => {
       alert("error: " + err);
@@ -48,30 +56,59 @@ export class RegisterPage implements OnInit {
   }
 
   async getQuestions() {
-    // placeholder
-    return ["test", "test2", "test3"];
+    const response = await fetch("api/security-questions");
+    const data = await response.json();
+  
+    if (!response.ok) {
+      this.failureText.set(response.status + " Failed to fetch security questions from backend.");
+      return [];
+    }
+  
+    return data;
   }
 
-  onSubmit() {
+  async onSubmit() {
+    this.failureText.set("");
     if (this.registerForm.invalid) {
       // specific error messages
       if (this.registerForm.hasError('passwordMismatch')) {
-        this.failureText = "Passwords do not match";
+        this.failureText.set("Passwords do not match");
       } else {
-        this.failureText = "Please enter valid values";
+        this.failureText.set("Please enter valid values");
       }
       return;
     }
     
     const formData = this.registerForm.value;
-    
-    // placeholder
-    alert(`registermail: ${formData.registeremail}
-      registerpassword: ${formData.registerpassword}
-      registerpasswordconfirm: ${formData.registerpasswordconfirm}
-      registersecurityquestion: ${formData.registersecurityquestion}
-      registerquestionanswer: ${formData.registerquestionanswer}`
-    );
-  }
+    try{
+      const passwordHash = await hashTextSha256(formData.registerpassword ?? "");
+      const answerHash = await hashTextSha256(formData.registerquestionanswer ?? "");
 
-}
+      const response = await fetch("/api/users", { 
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+        },
+        body: JSON.stringify({
+          email: formData.registeremail,
+          firstname: formData.registerfirstname,
+          lastname: formData.registerlastname,
+          password: passwordHash,
+          question_id: Number(formData.registersecurityquestion),
+          answer: answerHash
+        })
+      });
+
+      if (response.status === 201) {
+        await this.router.navigate(['']);
+      } else if (!response.ok) {
+        const error = await response.json();
+        this.failureText.set(error.error ?? "");
+      }
+    } catch (err) {
+      this.failureText.set("Server not reachable: " + err);
+    }
+  } 
+  } 
+
+

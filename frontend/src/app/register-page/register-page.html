@@ -7,27 +7,35 @@
             <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
                 <label for="registeremail">Email</label><br>
                 <input type="email" name="registeremail" id="registeremail" formControlName="registeremail"><br>
+                <label for="firstname">Firstname</label><br>
+                <input type="text" name="firstname" id="firstname" formControlName="registerfirstname"><br>
+                <label for="lastname">Lastname</label><br>
+                <input type="text" name="lastname" id="lastname" formControlName="registerlastname"><br>
                 <label for="registerpassword">Password</label><br>
-                <input type="password" name="registerpassword" id="registerpassword" formControlName="registerpassword"><br>
+                <input type="password" name="registerpassword" id="registerpassword"
+                    formControlName="registerpassword"><br>
                 <label for="registerpasswordconfirm">Confirm Password</label><br>
-                <input type="password" name="registerpasswordconfirm" id="registerpasswordconfirm" formControlName="registerpasswordconfirm"><br>
-                
+                <input type="password" name="registerpasswordconfirm" id="registerpasswordconfirm"
+                    formControlName="registerpasswordconfirm"><br>
+
                 <label for="registersecurityquestion">Select a Security Question</label><br>
-                <select name="registersecurityquestion" id="registersecurityquestion" formControlName="registersecurityquestion">
-                    @for (q of questions; track q) {
-                        <option [value]="q">{{q}}</option>
+                <select name="registersecurityquestion" id="registersecurityquestion"
+                    formControlName="registersecurityquestion">
+                    @for (q of questions_data; track q.id) {
+                    <option [value]="q.id">{{ q.question_text }}</option>
                     }
                 </select>
                 <label for="registerquestionanswer">Answer</label><br>
-                <input type="text" name="registerquestionanswer" id="registerquestionanswer" formControlName="registerquestionanswer"><br>
+                <input type="text" name="registerquestionanswer" id="registerquestionanswer"
+                    formControlName="registerquestionanswer"><br>
 
-                <p class="errortext">{{failureText}}</p>
+                <p class="errortext">{{failureText()}}</p>
 
                 <button type="submit">REGISTER</button>
             </form>
         </section>
         <section>
             <a routerLink="">Back to Login</a>
-        </section>
-    </div>
+</section>
+</div>
 </section>
