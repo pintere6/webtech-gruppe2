@@ -87,7 +87,7 @@ router.get('/services', async (req, res) => {
 });
 
 // get all services of an owner
-router.get('/services/:ownerID', authenticateToken, async (req, res) => {
+router.get('/services/owner/:ownerID', authenticateToken, async (req, res) => {
     // input validation
     const ownerID = Number(req.params.ownerID);
     if (!Number.isInteger(ownerID) || ownerID < 0) {

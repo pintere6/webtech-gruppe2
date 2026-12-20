@@ -21,7 +21,7 @@ export class OwnerPage implements OnInit {
 
   async fetchServices() :Promise<Service[]> {
     const response = await fetch(
-      `/api/services/${this.userID}`,
+      `/api/services/owner/${this.userID}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
     const services = await response.json();
