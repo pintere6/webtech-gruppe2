@@ -1,8 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 
+import { jwtDecode } from 'jwt-decode';
+
 import { hashTextSha256 } from '../util/sha256';
+import { DecodedJWT } from '../util/DecodedToken';
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
@@ -13,6 +16,7 @@ import { hashTextSha256 } from '../util/sha256';
 export class LoginPage {
 
   private fb = inject(FormBuilder);
+  private router = inject(Router);
 
   showFailedText = signal(false);
   
@@ -20,6 +24,23 @@ export class LoginPage {
     loginemail: ['', [Validators.required, Validators.email]],
     loginpassword: ['', [Validators.required]]
   });
+
+  redirectToRolePage(role :string) {
+    this.router.navigate(['']);
+    switch (role) {
+      case 'CLIENT':
+        this.router.navigate(['client']);
+        break;
+
+      case 'MANAGER':
+        this.router.navigate(['manager']);
+        break;
+
+      case 'SERVICE_OWNER':
+        this.router.navigate(['owner']);
+        break;
+    }
+  }
 
   async onSubmit() {
     if (this.loginForm.invalid) {
@@ -50,9 +71,10 @@ export class LoginPage {
       }
         
       localStorage.setItem("auth_token", data.token);
-      console.log(localStorage["auth_token"])
-      // alert(await hashTextSha256(formData.loginpassword ?? "")); please remove things for testing after finishing testing
 
+      const decodedToken = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
+      this.redirectToRolePage(decodedToken.role);
+      
     } catch(error) {
       this.showFailedText.set(true);
     }
