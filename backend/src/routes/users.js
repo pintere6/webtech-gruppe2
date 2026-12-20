@@ -28,7 +28,7 @@ router.post('/users/login', async (req, res) => {
         );
 
         if (result.rowCount === 0) {
-            return res.status(401).json({error: "Invalid email or password!"});
+            return res.status(401).json({error: "Invalid email!"});
         }
 
         const user = result.rows[0];
@@ -37,7 +37,7 @@ router.post('/users/login', async (req, res) => {
         const validPassword = await argon2.verify(user.hashed_pw, password);
 
         if (!validPassword){
-            return res.status(401).json({error: "Invalid email or password!"});
+            return res.status(401).json({error: "Invalid password!"});
         }
 
         // generate JWT
