@@ -17,17 +17,16 @@ import { Ticket } from '../util/Ticket';
 export class OwnerPage implements OnInit {
   services = signal<ListItem[]>([]);
   tickets = signal<ListItem[]>([]);
+  userID = jwtDecode<DecodedJWT>(localStorage["auth_token"]).id;
 
   async fetchServices() :Promise<Service[]> {
-    const userID = jwtDecode<DecodedJWT>(localStorage["auth_token"]).id;
-    const response = await fetch(`/api/services/${userID}`);
+    const response = await fetch(`/api/services/${this.userID}`);
     const services = await response.json();
     return services;
   }
 
   async fetchTickets() :Promise<Ticket[]> {
-    const userID = jwtDecode<DecodedJWT>(localStorage["auth_token"]).id;
-    const response = await fetch(`/api/tickets/owner/${userID}`);
+    const response = await fetch(`/api/tickets/owner/${this.userID}`);
     const tickets = await response.json();
     return tickets;
   }

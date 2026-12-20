@@ -89,9 +89,9 @@ router.get('/services', async (req, res) => {
 router.get('/services/:ownerID', async (req, res) => {
 
     // input validation
-    const {ownerID} = Number(req.params.ownerID);
+    const ownerID = Number(req.params.ownerID);
     if (!Number.isInteger(ownerID) || ownerID < 0) {
-        return res.status(400).json({error: "Owner ID must be a positive integer!"});
+        return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
     }
 
     try {

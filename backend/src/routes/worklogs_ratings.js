@@ -21,9 +21,9 @@ router.put('/worklogs/:id', async (req, res) => {
 router.get('/ratings/:service', async (req, res) => {
 
     // input validation
-    const {serviceID} = Number(req.params.service);
+    const serviceID = Number(req.params.service);
     if (!Number.isInteger(serviceID) || serviceID < 0) {
-        return res.status(400).json({error: "Service ID must be a positive integer!"});
+        return res.status(400).json({error: "Service ID must be a non-negative integer!"});
     }
 
     try {

@@ -11,9 +11,9 @@ router.post('/tickets', async (req, res) => {
 router.get('/tickets/client/:clientID', async (req, res) => {
 
     // input validation
-    const {clientID} = Number(req.params.clientID);
+    const clientID = Number(req.params.clientID);
     if (!Number.isInteger(clientID) || clientID < 0) {
-        return res.status(400).json({error: "Client ID must be a positive integer!"});
+        return res.status(400).json({error: "Client ID must be a non-negative integer!"});
     }
 
     try {
@@ -31,9 +31,9 @@ router.get('/tickets/client/:clientID', async (req, res) => {
 router.get('/tickets/owner/:ownerID', async (req, res) => {
     
     // input validation
-    const {ownerID} = Number(req.params.ownerID);
+    const ownerID = Number(req.params.ownerID);
     if (!Number.isInteger(ownerID) || ownerID < 0) {
-        return res.status(400).json({error: "Owner ID must be a positive integer!"});
+        return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
     }
 
     try {
@@ -60,9 +60,9 @@ router.patch('/tickets/:id/:state', async (req, res) => {
 router.get('/tickets/history/:id', async (req, res) => {
 
     // input validation
-    const {ticketID} = Number(req.params.id);
+    const ticketID = Number(req.params.id);
     if (!Number.isInteger(ticketID) || ticketID < 0) {
-        return res.status(400).json({error: "Ticket ID must be a positive integer!"});
+        return res.status(400).json({error: "Ticket ID must be a non-negative integer!"});
     }
 
     try {
