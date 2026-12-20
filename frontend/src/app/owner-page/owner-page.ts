@@ -6,6 +6,7 @@ import { jwtDecode } from 'jwt-decode';
 
 import { DecodedJWT } from '../util/DecodedToken';
 import { Service } from '../util/Service';
+import { Ticket } from '../util/Ticket';
 
 @Component({
   imports: [HorizontalList],
@@ -15,12 +16,20 @@ import { Service } from '../util/Service';
 })
 export class OwnerPage implements OnInit {
   services = signal<ListItem[]>([]);
+  tickets = signal<ListItem[]>([]);
 
   async fetchServices() :Promise<Service[]> {
     const userID = jwtDecode<DecodedJWT>(localStorage["auth_token"]).id;
     const response = await fetch(`/api/services/${userID}`);
     const services = await response.json();
     return services;
+  }
+
+  async fetchTickets() :Promise<Ticket[]> {
+    const userID = jwtDecode<DecodedJWT>(localStorage["auth_token"]).id;
+    const response = await fetch(`/api/tickets/owner/${userID}`);
+    const tickets = await response.json();
+    return tickets;
   }
 
   insertServices(services :Service[]) {
@@ -30,15 +39,31 @@ export class OwnerPage implements OnInit {
     ));
   }
 
+  insertTickets(tickets :Ticket[]) {
+    this.tickets.set(tickets.map(
+      // todo: insert image url once database supports file upload
+      ticket => new ListItem(ticket.title, "")
+    ));
+  }
+  
+
   ngOnInit(): void {
-    const services = this.fetchServices()
+    this.fetchServices()
     .then(res => {
-      for (const service of res) {
-        this.insertServices(res);
-      }
+      this.insertServices(res);
     })
     .catch(err => {
+      // todo: replace with proper error text
+      alert("Failed to fetch services");
+    });
 
+    this.fetchTickets()
+    .then(res => {
+      this.insertTickets(res);
+    })
+    .catch(err => {
+      // todo: replace with proper error text
+      alert("Failed to fetch tickets");
     })
   }
 }
