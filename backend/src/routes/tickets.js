@@ -9,6 +9,13 @@ router.post('/tickets', async (req, res) => {
 
 // get all tickets from specific client
 router.get('/tickets/client/:clientID', async (req, res) => {
+
+    // input validation
+    const {clientID} = Number(req.params.clientID);
+    if (!Number.isInteger(clientID) || clientID < 0) {
+        return res.status(400).json({error: "Client ID must be a positive integer!"});
+    }
+
     try {
         const response = await pool.query(
             `SELECT * FROM ticket t WHERE t.client_id = $1;`,
@@ -22,6 +29,13 @@ router.get('/tickets/client/:clientID', async (req, res) => {
 
 // get all tickets from a specific service owner
 router.get('/tickets/owner/:ownerID', async (req, res) => {
+    
+    // input validation
+    const {ownerID} = Number(req.params.ownerID);
+    if (!Number.isInteger(ownerID) || ownerID < 0) {
+        return res.status(400).json({error: "Owner ID must be a positive integer!"});
+    }
+
     try {
         const response = await pool.query(
             `SELECT t.* FROM ticket t
@@ -44,6 +58,13 @@ router.patch('/tickets/:id/:state', async (req, res) => {
 
 // get ticket history
 router.get('/tickets/history/:id', async (req, res) => {
+
+    // input validation
+    const {ticketID} = Number(req.params.id);
+    if (!Number.isInteger(ticketID) || ticketID < 0) {
+        return res.status(400).json({error: "Ticket ID must be a positive integer!"});
+    }
+
     try {
         const response = await pool.query(
             `SELECT * FROM ticket_state_change tsc

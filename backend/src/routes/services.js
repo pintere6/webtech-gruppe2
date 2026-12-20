@@ -85,7 +85,15 @@ router.get('/services', async (req, res) => {
     }
 });
 
+// get all services of an owner
 router.get('/services/:ownerID', async (req, res) => {
+
+    // input validation
+    const {ownerID} = Number(req.params.ownerID);
+    if (!Number.isInteger(ownerID) || ownerID < 0) {
+        return res.status(400).json({error: "Owner ID must be a positive integer!"});
+    }
+
     try {
         const response = await pool.query(
             `SELECT * FROM service s
