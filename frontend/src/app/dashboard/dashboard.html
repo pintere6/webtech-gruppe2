@@ -1,6 +1,6 @@
 <nav>
     <button>profile</button>
-    <button>log out</button>
+    <button (click)="logout()">log out</button>
 </nav>
 <section id="content">
     @if (role() === 'CLIENT') {
