@@ -5,7 +5,6 @@ git clone https://github.com/pintere6/webtech-gruppe2.git
 git switch -c <featurename>
 ```
 
-
 ## Hochpushen
 Wichtig bitte nicht direkt ins Main pushen
 ```bash
