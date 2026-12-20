@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+const authenticateToken = require('../middlewares/auth');
 
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0;
 function validateServiceBody(body) {
@@ -77,6 +78,31 @@ router.get('/services', async (req, res) => {
     try {
         const response = await pool.query(
             `SELECT * FROM service s`
+        );
+        res.status(200).json(response.rows);
+    } catch (err) {
+        console.log({ error: "Database query failed: " + err.message })
+        return res.status(500).json({ error: "Internal Server error" });
+    }
+});
+
+// get all services of an owner
+router.get('/services/owner/:ownerID', authenticateToken, async (req, res) => {
+    // input validation
+    const ownerID = Number(req.params.ownerID);
+    if (!Number.isInteger(ownerID) || ownerID < 0) {
+        return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
+    }
+
+    if (!(req.user.role === 'SERVICE_OWNER' || req.user.role === 'MANAGER')) {
+        return res.status(403).json({error: 'Access denied!'});
+    }
+
+    try {
+        const response = await pool.query(
+            `SELECT * FROM service s
+            WHERE s.owner_id = $1`,
+            [req.params.ownerID]
         );
         res.status(200).json(response.rows);
     } catch (err) {

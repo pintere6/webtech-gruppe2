@@ -1,0 +1,34 @@
+.errortext {
+    color: red;
+    font-weight: bold;
+    font-size: large;
+}
+
+nav {
+    background-color: #AAEEFF;
+    min-height: 8vh;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1em;
+    padding-right: 1em;
+}
+
+nav button {
+    background-color: cyan;
+    border: none;
+    padding: 10px;
+    font-size: larger;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+nav button:hover {
+    background-color: darkcyan;
+}
+
+:host {
+    display: block;
+    min-height: 100vh;
+    background-color: #effcff;
+}

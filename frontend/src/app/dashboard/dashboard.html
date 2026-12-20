@@ -1,0 +1,15 @@
+<nav>
+    <button>profile</button>
+    <button (click)="logout()">log out</button>
+</nav>
+<section id="content">
+    @if (role() === 'CLIENT') {
+        <app-client-page></app-client-page>
+    } @else if (role() === 'MANAGER') {
+        <app-manager-page></app-manager-page>
+    } @else if (role() === 'SERVICE_OWNER') {
+        <app-owner-page></app-owner-page>
+    } @else {
+        <p class="errortext">invalid user role</p>
+    }
+</section>

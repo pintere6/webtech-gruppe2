@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 
 import { hashTextSha256 } from '../util/sha256';
@@ -13,6 +13,7 @@ import { hashTextSha256 } from '../util/sha256';
 export class LoginPage {
 
   private fb = inject(FormBuilder);
+  private router = inject(Router);
 
   showFailedText = signal(false);
   
@@ -50,9 +51,9 @@ export class LoginPage {
       }
         
       localStorage.setItem("auth_token", data.token);
-      console.log(localStorage["auth_token"])
-      // alert(await hashTextSha256(formData.loginpassword ?? "")); please remove things for testing after finishing testing
 
+      this.router.navigate(['dashboard']);
+      
     } catch(error) {
       this.showFailedText.set(true);
     }

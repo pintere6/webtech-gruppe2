@@ -1,0 +1,8 @@
+<ul class="horizontallist">
+    @for (item of items(); track $index) {
+        <li>
+            <h1>{{item.title}}</h1>
+            <img [src]="item.imgUrl" [alt]="item.title">
+        </li>
+    }
+</ul>
