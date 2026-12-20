@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+const authenticateToken = require('../middlewares/auth');
 
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0;
 function validateServiceBody(body) {
@@ -86,12 +87,15 @@ router.get('/services', async (req, res) => {
 });
 
 // get all services of an owner
-router.get('/services/:ownerID', async (req, res) => {
-
+router.get('/services/:ownerID', authenticateToken, async (req, res) => {
     // input validation
     const ownerID = Number(req.params.ownerID);
     if (!Number.isInteger(ownerID) || ownerID < 0) {
         return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
+    }
+
+    if (!(req.user.role === 'SERVICE_OWNER' || req.user.role === 'MANAGER')) {
+        return res.status(403).json({error: 'Access denied!'});
     }
 
     try {

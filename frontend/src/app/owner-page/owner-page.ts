@@ -20,13 +20,19 @@ export class OwnerPage implements OnInit {
   userID = jwtDecode<DecodedJWT>(localStorage["auth_token"]).id;
 
   async fetchServices() :Promise<Service[]> {
-    const response = await fetch(`/api/services/${this.userID}`);
+    const response = await fetch(
+      `/api/services/${this.userID}`,
+      {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
+    );
     const services = await response.json();
     return services;
   }
 
   async fetchTickets() :Promise<Ticket[]> {
-    const response = await fetch(`/api/tickets/owner/${this.userID}`);
+    const response = await fetch(
+      `/api/tickets/owner/${this.userID}`,
+      {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
+    );
     const tickets = await response.json();
     return tickets;
   }

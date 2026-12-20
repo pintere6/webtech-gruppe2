@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const authenticateToken = require('../middlewares/auth');
 
 // create ticket + history entry
 router.post('/tickets', async (req, res) => {
@@ -28,12 +29,16 @@ router.get('/tickets/client/:clientID', async (req, res) => {
 });
 
 // get all tickets from a specific service owner
-router.get('/tickets/owner/:ownerID', async (req, res) => {
+router.get('/tickets/owner/:ownerID', authenticateToken, async (req, res) => {
     
     // input validation
     const ownerID = Number(req.params.ownerID);
     if (!Number.isInteger(ownerID) || ownerID < 0) {
         return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
+    }
+
+    if (!(req.user.role === 'SERVICE_OWNER' || req.user.role === 'MANAGER')) {
+        return res.status(403).json({error: 'Access denied!'});
     }
 
     try {
