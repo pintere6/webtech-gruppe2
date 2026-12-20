@@ -3,12 +3,9 @@ import { Component } from '@angular/core';
 @Component({
   imports: [],
   selector: 'app-owner-page',
-  styleUrl: './owner-page.css',
-  template: `
-    <p>
-      owner-page works!
-    </p>
-  `,
+  styleUrl: '../app.css',
+  templateUrl: './owner-page.html',
 })
 export class OwnerPage {
+
 }
