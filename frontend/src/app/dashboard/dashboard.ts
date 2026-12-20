@@ -11,7 +11,7 @@ import { OwnerPage } from '../owner-page/owner-page';
 @Component({
   imports: [ClientPage, ManagerPage, OwnerPage],
   selector: 'app-dashboard',
-  styleUrl: '../app.css',
+  styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit {
