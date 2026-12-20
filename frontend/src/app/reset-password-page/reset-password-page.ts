@@ -40,8 +40,8 @@ export class ResetPasswordPage {
   resetForm = this.fb.group({
     resetemail: ['', [Validators.required, Validators.email]],
     resetquestionanswer: ['', [Validators.required]],
-    resetpassword: ['', [Validators.required]],
-    resetpasswordconfirm: ['', [Validators.required]]
+    resetpassword: ['', [Validators.required, Validators.minLength(8)]],
+    resetpasswordconfirm: ['', [Validators.required, Validators.minLength(8)]]
   }, {
     validators: passwordMatchValidator
   });
@@ -95,6 +95,8 @@ export class ResetPasswordPage {
     if (this.resetForm.invalid || !this.userId || !this.questionId) {
       if (this.resetForm.hasError('passwordMismatch')) {
         this.showPasswordError.set(true);
+      }else {
+        this.failureText.set("Password is to short")
       }
       return;
     }

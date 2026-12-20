@@ -33,8 +33,8 @@ export class RegisterPage implements OnInit {
     registeremail: ['', [Validators.required, Validators.email]],
     registerfirstname: ['', [Validators.required]], 
     registerlastname: ['', [Validators.required]],
-    registerpassword: ['', [Validators.required]],
-    registerpasswordconfirm: ['', [Validators.required]],
+    registerpassword: ['', [Validators.required, Validators.minLength(8)]],
+    registerpasswordconfirm: ['', [Validators.required, Validators.minLength(8)]],
     registersecurityquestion: ['', [Validators.required]],
     registerquestionanswer: ['', [Validators.required]],
   

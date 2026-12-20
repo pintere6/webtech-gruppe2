@@ -13,11 +13,23 @@
                 <input type="text" name="lastname" id="lastname" formControlName="registerlastname"><br>
                 <label for="registerpassword">Password</label><br>
                 <input type="password" name="registerpassword" id="registerpassword"
-                    formControlName="registerpassword"><br>
+                    formControlName="registerpassword" ><br>
+                    @if (registerForm.get('registerpassword')?.touched) {
+    @if (registerForm.get('registerpassword')?.hasError('minlength') || registerForm.get('registerpassword')?.hasError('required')) {
+        <small style="color: red;">Password needs at least 8 character</small><br>
+    } @else {
+        <small style="color: green;">Password is ok!</small><br>
+    }
+}
                 <label for="registerpasswordconfirm">Confirm Password</label><br>
                 <input type="password" name="registerpasswordconfirm" id="registerpasswordconfirm"
-                    formControlName="registerpasswordconfirm"><br>
-
+                    formControlName="registerpasswordconfirm" ><br>
+                     @if (registerForm.get('registerpasswordconfirm')?.touched) {
+    @if (registerForm.get('registerpasswordconfirm')?.hasError('minlength') || registerForm.get('registerpasswordconfirm')?.hasError('required')) {
+        <small style="color: red;">Password needs at least 8 character</small><br>
+    } @else {
+        <small style="color: green;">Password is ok!</small><br>
+    }}
                 <label for="registersecurityquestion">Select a Security Question</label><br>
                 <select name="registersecurityquestion" id="registersecurityquestion"
                     formControlName="registersecurityquestion">

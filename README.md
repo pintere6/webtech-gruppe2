@@ -30,10 +30,17 @@ newgrp docker
 
 ## JWT Configuration
 
-Before starting the application, generate a JWT secret ONCE by running in the root directory
+Generiere vor dem Start der Anwendung einmalig ein JWT-Secret, indem Sie im Stammverzeichnis folgenden Befehl ausführen:
 ```bash
 node -e "require('fs').writeFileSync('.env.local', 'JWT_SECRET=' + require('crypto').randomBytes(64).toString('hex'), {flag: 'wx'})"
 ```
+
+ää HTTPS Setup
+Erstelle vor dem Start einmalig einen ssl Ordner und führe folgenden Befehl darin aus:
+```bash
+openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -sha256 -days 365 -nodes
+```
+
 
 ## Container starten
 ```bash
