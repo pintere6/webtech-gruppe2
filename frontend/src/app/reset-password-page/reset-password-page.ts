@@ -101,6 +101,7 @@ export class ResetPasswordPage {
       }else {
         this.failureText.set("Password is to short")
       }
+       this.isLoading.set(false);
       return;
     }
 
@@ -130,6 +131,8 @@ export class ResetPasswordPage {
       }
     } catch (err) {
       this.failureText.set("Server not reachable: " + err);
+    } finally {
+      this.isLoading.set(false); 
     }
   }
 }

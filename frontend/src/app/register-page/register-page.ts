@@ -79,6 +79,7 @@ export class RegisterPage implements OnInit {
       } else {
         this.failureText.set("Please enter valid values");
       }
+      this.isLoading.set(false);
       return;
     }
     
@@ -110,6 +111,8 @@ export class RegisterPage implements OnInit {
       }
     } catch (err) {
       this.failureText.set("Server not reachable: " + err);
+    } finally {
+      this.isLoading.set(false); 
     }
   } 
   } 
