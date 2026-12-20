@@ -28,6 +28,7 @@ export class RegisterPage implements OnInit {
   
   questions_data: any[]= [];
   failureText = signal("");
+  isLoading = signal(false)
 
   registerForm = this.fb.group({
     registeremail: ['', [Validators.required, Validators.email]],
@@ -68,6 +69,8 @@ export class RegisterPage implements OnInit {
   }
 
   async onSubmit() {
+    if (this.isLoading()) return;
+    this.isLoading.set(true);
     this.failureText.set("");
     if (this.registerForm.invalid) {
       // specific error messages

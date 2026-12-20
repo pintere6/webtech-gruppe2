@@ -36,6 +36,7 @@ export class ResetPasswordPage {
   showEmailError = signal(false);
   showAnswerError = signal(false);
   showPasswordError = signal(false);
+  isLoading = signal(false);
 
   resetForm = this.fb.group({
     resetemail: ['', [Validators.required, Validators.email]],
@@ -88,6 +89,8 @@ export class ResetPasswordPage {
   }
 
   async onSubmit() {
+    if(this.isLoading()) return;
+    this.isLoading.set(true);
     this.failureText.set("");
     this.showAnswerError.set(false);
     this.showPasswordError.set(false);
