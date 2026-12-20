@@ -85,6 +85,20 @@ router.get('/services', async (req, res) => {
     }
 });
 
+router.get('/services/:ownerID', async (req, res) => {
+    try {
+        const response = await pool.query(
+            `SELECT * FROM service s
+            WHERE s.owner_id = $1`,
+            [req.params.ownerID]
+        );
+        res.status(200).json(response.rows);
+    } catch (err) {
+        console.log({ error: "Database query failed: " + err.message })
+        return res.status(500).json({ error: "Internal Server error" });
+    }
+});
+
 // update service
 router.put('/services/:id', async (req, res) => {
     try {
