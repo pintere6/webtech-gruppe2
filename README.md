@@ -80,6 +80,7 @@ Standard User Passwords and Security Questions
 | PATCH  | `/users/:id`                  | check answer, change password. answer hash in request body |
 | POST   | `/services`                   | create service                                             |
 | GET    | `/services`                   | get all services                                           |
+| GET    | `/services/:ownerID`          | get all services by an owner                               |
 | PUT    | `/services/:id`               | update services                                            |
 | DELETE | `/services/:id`               | delete services, set refs to null                          |
 | GET    | `/categories`                 | get all service categories                                 |
