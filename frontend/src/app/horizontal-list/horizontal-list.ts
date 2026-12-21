@@ -22,4 +22,18 @@ export class HorizontalList {
     this.dialog().nativeElement.close();
     this.selectedItem.set(null);
   }
+  formatUnix(value: number | string | null | undefined): string {
+  if (!value) return "";
+
+  const num = Number(value);
+  if (Number.isNaN(num)) return "";
+
+  const ms = num < 1e12 ? num * 1000 : num;
+
+  return new Intl.DateTimeFormat("de-AT", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(ms));
+}
+
 }

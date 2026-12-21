@@ -1,32 +1,61 @@
 <ul class="horizontallist">
-    @for (item of items(); track $index) {
+  @for (item of items(); track $index) {
     <li>
-        <h1>{{item.title}}</h1>
-        <img [src]="item.imgUrl" [alt]="item.title">
-        <button (click)="open(item)">Details</button>
-       <dialog #popup class="popup-container">
-  @if (selectedItem(); as current) {
-    <div class="popup-header">
-      <h2>{{ current.title }}</h2>
-      <button (click)="close()">✕</button>
-    </div>
+      <h1>{{ item.title }}</h1>
+    
+       <img [src]="item.imgUrl" [alt]="item.title" />
+      
+      <button (click)="open(item)">Details</button>
 
-    <div class="popup-body">
-      @if (current.imgUrl) {
-        <img [src]="current.imgUrl" [alt]="current.title" />
-      }
+      <dialog #popup class="popup-container">
+        @if (selectedItem(); as current) {
+          <div class="popup-header">
+            <h2>{{ current.title }}</h2>
 
-      @switch (current.data?.type) {
-        @case ('service') {
-          <p>Service: {{ current.data!.value.name }}</p>
+            <button (click)="close()">✕</button>
+          </div>
+
+          <div class="popup-body">
+            
+
+            @switch (current.data?.type) {
+              @case ('service') {
+                @if (current.role === "CLIENT") {
+                  <p>Description: {{ current.data!.value.description }}</p>
+                  <p>Category ID: {{ current.data!.value.category_id }}</p>
+                  <p>Priority: {{ current.data!.value.priority }}</p>
+                  <p>Price: {{ current.data!.value.price }}</p>
+                  <p>Created At: {{ formatUnix(current.data!.value.created_at)   }}</p>
+                  <button>Request</button>
+                } @else if (current.role === "SERVICE_OWNER") {
+                 
+                    <!-- todo: continue -->
+                } @else {
+                  <!-- fallback -->
+                }
+              }
+              @case ('ticket') {
+                @if (current.role === "CLIENT") {
+                  <p>Service_id: {{ current.data!.value.service_id }}</p>
+
+                  <p>Description: {{ current.data!.value.description }}</p>
+                  <p>Priority: {{ current.data!.value.priority }}</p>
+                  <p>Status: {{ current.data!.value.status }}</p>
+                  <p>Created At: {{ formatUnix(current.data!.value.created_at) }}</p>
+                  <p>Updated At: {{ formatUnix(current.data!.value.updated_at)   }}</p>
+
+                 <div> <button>Cancel</button><button>History</button></div>
+                } @else if (current.role === "SERVICE_OWNER") {
+                 
+                    <!-- todo: continue -->
+                } @else {
+                  <!-- fallback -->
+                }
+              }
+            }
+          </div>
         }
-        @case ('ticket') {
-          <p>Ticket: {{ current.data!.value.title }}</p>
-        }
-      }
-    </div>
-  }
-</dialog>
+      </dialog>
     </li>
-    }
+  }
 </ul>

@@ -16,7 +16,7 @@ import { Ticket } from "../util/Ticket";
 export class ClientPage implements OnInit {
  services = signal<ListItem[]>([]);
   tickets = signal<ListItem[]>([]);
-  userID = jwtDecode<DecodedJWT>(localStorage["auth_token"]).id;
+  user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
   failureText = signal("");
   async fetchServices() :Promise<Service[]> {
     const response = await fetch(
@@ -29,7 +29,7 @@ export class ClientPage implements OnInit {
 
   async fetchTickets() :Promise<Ticket[]> {
     const response = await fetch(
-      `/api/tickets/client/${this.userID}`,
+      `/api/tickets/client/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
     const tickets = await response.json();
@@ -39,14 +39,14 @@ export class ClientPage implements OnInit {
   insertServices(services :Service[]) {
     this.services.set(services.map(
       // todo: insert image url once database supports file upload
-      service => new ListItem(service.name, "", { type: 'service', value: service })
+      service => new ListItem(service.name, "",  this.user.role, { type: 'service', value: service })
     ));
   }
 
   insertTickets(tickets :Ticket[]) {
     this.tickets.set(tickets.map(
       // todo: insert image url once database supports file upload
-      ticket => new ListItem(ticket.title, "", { type: "ticket", value: ticket })
+      ticket => new ListItem(ticket.title, "",  this.user.role, { type: "ticket", value: ticket })
     ));
   }
   
