@@ -3,9 +3,92 @@ const router = express.Router();
 const pool = require("../db");
 const authenticateToken = require("../middlewares/auth");
 
+const VALID_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
+const VALID_STATES = ["NEW", "ASSIGNED", "IN_PROGRESS", "ON_HOLD", "RESOLVED", "CLOSED"];
+
+const ALLOWED_TRANSITIONS = {
+    NEW: {
+        ASSIGNED: ["MANAGER"],
+        CLOSED: ["CLIENT"],
+    },
+    ASSIGNED: {
+        IN_PROGRESS: ["SERVICE_OWNER"],
+        NEW: ["MANAGER", "CLIENT"],
+        ON_HOLD: ["SERVICE_OWNER"],
+        CLOSED: ["SERVICE_OWNER"]
+    },
+    IN_PROGRESS: {
+        RESOLVED: ["SERVICE_OWNER"],
+        ON_HOLD: ["SERVICE_OWNER"],
+        ASSIGNED: ["SERVICE_OWNER", "MANAGER"],
+        CLOSED: ["SERVICE_OWNER"]
+    },
+    ON_HOLD: {
+        IN_PROGRESS: ["SERVICE_OWNER"],
+        CLOSED: ["SERVICE_OWNER"]
+    },
+    RESOLVED: {
+        IN_PROGRESS: ["SERVICE_OWNER", "CLIENT"],
+        CLOSED: ["SERVICE_OWNER"]
+    },
+    CLOSED: {}
+};
+
+function validateNewTicketBody(body) {
+    const { serviceID, clientID, title, descr, priority } = body;
+    let errors = [];
+
+    if (!serviceID) errors.push("Missing serviceID");
+    if (!clientID) errors.push("Missing clientID");
+    if (!title) errors.push("Missing title");
+    if (!descr) errors.push("Missing descr");
+    if (!priority) errors.push("Missing priority");
+
+    if (!Number.isInteger(serviceID)) errors.push("serviceID must be a number");
+    if (!Number.isInteger(clientID)) errors.push("clientID must be a number");
+    if (typeof title !== "string") errors.push("title must be a string");
+    if (typeof descr !== "string") errors.push("descr must be a string");
+    if (typeof priority !== "string") errors.push("priority must be a string");
+
+    if (serviceID < 0) errors.push("serviceID must be a non-negative integer");
+    if (clientID < 0) errors.push("clientID must be a non-negative integer");
+
+    if (typeof title === "string" && title.trim() === "") errors.push("title must not be an empty string");
+    if (typeof descr === "string" && descr.trim() === "") errors.push("descr must not be an empty string");
+
+    if (!VALID_PRIORITIES.includes(priority)) errors.push(`invalid priority: ${priority}`);
+
+    if (!title || title.length > 200) errors.push("Title may only be up to 200 characters");
+
+    return errors;
+}
+
 // create ticket + history entry
-router.post("/tickets", async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+router.post("/tickets", authenticateToken, async (req, res) => {
+    if (req.user.role !== "MANAGER" && req.user.role !== "CLIENT") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    const errors = validateNewTicketBody(req.body);
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+
+    const { serviceID, clientID, title, descr, priority } = req.body;
+
+    try {
+        const id = await pool.query(
+            `INSERT INTO ticket (service_id, client_id, title, description, priority)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING id`,
+            [serviceID, clientID, title, descr, priority]
+        );
+        return res.status(201).json({id: id.rows[0].id})
+    } catch (error) {
+        return res.status(500).json({ error: "Internal server error." });
+    }
+
 });
 
 // get all tickets from specific client
@@ -59,9 +142,84 @@ router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
     }
 });
 
+function validateTicketStateChangeBody(body, newStatus, ticketID, changedByID) {
+    const { notes } = body;
+    let errors = [];
+
+    if (!ticketID) errors.push("Missing ticketID");
+    if (!changedByID) errors.push("Missing changedByID");
+    if (!newStatus) errors.push("Missing newStatus");
+    if (!notes) errors.push("Missing notes");
+
+    if (!Number.isInteger(ticketID)) errors.push("ticketID must be a number");
+    if (!Number.isInteger(changedByID)) errors.push("changedByID must be a number");
+    if (typeof(notes) != "string") errors.push("notes must be a string");
+
+    if (ticketID < 0) errors.push("ticketID must be non-negative");
+
+    if (!VALID_STATES.includes(newStatus)) errors.push(`invalid status: ${newStatus}`);
+
+    return errors;
+}
+
+function validateStateChange(oldStatus, newStatus, role) {
+    if (!VALID_STATES.includes(oldStatus) || !VALID_STATES.includes(newStatus) || !VALID_ROLES.includes(role)) {
+        return false;
+    }
+    const allowedRoles = ALLOWED_TRANSITIONS[oldStatus][newStatus] ?? [];
+    return allowedRoles.includes(role);
+}
+
 // update ticket state
-router.patch("/tickets/:id/:state", async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
+    // validate request body
+    const errors = validateTicketStateChangeBody(req.body, req.params.state, Number(req.params.id), Number(req.user.id));
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+    
+    const { notes } = req.body;
+    const changedByID = req.user.id;
+    const newState = req.params.state;
+    const ticketID = req.params.id;
+
+    try {
+        const oldState = await pool.query(
+            `SELECT status FROM ticket WHERE id = $1`,
+            [ticketID]
+        );
+
+        // validate state change
+        if (!validateStateChange(oldState.rows[0].status, req.params.state, req.user.role)) {
+            return res.status(409).json({error: "invalid state transition (for this user role)"});
+        }
+    
+        // create new ticket state change entry
+        await pool.query(
+            `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)
+            VALUES
+                ($1, $2, 
+                (
+                    SELECT t.status FROM ticket t WHERE t.id = $1
+                ),
+                $3, $4);`,
+            [ticketID, changedByID, newState, notes]
+        );
+
+        // modify ticket state
+        await pool.query(
+            `UPDATE ticket
+            SET status = $1
+            WHERE id = $2`,
+            [newState, ticketID]
+        );
+
+        return res.status(201).json({newState: newState});
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ error: "Internal server error." });
+    }
 });
 
 // update ticket assignee or unassigns
