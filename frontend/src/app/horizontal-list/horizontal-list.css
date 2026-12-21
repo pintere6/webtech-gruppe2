@@ -34,3 +34,21 @@ ul li img {
     width: 100%;
     height: 100%;
 }
+.popup-container {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 600px;
+  height: 500px;
+  max-width: 95vw;
+  max-height: 95vh;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.popup-container:not([open]) {
+  display: none;
+}

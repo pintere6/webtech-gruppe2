@@ -1,9 +1,25 @@
 <ul class="horizontallist">
     @for (item of items(); track $index) {
-        <li>
-            <h1>{{item.title}}</h1>
-            <img [src]="item.imgUrl" [alt]="item.title">
-            <button>Details</button>
-        </li>
+    <li>
+        <h1>{{item.title}}</h1>
+        <img [src]="item.imgUrl" [alt]="item.title">
+        <button (click)="open()">Details</button>
+        <dialog #popup class="popup-container">
+            <div class="popup-header">
+                <h2>Titel des Popups</h2>
+                <button (click)="close()">✕</button>
+            </div>
+
+            <!-- Scrollbarer Bereich -->
+            <div class="popup-body">
+                <p>Content </p>
+                <p style="height: 800px;">Placeholder</p>
+            </div>
+
+            <div class="popup-footer">
+                <button (click)="close()">Close</button>
+            </div>
+        </dialog>
+    </li>
     }
 </ul>
