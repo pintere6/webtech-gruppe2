@@ -1,4 +1,4 @@
-import { Component, input, ElementRef, viewChild } from "@angular/core";
+import { Component, input, ElementRef, viewChild, signal } from "@angular/core";
 
 import { ListItem } from "../util/ListItem";
 
@@ -10,12 +10,16 @@ import { ListItem } from "../util/ListItem";
 })
 export class HorizontalList {
   items = input<ListItem[]>([]);
-    dialog = viewChild.required<ElementRef<HTMLDialogElement>>('popup');
-    open() {
+    dialog = viewChild.required<ElementRef<HTMLDialogElement>>("popup");
+   selectedItem = signal<ListItem | null>(null);
+
+  open(item: ListItem) {
+    this.selectedItem.set(item);
     this.dialog().nativeElement.showModal();
   }
 
   close() {
     this.dialog().nativeElement.close();
+    this.selectedItem.set(null);
   }
 }
