@@ -39,14 +39,14 @@ export class ClientPage implements OnInit {
   insertServices(services :Service[]) {
     this.services.set(services.map(
       // todo: insert image url once database supports file upload
-      service => new ListItem(service.name, "")
+      service => new ListItem(service.name, "", { type: 'service', value: service })
     ));
   }
 
   insertTickets(tickets :Ticket[]) {
     this.tickets.set(tickets.map(
       // todo: insert image url once database supports file upload
-      ticket => new ListItem(ticket.title, "")
+      ticket => new ListItem(ticket.title, "", { type: "ticket", value: ticket })
     ));
   }
   
