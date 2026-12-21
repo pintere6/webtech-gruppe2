@@ -94,7 +94,7 @@ Standard User Passwords and Security Questions
 | GET    | `/tickets/history/:id`            | get full ticket history                                                            |
 | POST   | `/worklogs`                       | create work log                                                                    |
 | POST   | `/ratings/:service/:clientID`     | create rating                                                                      |
-| PUT    | `/worklogs/:id`                   | update work log                                                                    |
+| PUT    | `/worklogs`                   | update work log                                                                    |
 | GET    | `/ratings/:service`               | get all ratings for a service                                                      |
 
 
