@@ -18,7 +18,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
   selector: "app-register-page",
-  styleUrl: "../login-page/login-page.css",
+  styleUrl: "./register-page.css",
   templateUrl: "./register-page.html",
 })
 export class RegisterPage implements OnInit {
