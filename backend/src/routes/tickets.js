@@ -9,28 +9,28 @@ const VALID_STATES = ["NEW", "ASSIGNED", "IN_PROGRESS", "ON_HOLD", "RESOLVED", "
 
 const ALLOWED_TRANSITIONS = {
     NEW: {
-        ASSIGNED: ["SERVICE_OWNER"],
+        ASSIGNED: ["MANAGER"],
         CLOSED: ["CLIENT"],
     },
     ASSIGNED: {
         IN_PROGRESS: ["SERVICE_OWNER"],
         NEW: ["MANAGER", "CLIENT"],
         ON_HOLD: ["SERVICE_OWNER"],
-        CLOSED: ["CLIENT"],
+        CLOSED: ["SERVICE_OWNER"]
     },
     IN_PROGRESS: {
         RESOLVED: ["SERVICE_OWNER"],
         ON_HOLD: ["SERVICE_OWNER"],
         ASSIGNED: ["SERVICE_OWNER", "MANAGER"],
-        CLOSED: ["CLIENT"],
+        CLOSED: ["SERVICE_OWNER"]
     },
     ON_HOLD: {
         IN_PROGRESS: ["SERVICE_OWNER"],
-        CLOSED: ["CLIENT"],
+        CLOSED: ["SERVICE_OWNER"]
     },
     RESOLVED: {
-        CLOSED: ["SERVICE_OWNER", "CLIENT"],
         IN_PROGRESS: ["SERVICE_OWNER", "CLIENT"],
+        CLOSED: ["SERVICE_OWNER"]
     },
     CLOSED: {}
 };
@@ -45,11 +45,17 @@ function validateNewTicketBody(body) {
     if (!descr) errors.push("Missing descr");
     if (!priority) errors.push("Missing priority");
 
-    if (typeof serviceID !== "number") errors.push("serviceID must be a number");
-    if (typeof clientID !== "number") errors.push("clientID must be a number");
+    if (!Number.isInteger(serviceID)) errors.push("serviceID must be a number");
+    if (!Number.isInteger(clientID)) errors.push("clientID must be a number");
     if (typeof title !== "string") errors.push("title must be a string");
     if (typeof descr !== "string") errors.push("descr must be a string");
     if (typeof priority !== "string") errors.push("priority must be a string");
+
+    if (serviceID < 0) errors.push("serviceID must be a non-negative integer");
+    if (clientID < 0) errors.push("clientID must be a non-negative integer");
+
+    if (typeof title === "string" && title.trim() === "") errors.push("title must not be an empty string");
+    if (typeof descr === "string" && descr.trim() === "") errors.push("descr must not be an empty string");
 
     if (!VALID_PRIORITIES.includes(priority)) errors.push(`invalid priority: ${priority}`);
 
@@ -60,7 +66,7 @@ function validateNewTicketBody(body) {
 
 // create ticket + history entry
 router.post("/tickets", authenticateToken, async (req, res) => {
-    if (req.user.role !== "MANAGER" && req.user.role !== "SERVICE_OWNER") {
+    if (req.user.role !== "MANAGER" && req.user.role !== "CLIENT") {
         return res.status(403).json({error: "Access denied!"});
     }
 
