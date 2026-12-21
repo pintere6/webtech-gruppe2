@@ -1,1 +1,22 @@
-client
+<div>
+    <h2>Services</h2>
+    <button>Filter</button>
+    <div>
+@if(services().length !==0) {
+<app-horizontal-list [items]="services()"/>
+} @else {
+    <h3>No Services found!</h3>
+}</div>
+</div>
+
+<div>
+    <h2>My Tickets</h2>
+        <button>Filter</button>
+
+    <div>
+@if(tickets().length !==0) {
+<app-horizontal-list [items]="tickets()"/>
+} @else {
+    <h3>No tickets found!</h3>
+}</div>
+</div>

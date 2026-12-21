@@ -1,27 +1,27 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const pool = require('../db');
-const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
-const authenticateToken = require('../middlewares/auth');
+const pool = require("../db");
+const VALID_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+const authenticateToken = require("../middlewares/auth");
 
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0;
 function validateServiceBody(body) {
     const errors = [];
 
-    if (!body || typeof body !== 'object') {
-        return ['Request body is missing or invalid'];
+    if (!body || typeof body !== "object") {
+        return ["Request body is missing or invalid"];
     }
 
-    if (typeof body.name !== 'string' || body.name.trim() === '') {
-        errors.push('name must be a non-empty string');
+    if (typeof body.name !== "string" || body.name.trim() === "") {
+        errors.push("name must be a non-empty string");
     }
 
-    if (typeof body.desc !== 'string' || body.desc.trim() === '') {
-        errors.push('desc must be a non-empty string');
+    if (typeof body.desc !== "string" || body.desc.trim() === "") {
+        errors.push("desc must be a non-empty string");
     }
 
-    if (typeof body.priority !== 'string' || !VALID_PRIORITIES.includes(body.priority.trim().toUpperCase())) {
-        errors.push(`priority must be one of: ${VALID_PRIORITIES.join(', ')}`);
+    if (typeof body.priority !== "string" || !VALID_PRIORITIES.includes(body.priority.trim().toUpperCase())) {
+        errors.push(`priority must be one of: ${VALID_PRIORITIES.join(", ")}`);
     }
 
     if (!Number.isInteger(body.cID) || body.cID <= 0) {
@@ -48,7 +48,7 @@ function validateServiceBody(body) {
 }
 
 // create service
-router.post('/services', authenticateToken, async (req, res) => {
+router.post("/services", authenticateToken, async (req, res) => {
     if (!(req.user.role === "MANAGER")) {
         return res.status(403).json({error: "Access denied!"});
     }
@@ -77,7 +77,7 @@ router.post('/services', authenticateToken, async (req, res) => {
 });
 
 // get all services
-router.get('/services', authenticateToken, async (req, res) => {
+router.get("/services", authenticateToken, async (req, res) => {
     try {
         const response = await pool.query(
             `SELECT * FROM service s`
@@ -90,15 +90,15 @@ router.get('/services', authenticateToken, async (req, res) => {
 });
 
 // get all services of an owner
-router.get('/services/owner/:ownerID', authenticateToken, async (req, res) => {
+router.get("/services/owner/:ownerID", authenticateToken, async (req, res) => {
     // input validation
     const ownerID = Number(req.params.ownerID);
     if (!Number.isInteger(ownerID) || ownerID < 0) {
         return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
     }
 
-    if (!(req.user.role === 'SERVICE_OWNER' || req.user.role === 'MANAGER')) {
-        return res.status(403).json({error: 'Access denied!'});
+    if (!(req.user.role === "SERVICE_OWNER" || req.user.role === "MANAGER")) {
+        return res.status(403).json({error: "Access denied!"});
     }
 
     try {
@@ -115,9 +115,9 @@ router.get('/services/owner/:ownerID', authenticateToken, async (req, res) => {
 });
 
 // update service
-router.put('/services/:id', authenticateToken, async (req, res) => {
-     if (!(req.user.role === 'MANAGER')) {
-        return res.status(403).json({error: 'Access denied!'});
+router.put("/services/:id", authenticateToken, async (req, res) => {
+     if (!(req.user.role === "MANAGER")) {
+        return res.status(403).json({error: "Access denied!"});
     }
     try {
         if (!isValidId(req.params.id)) {
@@ -164,9 +164,9 @@ router.put('/services/:id', authenticateToken, async (req, res) => {
 });
 
 // delete service, set refs to null
-router.delete('/services/:id', authenticateToken, async (req, res) => {
-     if (!(req.user.role === 'MANAGER')) {
-        return res.status(403).json({error: 'Access denied!'});
+router.delete("/services/:id", authenticateToken, async (req, res) => {
+     if (!(req.user.role === "MANAGER")) {
+        return res.status(403).json({error: "Access denied!"});
     }
     try {
         if (!isValidId(req.params.id)) {
@@ -189,9 +189,9 @@ router.delete('/services/:id', authenticateToken, async (req, res) => {
 });
 
 // create category
-router.post('/services/categories', authenticateToken, async (req, res) => {
-     if (!(req.user.role === 'MANAGER')) {
-        return res.status(403).json({error: 'Access denied!'});
+router.post("/services/categories", authenticateToken, async (req, res) => {
+     if (!(req.user.role === "MANAGER")) {
+        return res.status(403).json({error: "Access denied!"});
     }
     try {
         if (typeof req.body.title == "string" && req.body.title != "" &&
@@ -228,7 +228,7 @@ router.post('/services/categories', authenticateToken, async (req, res) => {
 });
 
 // get all categories
-router.get('/services/categories',authenticateToken, async (req, res) => {
+router.get("/services/categories",authenticateToken, async (req, res) => {
     try {
         const response = await pool.query(
             `SELECT * FROM service_category sc`
@@ -241,9 +241,9 @@ router.get('/services/categories',authenticateToken, async (req, res) => {
 });
 
 // update category
-router.put('/services/categories/:id', authenticateToken, async (req, res) => {
-     if (!(req.user.role === 'MANAGER')) {
-        return res.status(403).json({error: 'Access denied!'});
+router.put("/services/categories/:id", authenticateToken, async (req, res) => {
+     if (!(req.user.role === "MANAGER")) {
+        return res.status(403).json({error: "Access denied!"});
     }
     try {
         if (!isValidId(req.params.id)) {
@@ -280,9 +280,9 @@ router.put('/services/categories/:id', authenticateToken, async (req, res) => {
 });
 
 // delete category
-router.delete('/services/categories/:id', async (req, res) => {
-     if (!(req.user.role === 'MANAGER')) {
-        return res.status(403).json({error: 'Access denied!'});
+router.delete("/services/categories/:id", async (req, res) => {
+     if (!(req.user.role === "MANAGER")) {
+        return res.status(403).json({error: "Access denied!"});
     }
     try {
         if (!isValidId(req.params.id)) {

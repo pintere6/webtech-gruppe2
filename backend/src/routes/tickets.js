@@ -32,7 +32,7 @@ router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
 });
 
 // get all tickets from a specific service owner
-router.get('/tickets/owner/:ownerID', authenticateToken, async (req, res) => {
+router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
     
     // input validation
     const ownerID = Number(req.params.ownerID);
@@ -60,17 +60,17 @@ router.get('/tickets/owner/:ownerID', authenticateToken, async (req, res) => {
 });
 
 // update ticket state
-router.patch('/tickets/:id/:state', async (req, res) => {
+router.patch("/tickets/:id/:state", async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });
 
 // update ticket state
-router.patch('/tickets/assigning/:id/', async (req, res) => {
+router.patch("/tickets/assigning/:id/", async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });
 
 // get ticket history
-router.get('/tickets/history/:id', authenticateToken, async (req, res) => {
+router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
 
     // input validation
     const ticketID = Number(req.params.id);

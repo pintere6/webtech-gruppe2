@@ -55,9 +55,7 @@ export class RegisterPage implements OnInit {
       .then(response => {
         this.questions_data = response;
       })
-      .catch(err => {
-        alert("error: " + err);
-      });
+      
   }
 
   async getQuestions() {
