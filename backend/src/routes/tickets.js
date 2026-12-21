@@ -152,10 +152,9 @@ function validateTicketStateChangeBody(body, newStatus, ticketID, changedByID) {
     if (!notes) errors.push("Missing notes");
 
     if (!Number.isInteger(ticketID)) errors.push("ticketID must be a number");
-    if (!Number.isInteger(ticketID)) errors.push("changedByID must be a number");
-    if (typeof(newStatus) != "string") errors.push("newStatus must be a string");
+    if (!Number.isInteger(changedByID)) errors.push("changedByID must be a number");
     if (typeof(notes) != "string") errors.push("notes must be a string");
-    
+
     if (ticketID < 0) errors.push("ticketID must be non-negative");
 
     if (!VALID_STATES.includes(newStatus)) errors.push(`invalid status: ${newStatus}`);
@@ -215,7 +214,7 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
             [newState, ticketID]
         );
 
-        return res.status(201).json({newStatus: newState});
+        return res.status(201).json({newState: newState});
 
     } catch (error) {
         console.log(error);
