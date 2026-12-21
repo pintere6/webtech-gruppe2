@@ -1,9 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { Component, inject, signal } from "@angular/core";
+import { Router, RouterLink } from "@angular/router";
+import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from "@angular/forms";
 
-import { hashTextSha256 } from '../util/sha256';
-import { emailError } from '@angular/forms/signals';
+import { hashTextSha256 } from "../util/sha256";
+import { emailError } from "@angular/forms/signals";
 
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get("resetpassword")?.value;
@@ -18,9 +18,9 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
-  selector: 'app-reset-password-page',
-  styleUrl: '../login-page/login-page.css',
-  templateUrl: './reset-password-page.html',
+  selector: "app-reset-password-page",
+  styleUrl: "../login-page/login-page.css",
+  templateUrl: "./reset-password-page.html",
 })
 export class ResetPasswordPage {
 
@@ -39,10 +39,10 @@ export class ResetPasswordPage {
   isLoading = signal(false);
 
   resetForm = this.fb.group({
-    resetemail: ['', [Validators.required, Validators.email]],
-    resetquestionanswer: ['', [Validators.required]],
-    resetpassword: ['', [Validators.required, Validators.minLength(8)]],
-    resetpasswordconfirm: ['', [Validators.required, Validators.minLength(8)]]
+    resetemail: ["", [Validators.required, Validators.email]],
+    resetquestionanswer: ["", [Validators.required]],
+    resetpassword: ["", [Validators.required, Validators.minLength(8)]],
+    resetpasswordconfirm: ["", [Validators.required, Validators.minLength(8)]]
   }, {
     validators: passwordMatchValidator
   });
@@ -96,7 +96,7 @@ export class ResetPasswordPage {
     this.showPasswordError.set(false);
 
     if (this.resetForm.invalid || !this.userId || !this.questionId) {
-      if (this.resetForm.hasError('passwordMismatch')) {
+      if (this.resetForm.hasError("passwordMismatch")) {
         this.showPasswordError.set(true);
       }else {
         this.failureText.set("Password is to short")
@@ -124,7 +124,7 @@ export class ResetPasswordPage {
       });
 
       if (response.status === 200) {
-        await this.router.navigate(['']);
+        await this.router.navigate([""]);
       } else if (!response.ok) {
         const error = await response.json();
         this.failureText.set(error.error ?? "");

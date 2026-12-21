@@ -12,6 +12,8 @@ CREATE TABLE address (
     id SERIAL PRIMARY KEY,
     country VARCHAR(2) NOT NULL,
     province VARCHAR(100) NOT NULL,
+    plz INT NOT NULL,
+    city VARCHAR(50) NOT NULL,
     street VARCHAR(100) NOT NULL,
     house_nr VARCHAR(5) NOT NULL,
     room_nr VARCHAR(10),
@@ -150,10 +152,10 @@ CREATE TABLE rating (
         ON DELETE CASCADE
 );
 -- 1. address
-INSERT INTO address (country, province, street, house_nr, room_nr, floor) VALUES
-('AT', 'Kärnten', 'Mittagskogelweg', '12', NULL, NULL),
-('AT', 'Kärnten', 'Spittaler Straße', '10', NULL, 1),
-('AT', 'Kärnten', 'St. Martiner Straße', '30', NULL, NULL);
+INSERT INTO address (country, province, plz, city, street, house_nr, room_nr, floor) VALUES
+('AT', 'Kärnten', 9581, 'Ledenitzen', 'Mittagskogelweg', '12', NULL, NULL),
+('AT', 'Kärnten', 9500, 'Spital', 'Spittaler Straße', '10', NULL, 1),
+('AT', 'Kärnten', 8000, 'Irgendwas', 'St. Martiner Straße', '30', NULL, NULL);
 
 
 -- 2. security_question

@@ -1,14 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterLink, Router } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { Component, inject, signal } from "@angular/core";
+import { RouterLink, Router } from "@angular/router";
+import { ReactiveFormsModule, FormBuilder, Validators } from "@angular/forms";
 
-import { hashTextSha256 } from '../util/sha256';
+import { hashTextSha256 } from "../util/sha256";
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
-  selector: 'app-login-page',
-  styleUrl: './login-page.css',
-  templateUrl: './login-page.html',
+  selector: "app-login-page",
+  styleUrl: "./login-page.css",
+  templateUrl: "./login-page.html",
 })
 export class LoginPage {
 
@@ -18,8 +18,8 @@ export class LoginPage {
   showFailedText = signal(false);
   
   loginForm = this.fb.group({
-    loginemail: ['', [Validators.required, Validators.email]],
-    loginpassword: ['', [Validators.required]]
+    loginemail: ["", [Validators.required, Validators.email]],
+    loginpassword: ["", [Validators.required]]
   });
 
   async onSubmit() {
@@ -52,7 +52,7 @@ export class LoginPage {
         
       localStorage.setItem("auth_token", data.token);
 
-      this.router.navigate(['dashboard']);
+      this.router.navigate(["dashboard"]);
       
     } catch(error) {
       this.showFailedText.set(true);

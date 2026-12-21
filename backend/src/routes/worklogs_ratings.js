@@ -1,24 +1,24 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const pool = require('../db');
+const pool = require("../db");
 
 // create work log
-router.post('/worklogs', async (req, res) => {
+router.post("/worklogs",  async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });
 
 // create rating
-router.post('/ratings/:service/:clientID', async (req, res) => {
+router.post("/ratings/:service/:clientID", async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });
 
 // update work log
-router.put('/worklogs/:id', async (req, res) => {
+router.put("/worklogs/:id", async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });
 
 // get all ratings for a service
-router.get('/ratings/:service', async (req, res) => {
+router.get("/ratings/:service", async (req, res) => {
 
     // input validation
     const serviceID = Number(req.params.service);

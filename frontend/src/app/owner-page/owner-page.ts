@@ -1,18 +1,18 @@
-import { Component, signal, OnInit } from '@angular/core';
-import { HorizontalList } from '../horizontal-list/horizontal-list';
-import { ListItem } from '../util/ListItem';
+import { Component, signal, OnInit } from "@angular/core";
+import { HorizontalList } from "../horizontal-list/horizontal-list";
+import { ListItem } from "../util/ListItem";
 
-import { jwtDecode } from 'jwt-decode';
+import { jwtDecode } from "jwt-decode";
 
-import { DecodedJWT } from '../util/DecodedToken';
-import { Service } from '../util/Service';
-import { Ticket } from '../util/Ticket';
+import { DecodedJWT } from "../util/DecodedToken";
+import { Service } from "../util/Service";
+import { Ticket } from "../util/Ticket";
 
 @Component({
   imports: [HorizontalList],
-  selector: 'app-owner-page',
-  styleUrl: '../app.css',
-  templateUrl: './owner-page.html',
+  selector: "app-owner-page",
+  styleUrl: "../app.css",
+  templateUrl: "./owner-page.html",
 })
 export class OwnerPage implements OnInit {
   services = signal<ListItem[]>([]);
