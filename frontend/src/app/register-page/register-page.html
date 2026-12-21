@@ -29,7 +29,37 @@
         <small style="color: red;">Password needs at least 8 character</small><br>
     } @else {
         <small style="color: green;">Password is ok!</small><br>
-    }}
+    }} <label for="registercountry">Country (e.g. AT)</label><br>
+                <input type="text" name="registercountry" id="registercountry" maxlength="2"
+                    formControlName="registercountry"><br>
+
+                <label for="registerprovince">Province</label><br>
+                <input type="text" name="registerprovince" id="registerprovince"
+                    formControlName="registerprovince"><br>
+
+                <label for="registerplz">Postal Code (PLZ)</label><br>
+                <input type="number" name="registerplz" id="registerplz"
+                    formControlName="registerplz"><br>
+
+                <label for="registercity">City</label><br>
+                <input type="text" name="registercity" id="registercity"
+                    formControlName="registercity"><br>
+
+                <label for="registerstreet">Street</label><br>
+                <input type="text" name="registerstreet" id="registerstreet"
+                    formControlName="registerstreet"><br>
+
+                <label for="registerhousenr">House Number</label><br>
+                <input type="text" name="registerhousenr" id="registerhousenr" maxlength="5"
+                    formControlName="registerhousenr"><br>
+
+                <label for="registerroomnr">Room Number (optional)</label><br>
+                <input type="text" name="registerroomnr" id="registerroomnr" maxlength="10"
+                    formControlName="registerroomnr"><br>
+
+                <label for="registerfloor">Floor (optional)</label><br>
+                <input type="number" name="registerfloor" id="registerfloor"
+                    formControlName="registerfloor"><br>
                 <label for="registersecurityquestion">Select a Security Question</label><br>
                 <select name="registersecurityquestion" id="registersecurityquestion"
                     formControlName="registersecurityquestion">

@@ -71,12 +71,16 @@ Standard User Passwords and Security Questions
 | Method | Endpoint                      | Description                                                |
 | ------ | ----------------------------- | ---------------------------------------------------------- |
 | POST   | `/users/login`                | user login                                                 |
-| POST   | `/users`                      | create user                                                |
+| POST   | `/users`                      | create user + addresse                                               |
+| GET   | `/users`                      | get users for managers                                               |
+
 | GET    | `/security-questions`         | get security questions                                     |
 | GET    | `/users/security-questions`   | get user id and assigned security question by email        |
 | GET    | `/users/:id`                  | get user info                                              |
 | PUT    | `/users/:id`                  | update user info                                           |
 | PATCH  | `/users/:id`                  | check answer, change password. answer hash in request body |
+| PATCH  | `/users/role/:id`                  | manager can update role from users |
+
 | POST   | `/services`                   | create service                                             |
 | GET    | `/services`                   | get all services                                           |
 | GET    | `/services/owner/:ownerID`    | get all services by an owner                               |
@@ -87,6 +91,8 @@ Standard User Passwords and Security Questions
 | GET    | `/tickets/client/:clientID`   | get all tickets from a client                              |
 | GET    | `/tickets/owner/:ownerID`     | get all tickets from a service owner                       |
 | PATCH  | `/tickets/:id/:state`         | update ticket state                                        |
+| PATCH  | `/tickets/assigning/:id`         | assigns or unassigns ticket                                        |
+
 | GET    | `/tickets/history/:id`        | get full ticket history                                    |
 | POST   | `/worklogs`                   | create work log                                            |
 | POST   | `/ratings/:service/:clientID` | create rating                                              |
