@@ -5,7 +5,35 @@ const authenticateToken = require("../middlewares/auth");
 
 const VALID_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
+const VALID_STATES = ["NEW", "ASSIGNED", "IN_PROGRESS", "ON_HOLD", "RESOLVED", "CLOSED"];
 
+const ALLOWED_TRANSITIONS = {
+    NEW: {
+        ASSIGNED: ["SERVICE_OWNER"],
+        CLOSED: ["CLIENT"],
+    },
+    ASSIGNED: {
+        IN_PROGRESS: ["SERVICE_OWNER"],
+        NEW: ["MANAGER", "CLIENT"],
+        ON_HOLD: ["SERVICE_OWNER"],
+        CLOSED: ["CLIENT"],
+    },
+    IN_PROGRESS: {
+        RESOLVED: ["SERVICE_OWNER"],
+        ON_HOLD: ["SERVICE_OWNER"],
+        ASSIGNED: ["SERVICE_OWNER", "MANAGER"],
+        CLOSED: ["CLIENT"],
+    },
+    ON_HOLD: {
+        IN_PROGRESS: ["SERVICE_OWNER"],
+        CLOSED: ["CLIENT"],
+    },
+    RESOLVED: {
+        CLOSED: ["SERVICE_OWNER", "CLIENT"],
+        IN_PROGRESS: ["SERVICE_OWNER", "CLIENT"],
+    },
+    CLOSED: {}
+};
 
 function validateNewTicketBody(body) {
     const { serviceID, clientID, title, descr, priority } = body;
@@ -108,9 +136,85 @@ router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
     }
 });
 
+function validateTicketStateChangeBody(body, newStatus, ticketID, changedByID) {
+    const { notes } = body;
+    let errors = [];
+
+    if (!ticketID) errors.push("Missing ticketID");
+    if (!changedByID) errors.push("Missing changedByID");
+    if (!newStatus) errors.push("Missing newStatus");
+    if (!notes) errors.push("Missing notes");
+
+    if (!Number.isInteger(ticketID)) errors.push("ticketID must be a number");
+    if (!Number.isInteger(ticketID)) errors.push("changedByID must be a number");
+    if (typeof(newStatus) != "string") errors.push("newStatus must be a string");
+    if (typeof(notes) != "string") errors.push("notes must be a string");
+    
+    if (ticketID < 0) errors.push("ticketID must be non-negative");
+
+    if (!VALID_STATES.includes(newStatus)) errors.push(`invalid status: ${newStatus}`);
+
+    return errors;
+}
+
+function validateStateChange(oldStatus, newStatus, role) {
+    if (!VALID_STATES.includes(oldStatus) || !VALID_STATES.includes(newStatus) || !VALID_ROLES.includes(role)) {
+        return false;
+    }
+    const allowedRoles = ALLOWED_TRANSITIONS[oldStatus][newStatus] ?? [];
+    return allowedRoles.includes(role);
+}
+
 // update ticket state
-router.patch("/tickets/:id/:state", async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
+    // validate request body
+    const errors = validateTicketStateChangeBody(req.body, req.params.state, Number(req.params.id), Number(req.user.id));
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+    
+    const { notes } = req.body;
+    const changedByID = req.user.id;
+    const newState = req.params.state;
+    const ticketID = req.params.id;
+
+    try {
+        const oldState = await pool.query(
+            `SELECT status FROM ticket WHERE id = $1`,
+            [ticketID]
+        );
+
+        // validate state change
+        if (!validateStateChange(oldState.rows[0].status, req.params.state, req.user.role)) {
+            return res.status(409).json({error: "invalid state transition (for this user role)"});
+        }
+    
+        // create new ticket state change entry
+        await pool.query(
+            `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)
+            VALUES
+                ($1, $2, 
+                (
+                    SELECT t.status FROM ticket t WHERE t.id = $1
+                ),
+                $3, $4);`,
+            [ticketID, changedByID, newState, notes]
+        );
+
+        // modify ticket state
+        await pool.query(
+            `UPDATE ticket
+            SET status = $1
+            WHERE id = $2`,
+            [newState, ticketID]
+        );
+
+        return res.status(201).json({newStatus: newState});
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ error: "Internal server error." });
+    }
 });
 
 // update ticket assignee or unassigns
