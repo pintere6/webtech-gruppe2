@@ -11,6 +11,7 @@ app.use("/", require("./routes/users"));
 app.use("/", require("./routes/services"));
 app.use("/", require("./routes/tickets"));
 app.use("/", require("./routes/worklogs_ratings"));
+app.use("/", require("./routes/recommendations"));
 
 app.listen(3000, () => {
   console.log("Server läuft auf http://localhost:3000");
