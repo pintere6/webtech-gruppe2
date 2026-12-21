@@ -184,12 +184,23 @@ INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
 -- 6. service (erstellt von Serviceowner mit id = 2)
 INSERT INTO service (owner_id, category_id, name, description, price, available, visible) VALUES
 (2, 1, 'Arbeitsplatz-Einrichtung', 'Komplette Einrichtung von Laptop, Monitoren und VPN-Zugang', 89.90, true, true),
+(2, 1, 'MS-Office Hilfe', 'Hilfe mit MS-Office Produkte', 10.90, true, true),
+(2, 1, 'Windows Hilfe', 'Hilfe mit Windows-Problemen', 15.00, true, true),
+(2, 1, 'Microsoft Account Setup', 'Setup von Microsoft Account mit Windows und Office', 28.95, true, true),
+(2, 1, 'Schlüsseldienst', 'Austauschen von Chipkarten-Schlössern und Ausstellen neuer Karten', 70.00, true, true),
+(2, 1, 'Glühbirne Wechseln', 'Austausch von Glühbirnen', 1.99, true, true),
 (2, 2, 'Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
 
 -- 7. ticket (erstellt von Client mit id = 1)
 INSERT INTO ticket (service_id, client_id, title, description, priority, status, reason, resolve_summary) VALUES
 (1, 1, 'VPN-Verbindung bricht ständig ab', 'Seit dem letzten Update trennt sich der VPN-Client alle 10 Minuten.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
-(2, 1, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL);
+(2, 1, 'Word funktioniert nicht', ':(', 'LOW', 'CLOSED', NULL, NULL),
+(2, 1, 'Word funktioniert schon WIEDER nicht', '>:(', 'MEDIUM', 'CLOSED', NULL, NULL),
+(2, 1, 'PowerPoint Präsentation corrupted', 'PowerPoint gibt eine Fehlermeldung aus, dass presentation_final_v2.pptx corrupted ist.', 'MEDIUM', 'CLOSED', NULL, NULL),
+(5, 1, 'Schlüssel verloren', 'Hab die Chipkarte verlegt', 'HIGH', 'CLOSED', NULL, NULL),
+(6, 1, 'Ich sitz im Dunkeln', 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'CLOSED', NULL, NULL),
+(7, 1, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL);
+
 
 -- 8. ticket_state_change
 INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes) VALUES
