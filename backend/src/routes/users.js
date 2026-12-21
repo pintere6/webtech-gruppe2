@@ -240,7 +240,7 @@ router.get("/users/security-question", async (req, res) => {
 router.get("/users", authenticateToken, async (req, res) => {
 
     // check authorization
-    if (req.user.roll !== "MANAGER") {
+    if (req.user.role !== "MANAGER") {
         return res.status(403).json({error: "Access denied!"});
     }
 

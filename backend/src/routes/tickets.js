@@ -3,9 +3,58 @@ const router = express.Router();
 const pool = require("../db");
 const authenticateToken = require("../middlewares/auth");
 
+const VALID_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
+
+
+function validateNewTicketBody(body) {
+    const { serviceID, clientID, title, descr, priority } = body;
+    let errors = [];
+
+    if (!serviceID) errors.push("Missing serviceID");
+    if (!clientID) errors.push("Missing clientID");
+    if (!title) errors.push("Missing title");
+    if (!descr) errors.push("Missing descr");
+    if (!priority) errors.push("Missing priority");
+
+    if (typeof serviceID !== "number") errors.push("serviceID must be a number");
+    if (typeof clientID !== "number") errors.push("clientID must be a number");
+    if (typeof title !== "string") errors.push("title must be a string");
+    if (typeof descr !== "string") errors.push("descr must be a string");
+    if (typeof priority !== "string") errors.push("priority must be a string");
+
+    if (!VALID_PRIORITIES.includes(priority)) errors.push(`invalid priority: ${priority}`);
+
+    if (!title || title.length > 200) errors.push("Title may only be up to 200 characters");
+
+    return errors;
+}
+
 // create ticket + history entry
-router.post("/tickets", async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+router.post("/tickets", authenticateToken, async (req, res) => {
+    if (req.user.role !== "MANAGER" && req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    const errors = validateNewTicketBody(req.body);
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+
+    const { serviceID, clientID, title, descr, priority } = req.body;
+
+    try {
+        const id = await pool.query(
+            `INSERT INTO ticket (service_id, client_id, title, description, priority)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING id`,
+            [serviceID, clientID, title, descr, priority]
+        );
+        return res.status(201).json({id: id.rows[0].id})
+    } catch (error) {
+        return res.status(500).json({ error: "Internal server error." });
+    }
+
 });
 
 // get all tickets from specific client
