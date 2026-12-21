@@ -93,7 +93,7 @@ Standard User Passwords and Security Questions
 | PATCH  | `/tickets/assigning/:id`          | assigns or unassigns ticket                                                        |
 | GET    | `/tickets/history/:id`            | get full ticket history                                                            |
 | POST   | `/worklogs`                       | create work log                                                                    |
-| POST   | `/ratings/:service/:clientID`     | create rating                                                                      |
+| POST   | `/ratings/:service`     | create rating                                                                      |
 | PUT    | `/worklogs`                   | update work log                                                                    |
 | GET    | `/ratings/:service`               | get all ratings for a service                                                      |
 
