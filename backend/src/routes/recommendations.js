@@ -9,7 +9,7 @@ async function rankServices(clientID) {
         `SELECT s.*, (
             COUNT (DISTINCT t.id) *
             (COALESCE(AVG(r.rating), 3) / 5.0) + 1
-        ) AS SCORE
+        ) AS score
         FROM service s
         LEFT JOIN ticket t
             ON t.service_id = s.id
