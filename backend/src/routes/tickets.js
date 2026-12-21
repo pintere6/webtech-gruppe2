@@ -64,7 +64,7 @@ router.patch("/tickets/:id/:state", async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });
 
-// update ticket state
+// update ticket assignee or unassigns
 router.patch("/tickets/assigning/:id/", async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });

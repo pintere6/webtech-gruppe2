@@ -6,6 +6,89 @@ const jwt = require("jsonwebtoken");
 
 const authenticateToken = require("../middlewares/auth");
 const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
+function validateUserBody(body) {
+    const errors = [];
+
+    if (!body || typeof body !== "object") {
+        return ["Request body is missing or invalid"];
+    }
+
+    if (typeof body.email !== "string" || body.email.trim() === "") {
+        errors.push("email must be a non-empty string");
+    } else if (body.email.length > 100) {
+        errors.push("email must not exceed 100 characters");
+    }
+
+    if (typeof body.password !== "string" || body.password === "") {
+        errors.push("password must be a non-empty string");
+    }
+
+    if (typeof body.firstname !== "string" || body.firstname.trim() === "") {
+        errors.push("firstname must be a non-empty string");
+    } else if (body.firstname.length > 100) {
+        errors.push("firstname must not exceed 100 characters");
+    }
+
+    if (typeof body.lastname !== "string" || body.lastname.trim() === "") {
+        errors.push("lastname must be a non-empty string");
+    } else if (body.lastname.length > 100) {
+        errors.push("lastname must not exceed 100 characters");
+    }
+
+    if (!Number.isInteger(body.question_id) || body.question_id <= 0) {
+        errors.push("question_id must be a positive integer");
+    }
+
+    if (typeof body.answer !== "string" || body.answer.trim() === "") {
+        errors.push("answer must be a non-empty string");
+    }
+
+    if (typeof body.country !== "string" || body.country.trim().length !== 2) {
+        errors.push("country must be a 2-letter string");
+    }
+
+    if (typeof body.province !== "string" || body.province.trim() === "") {
+        errors.push("province must be a non-empty string");
+    } else if (body.province.length > 100) {
+        errors.push("province must not exceed 100 characters");
+    }
+
+    if (!Number.isInteger(body.plz) || body.plz <= 0) {
+        errors.push("plz must be a positive integer");
+    }
+
+    if (typeof body.city !== "string" || body.city.trim() === "") {
+        errors.push("city must be a non-empty string");
+    } else if (body.city.length > 100) {
+        errors.push("city must not exceed 100 characters");
+    }
+
+    if (typeof body.street !== "string" || body.street.trim() === "") {
+        errors.push("street must be a non-empty string");
+    } else if (body.street.length > 100) {
+        errors.push("street must not exceed 100 characters");
+    }
+
+    if (typeof body.house_nr !== "string" || body.house_nr.trim() === "") {
+        errors.push("house_nr must be a non-empty string");
+    } else if (body.house_nr.length > 5) {
+        errors.push("house_nr must not exceed 5 characters");
+    }
+
+    if (body.room_nr !== undefined && body.room_nr !== null) {
+        if (typeof body.room_nr !== "string") {
+            errors.push("room_nr must be a string or null");
+        } else if (body.room_nr.length > 10) {
+            errors.push("room_nr must not exceed 10 characters");
+        }
+    }
+
+    if (body.floor !== undefined && body.floor !== null && !Number.isInteger(body.floor)) {
+        errors.push("floor must be an integer or null");
+    }
+
+    return errors;
+}
 
 // user login
 router.post("/users/login", async (req, res) => {
@@ -57,42 +140,10 @@ router.post("/users/login", async (req, res) => {
 
 router.post("/users", async (req, res) => {
     const {email, password, firstname, lastname, question_id, answer, country, province, plz, city, street, house_nr, room_nr = null, floor = null} = req.body ?? {};
-    if (
-        typeof email !== "string" || email.trim() === "" ||
-        typeof password !== "string" || password === "" ||
-        typeof firstname !== "string" || firstname.trim() === "" ||
-        typeof lastname !== "string" || lastname.trim() === "" ||
-        !Number.isInteger(question_id) || question_id <= 0 ||
-        typeof answer !== "string" || answer.trim() === "" ||
-        typeof country !== "string" || country.trim().length !== 2 ||
-        typeof province !== "string" || province.trim() === "" ||
-        !Number.isInteger(plz) || plz <= 0 ||
-        typeof city !== "string" || city.trim() === "" ||
-        typeof street !== "string" || street.trim() === "" ||
-        typeof house_nr !== "string" || house_nr.trim() === ""
-    ) {
-        return res.status(400).json({ error: "All fields are required and must be valid!" });
+     const errors = validateUserBody(req.body);
+    if (errors.length > 0) {
+        return res.status(400).json({ error: errors });
     }
-    if (room_nr !== null && typeof room_nr !== "string") {
-        return res.status(400).json({ error: "room_nr must be a string or null!" });
-    }
-    if (floor !== null && !Number.isInteger(floor)) {
-        return res.status(400).json({ error: "floor must be an integer or null!" });
-    }
-
-    if (
-        email.length > 100 ||
-        firstname.length > 100 ||
-        lastname.length > 100 ||
-        province.length > 100 ||
-        city.length > 100 ||
-        street.length > 100 ||
-        house_nr.length > 5 ||
-        (room_nr && room_nr.length > 10)
-    ) {
-        return res.status(400).json({ error: "Maximum number of characters exceeded!" });
-    }
-
 
     try {
 
@@ -199,9 +250,6 @@ router.get("/users", authenticateToken, async (req, res) => {
             FROM users u`
         );
         
-
-       
-
         return res.status(200).json(userInfo.rows);
 
     } catch (err) {
@@ -247,7 +295,9 @@ router.put("/users/:id", authenticateToken, async (req, res) => {
     res.status(501).json({error: "not yet implemented"});
 });
 
+// Updates the role from a user
 router.patch("/users/role/:id", authenticateToken, async (req, res) => {
+    // role validation
      if (!(req.user.role === "MANAGER")) {
         return res.status(403).json({error: "Access denied!"});
     }
@@ -262,7 +312,11 @@ router.patch("/users/role/:id", authenticateToken, async (req, res) => {
 
     }
     try{
-        const response = await pool.query("UPDATE users SET role=$1 RETURNING *;", [role]);
+        const response = await pool.query(`
+            UPDATE users 
+            SET role=$1 
+            RETURNING *;`, 
+            [role]);
         if (response.rowCount !== 1) {
             return res.status(404).json({error: "User not found!"});
         }
@@ -289,13 +343,6 @@ router.patch("/users/:id", async (req, res) => {
 
         return res.status(400).json({error: "All fields are required and must be valid!"});
     }
-
-    // validate password length
-  //  if (newPassword.length < 6) {
-    //    return res.status(400).json({
-      //      error: "Password must be at least 6 characters long!"
-        //});
-    //}
 
     try {
         // get security answer
