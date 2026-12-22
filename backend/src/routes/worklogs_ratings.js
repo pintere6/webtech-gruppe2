@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../db");
+const authenticateToken = require("../middlewares/auth");
 
 function validateWorklogBody(body) {
     const { ticketID, timeSpent, material } = body;
