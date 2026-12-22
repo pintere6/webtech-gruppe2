@@ -80,7 +80,7 @@ router.post("/services", authenticateToken, async (req, res) => {
 router.get("/services", authenticateToken, async (req, res) => {
     try {
         const response = await pool.query(
-            `SELECT * FROM service s`
+            `SELECT s.*, sc.title FROM service s LEFT JOIN service_category sc ON s.category_id = sc.id`
         );
         res.status(200).json(response.rows);
     } catch (err) {
@@ -103,8 +103,9 @@ router.get("/services/owner/:ownerID", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-            `SELECT * FROM service s
-            WHERE s.owner_id = $1`,
+        `SELECT s.*, sc.title FROM service s LEFT JOIN service_category sc ON s.category_id = sc.id 
+        WHERE s.owner_id = $1`
+,
             [req.params.ownerID]
         );
         res.status(200).json(response.rows);

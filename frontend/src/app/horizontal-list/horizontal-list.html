@@ -1,9 +1,12 @@
 <ul class="horizontallist">
-    @for (item of items(); track $index) {
-        <li>
-            <h1>{{item.title}}</h1>
-            <img [src]="item.imgUrl" [alt]="item.title">
-            <button>Details</button>
-        </li>
-    }
+  @for (item of items(); track $index) {
+  <li>
+    <h1>{{ item.title }}</h1>
+
+    <img [src]="item.imgUrl" [alt]="item.title" />
+
+    <button (click)="popup.open(item)">Details</button>
+  </li>
+  }
 </ul>
+  <app-popup #popup />

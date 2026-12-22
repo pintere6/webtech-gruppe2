@@ -105,7 +105,8 @@ router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-            `SELECT * FROM ticket t WHERE t.client_id = $1;`,
+            `SELECT t.*, s.name FROM ticket t LEFT JOIN service s on t.service_id = s.id
+             WHERE t.client_id = $1;`,
             [req.params.clientID]
         );
         res.status(200).json(response.rows);
@@ -129,7 +130,7 @@ router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-            `SELECT t.* FROM ticket t
+            `SELECT t.*, s.name FROM ticket t
             JOIN service s ON t.service_id = s.id
             JOIN users u ON s.owner_id = u.id
             WHERE u.id = $1;

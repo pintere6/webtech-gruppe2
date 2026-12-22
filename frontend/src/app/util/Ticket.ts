@@ -3,6 +3,7 @@ export interface Ticket {
   id: number;
   service_id: number | null;
   client_id: number | null;
+  name: string;
   title: string;
   description: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
