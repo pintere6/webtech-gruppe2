@@ -120,7 +120,7 @@ router.put("/worklogs", authenticateToken, async (req, res) => {
             [ticketID]
         );
         if (existingCheck.rowCount === 0) {
-            return res.status(409).json({error: "Ticket does not have a work log. Please create one instead."});
+            return res.status(404).json({error: "Ticket does not have a work log. Please create one instead."});
         }
 
         const id = await pool.query(
