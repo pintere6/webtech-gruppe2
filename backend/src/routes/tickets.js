@@ -268,7 +268,8 @@ router.get("/tickets/workload/:ownerID", authenticateToken, async (req, res) => 
                 status,
                 COUNT(*) AS ticket_count
             FROM ticket
-            WHERE service_id IN (
+            WHERE status <> 'NEW'
+            AND service_id IN (
                 SELECT s.id
                 FROM service s
                 WHERE s.owner_id = $1
