@@ -28,7 +28,13 @@ nav button:hover {
 }
 
 :host {
-    display: block;
+    display: flex;
     min-height: 100vh;
     background-color: #effcff;
+    flex-direction: column;
+}
+
+#content {
+    display: flex;
+    flex: 1;
 }

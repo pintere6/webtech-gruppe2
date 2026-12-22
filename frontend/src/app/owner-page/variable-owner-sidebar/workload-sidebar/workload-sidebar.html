@@ -1,0 +1,8 @@
+<ul>
+    <li>Assigned Tickets: <em>{{ assigned() }}</em></li>
+    <li>Ongoing Tickets: <em>{{ ongoing() }}</em></li>
+    <li>Tickets on Hold: <em>{{ onHold() }}</em></li>
+    <li>Resolved Tickets: <em>{{ resolved() }}</em></li>
+    <li>Closed Tickets: <em>{{ closed() }}</em></li>
+</ul>
+<button (click)="refresh()">Refresh</button>
