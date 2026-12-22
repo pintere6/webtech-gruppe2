@@ -2,19 +2,140 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 
+function validateWorklogBody(body) {
+    const { ticketID, timeSpent, material } = body;
+    let errors = [];
+
+    if (ticketID === undefined) errors.push("Missing ticketID");
+    if (timeSpent === undefined) errors.push("Missing timeSpent");
+    if (material === undefined) errors.push("Missing material");
+
+    if (!Number.isInteger(Number(ticketID)) || ticketID < 0) errors.push("ticketID must be a non-negative integer");
+    if (isNaN(Number(timeSpent)) || timeSpent < 0) errors.push("timeSpent must be a non-negative number");
+    if (typeof material !== "string") errors.push("material must be a string");
+    if (typeof material === "string" && material.trim() === "") errors.push("material must be a non-empty string");
+
+    return errors;
+}
+
 // create work log
-router.post("/worklogs",  async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+router.post("/worklogs", authenticateToken, async (req, res) => {
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    const errors = validateWorklogBody(req.body);
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+
+    const { ticketID, timeSpent, material } = req.body;
+
+    try {
+        const existingCheck = await pool.query(
+            `SELECT 1 FROM work_log WHERE ticket_id = $1`,
+            [ticketID]
+        );
+        if (existingCheck.rowCount > 0) {
+            return res.status(409).json({error: "Ticket already has a work log. Please edit it instead."});
+        }
+
+        const logID = await pool.query(
+            `INSERT INTO work_log (ticket_id, time_spent, material)
+            VALUES ($1, $2, $3)
+            RETURNING id;`, 
+            [ticketID, timeSpent, material]
+        );
+
+        res.status(201).json({logID: logID.rows[0].id});
+
+    } catch (error) {
+        return res.status(500).json({error: "Internal server error"});
+    }
+
 });
 
+function validateRatingBody(body, serviceID, clientID) {
+    const { rating, message } = body;
+    let errors = [];
+
+    if (rating === undefined) errors.push("Missing rating");
+    if (message === undefined) errors.push("Missing message");
+    if (serviceID === undefined) errors.push("Missing serviceID");
+    if (clientID === undefined) errors.push("Missing clientID");
+
+    if (!Number.isInteger(Number(rating)) || rating > 5 || rating < 1) errors.push("Rating must be an integer 1-5");
+    if (typeof message !== "string") errors.push("Message must be a string");
+    if (!Number.isInteger(Number(serviceID)) || serviceID < 0) errors.push("serviceID must be a non-negative integer");
+    if (!Number.isInteger(Number(clientID)) || clientID < 0) errors.push("clientID must be a non-negative integer");
+
+    return errors;
+}
+
 // create rating
-router.post("/ratings/:service/:clientID", async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+router.post("/ratings/:service", authenticateToken, async (req, res) => {
+    if (req.user.role !== "CLIENT") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    const errors = validateRatingBody(req.body, req.params.service, req.user.id);
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+
+    const { rating, message } = req.body;
+
+    try {
+        await pool.query(
+            `INSERT INTO rating (service_id, client_id, rating, message)
+            VALUES ($1, $2, $3, $4);`,
+            [req.params.service, req.user.id, rating, message]
+        );
+
+        return res.status(201).json({message: "success"});
+
+    } catch (error) {
+        return res.status(500).json({error: "Internal server error"});
+    }
+
 });
 
 // update work log
-router.put("/worklogs/:id", async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+router.put("/worklogs", authenticateToken, async (req, res) => {
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    const errors = validateWorklogBody(req.body);
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+
+    const { ticketID, timeSpent, material } = req.body;
+
+    try {
+
+        const existingCheck = await pool.query(
+            `SELECT 1 FROM work_log WHERE ticket_id = $1`,
+            [ticketID]
+        );
+        if (existingCheck.rowCount === 0) {
+            return res.status(404).json({error: "Ticket does not have a work log. Please create one instead."});
+        }
+
+        const id = await pool.query(
+            `UPDATE work_log
+            SET time_spent = $1, material = $2
+            WHERE ticket_id = $3
+            RETURNING id`,
+            [timeSpent, material, ticketID]
+        );
+
+        return res.status(201).json({logID: id.rows[0].id});
+
+    } catch (error) {
+        return res.status(500).json({error: "Internal server error"});
+    }
 });
 
 // get all ratings for a service
