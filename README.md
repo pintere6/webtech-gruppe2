@@ -92,9 +92,10 @@ Standard User Passwords and Security Questions
 | PATCH  | `/tickets/:id/:state`             | update ticket state                                                                |
 | PATCH  | `/tickets/assigning/:id`          | assigns or unassigns ticket                                                        |
 | GET    | `/tickets/history/:id`            | get full ticket history                                                            |
+| GET    | `/tickets/workload/:ownerID`      | count the tickets with a certain owner id, grouped by ticket status                |
 | POST   | `/worklogs`                       | create work log                                                                    |
-| POST   | `/ratings/:service`     | create rating                                                                      |
-| PUT    | `/worklogs`                   | update work log                                                                    |
+| POST   | `/ratings/:service`               | create rating                                                                      |
+| PUT    | `/worklogs`                       | update work log                                                                    |
 | GET    | `/ratings/:service`               | get all ratings for a service                                                      |
 
 

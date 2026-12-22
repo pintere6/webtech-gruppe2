@@ -1,0 +1,26 @@
+ul {
+    list-style: none;
+    font-size: 18px;
+}
+
+li {
+    margin: 10px;
+}
+
+em {
+    font-style: normal;
+    font-weight: bold;
+}
+
+button {
+    margin: 10px;
+    font-size: 18px;
+    border: none;
+    background-color: cyan;
+    padding: 5px;
+    border-radius: 5px;
+}
+
+button:hover {
+    background-color: darkcyan;
+}

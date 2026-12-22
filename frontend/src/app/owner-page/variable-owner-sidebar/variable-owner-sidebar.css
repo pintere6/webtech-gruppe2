@@ -1,0 +1,30 @@
+.page {
+    font-size: 18px;
+}
+
+.selectShow {
+    padding: 10px;
+    border-bottom: solid #1e293b 2px;
+}
+
+.selectShow label {
+    font-size: 24px;
+}
+
+.selectShow select {
+    border: none;
+    font: inherit;
+    font-size: 22px;
+    border-radius: 5px;
+    padding-left: 3px;
+    background-color: cyan;
+}
+
+.selectShow select:hover {
+    background-color: darkcyan;
+    color: white;
+}
+
+.errorText {
+    color: red;
+}

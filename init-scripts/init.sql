@@ -194,11 +194,11 @@ INSERT INTO service (owner_id, category_id, name, description, price, available,
 -- 7. ticket (erstellt von Client mit id = 1)
 INSERT INTO ticket (service_id, client_id, title, description, priority, status, reason, resolve_summary) VALUES
 (1, 1, 'VPN-Verbindung bricht ständig ab', 'Seit dem letzten Update trennt sich der VPN-Client alle 10 Minuten.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
-(2, 1, 'Word funktioniert nicht', ':(', 'LOW', 'CLOSED', NULL, NULL),
-(2, 1, 'Word funktioniert schon WIEDER nicht', '>:(', 'MEDIUM', 'CLOSED', NULL, NULL),
+(2, 1, 'Word funktioniert nicht', ':(', 'LOW', 'RESOLVED', NULL, NULL),
+(2, 1, 'Word funktioniert schon WIEDER nicht', '>:(', 'MEDIUM', 'ON_HOLD', NULL, NULL),
 (2, 1, 'PowerPoint Präsentation corrupted', 'PowerPoint gibt eine Fehlermeldung aus, dass presentation_final_v2.pptx corrupted ist.', 'MEDIUM', 'CLOSED', NULL, NULL),
-(5, 1, 'Schlüssel verloren', 'Hab die Chipkarte verlegt', 'HIGH', 'CLOSED', NULL, NULL),
-(6, 1, 'Ich sitz im Dunkeln', 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'CLOSED', NULL, NULL),
+(5, 1, 'Schlüssel verloren', 'Hab die Chipkarte verlegt', 'HIGH', 'IN_PROGRESS', NULL, NULL),
+(6, 1, 'Ich sitz im Dunkeln', 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'ASSIGNED', NULL, NULL),
 (7, 1, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL);
 
 

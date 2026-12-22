@@ -7,11 +7,12 @@ import { jwtDecode } from "jwt-decode";
 import { DecodedJWT } from "../util/DecodedToken";
 import { Service } from "../util/Service";
 import { Ticket } from "../util/Ticket";
+import { VariableOwnerSidebar } from "./variable-owner-sidebar/variable-owner-sidebar";
 
 @Component({
-  imports: [HorizontalList],
+  imports: [HorizontalList, VariableOwnerSidebar],
   selector: "app-owner-page",
-  styleUrl: "../app.css",
+  styleUrl: "./owner-page.css",
   templateUrl: "./owner-page.html",
 })
 export class OwnerPage implements OnInit {

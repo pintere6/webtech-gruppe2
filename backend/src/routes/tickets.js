@@ -251,4 +251,39 @@ router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
     }
 });
 
+router.get("/tickets/workload/:ownerID", authenticateToken, async (req, res) => {
+    
+    // input validation
+    const ownerID = Number(req.params.ownerID);
+    if (!Number.isInteger(ownerID) || ownerID < 0) {
+        return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
+    }
+
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    try {
+        const counts = await pool.query(
+            `SELECT
+                status,
+                COUNT(*) AS ticket_count
+            FROM ticket
+            WHERE status <> 'NEW'
+            AND service_id IN (
+                SELECT s.id
+                FROM service s
+                WHERE s.owner_id = $1
+            )
+            GROUP BY status
+            ORDER BY status;`,
+            [ownerID]
+        );
+        return res.status(200).json(counts.rows);
+    
+    } catch (error) {
+        res.status(500).json({error: "Internal server error"});
+    }
+});
+
 module.exports = router;
