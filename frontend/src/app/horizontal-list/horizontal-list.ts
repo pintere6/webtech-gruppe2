@@ -10,12 +10,17 @@ import { ListItem } from "../util/ListItem";
 })
 export class HorizontalList {
   items = input<ListItem[]>([]);
-    dialog = viewChild.required<ElementRef<HTMLDialogElement>>("popup");
-   selectedItem = signal<ListItem | null>(null);
-
-  open(item: ListItem) {
-    this.selectedItem.set(item);
+  dialog = viewChild.required<ElementRef<HTMLDialogElement>>("popup");
+  selectedItem = signal<(ListItem & { service_category?: any }) | null>(null);
+  async open(item: ListItem) {
     this.dialog().nativeElement.showModal();
+
+
+    
+      this.selectedItem.set(item);
+
+    
+
   }
 
   close() {
@@ -23,17 +28,17 @@ export class HorizontalList {
     this.selectedItem.set(null);
   }
   formatUnix(value: number | string | null | undefined): string {
-  if (!value) return "";
+    if (!value) return "";
 
-  const num = Number(value);
-  if (Number.isNaN(num)) return "";
+    const num = Number(value);
+    if (Number.isNaN(num)) return "";
 
-  const ms = num < 1e12 ? num * 1000 : num;
+    const ms = num < 1e12 ? num * 1000 : num;
 
-  return new Intl.DateTimeFormat("de-AT", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(ms));
-}
+    return new Intl.DateTimeFormat("de-AT", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(ms));
+  }
 
 }

@@ -1,61 +1,96 @@
 <ul class="horizontallist">
   @for (item of items(); track $index) {
-    <li>
-      <h1>{{ item.title }}</h1>
-    
-       <img [src]="item.imgUrl" [alt]="item.title" />
-      
-      <button (click)="open(item)">Details</button>
+  <li>
+    <h1>{{ item.title }}</h1>
 
-      <dialog #popup class="popup-container">
-        @if (selectedItem(); as current) {
-          <div class="popup-header">
-            <h2>{{ current.title }}</h2>
+    <img [src]="item.imgUrl" [alt]="item.title" />
 
-            <button (click)="close()">✕</button>
-          </div>
-
-          <div class="popup-body">
-            
-
-            @switch (current.data?.type) {
-              @case ('service') {
-                @if (current.role === "CLIENT") {
-                  <p>Description: {{ current.data!.value.description }}</p>
-                  <p>Category ID: {{ current.data!.value.category_id }}</p>
-                  <p>Priority: {{ current.data!.value.priority }}</p>
-                  <p>Price: {{ current.data!.value.price }}</p>
-                  <p>Created At: {{ formatUnix(current.data!.value.created_at)   }}</p>
-                  <button>Request</button>
-                } @else if (current.role === "SERVICE_OWNER") {
-                 
-                    <!-- todo: continue -->
-                } @else {
-                  <!-- manager -->
-                }
-              }
-              @case ('ticket') {
-                @if (current.role === "CLIENT") {
-                  <p>Service_id: {{ current.data!.value.service_id }}</p>
-
-                  <p>Description: {{ current.data!.value.description }}</p>
-                  <p>Priority: {{ current.data!.value.priority }}</p>
-                  <p>Status: {{ current.data!.value.status }}</p>
-                  <p>Created At: {{ formatUnix(current.data!.value.created_at) }}</p>
-                  <p>Updated At: {{ formatUnix(current.data!.value.updated_at)   }}</p>
-
-                 <div> <button>Cancel</button><button>History</button></div>
-                } @else if (current.role === "SERVICE_OWNER") {
-                 
-                    <!-- todo: continue -->
-                } @else {
-                  <!-- Manager -->
-                }
-              }
-            }
-          </div>
-        }
-      </dialog>
-    </li>
+    <button (click)="open(item)">Details</button>
+  </li>
   }
 </ul>
+    <dialog #popup class="popup-container">
+      @if (selectedItem(); as current) {
+      <div class="popup-header">
+        <h2>{{ current.title }}</h2>
+
+        <button (click)="close()">✕</button>
+      </div>
+
+      <div class="popup-body">
+
+
+        @switch (current.data?.type) {
+        @case ('service') {
+        @if (current.role === "CLIENT") {
+        <p class="description">{{ current.data!.value.description }}</p>
+
+        <div class="detail-grid">
+          <span class="label">Categorie</span>
+          <span class="value">{{ current.data!.value.title }}</span>
+
+          <span class="label">Priority</span>
+          <span class="value">
+            <span class="badge">{{ current.data!.value.priority }}</span>
+          </span>
+
+          <span class="label">Price</span>
+          <span class="value price">{{ current.data!.value.price }} €</span>
+
+          <span class="label">Created at</span>
+          <span class="value">{{ formatUnix(current.data!.value.created_at) }}</span>
+        </div>
+
+        <div class="popup-footer">
+          <button class="btn request">Request</button>
+        </div>
+        } @else if (current.role === "SERVICE_OWNER") {
+
+        <!-- todo: continue -->
+        } @else {
+        <!-- manager -->
+        }
+        }
+        @case ('ticket') {
+        @if (current.role === "CLIENT") {
+        <p class="description">{{ current.data!.value.description }}</p>
+
+        <div class="detail-grid">
+          <span class="label">Service</span>
+          <span class="value">{{ current.data!.value.name }}</span>
+
+          <span class="label">State</span>
+          <span class="value">
+            <span class="badge status">{{ current.data!.value.status }}</span>
+          </span>
+
+          <span class="label">Priority</span>
+          <span class="value">
+            <span class="badge">{{ current.data!.value.priority }}</span>
+          </span>
+
+          <span class="label">Created At</span>
+          <span class="value">{{ formatUnix(current.data!.value.created_at) }}</span>
+
+          <span class="label">Updated At</span>
+          <span class="value">{{ formatUnix(current.data!.value.updated_at) }}</span>
+        </div>
+
+        <div class="popup-footer">
+          @if (current.data!.value.status === 'NEW') {
+          <button class="btn cancel">Cancel</button>
+          }
+          <button class="btn">History</button>
+        </div>
+
+        } @else if (current.role === "SERVICE_OWNER") {
+
+        <!-- todo: continue -->
+        } @else {
+        <!-- Manager -->
+        }
+        }
+        }
+      </div>
+      }
+    </dialog>

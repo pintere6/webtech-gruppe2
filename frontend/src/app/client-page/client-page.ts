@@ -23,7 +23,9 @@ export class ClientPage implements OnInit {
       `/api/services`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
+   
     const services = await response.json();
+    console.log(services);
     return services;
   }
 
