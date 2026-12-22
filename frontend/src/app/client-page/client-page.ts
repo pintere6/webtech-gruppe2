@@ -25,7 +25,6 @@ export class ClientPage implements OnInit {
     );
    
     const services = await response.json();
-    console.log(services);
     return services;
   }
 
