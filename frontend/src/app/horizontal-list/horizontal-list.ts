@@ -14,13 +14,7 @@ export class HorizontalList {
   selectedItem = signal<(ListItem & { service_category?: any }) | null>(null);
   async open(item: ListItem) {
     this.dialog().nativeElement.showModal();
-
-
-    
       this.selectedItem.set(item);
-
-    
-
   }
 
   close() {

@@ -47,7 +47,7 @@ router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-            `SELECT t.* FROM ticket t
+            `SELECT t.*, s.name FROM ticket t
             JOIN service s ON t.service_id = s.id
             JOIN users u ON s.owner_id = u.id
             WHERE u.id = $1;
