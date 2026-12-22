@@ -6,6 +6,7 @@ const jwt = require("jsonwebtoken");
 
 const authenticateToken = require("../middlewares/auth");
 const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
+
 function validateUserBody(body) {
     const errors = [];
 

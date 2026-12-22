@@ -130,9 +130,7 @@ router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
     try {
         const response = await pool.query(
             `SELECT t.* FROM ticket t
-            JOIN service s ON t.service_id = s.id
-            JOIN users u ON s.owner_id = u.id
-            WHERE u.id = $1;
+            WHERE t.owner_id = $1;
             `,
             [req.params.ownerID]
         );
@@ -172,6 +170,7 @@ function validateStateChange(oldStatus, newStatus, role) {
 
 // update ticket state
 router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
+    // :id = ticket id
     // validate request body
     const errors = validateTicketStateChangeBody(req.body, req.params.state, Number(req.params.id), Number(req.user.id));
     if (errors.length > 0) {
