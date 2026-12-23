@@ -270,6 +270,7 @@ router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
     }
 });
 
+// count the tickets with a certain assigned id, grouped by ticket status
 router.get("/tickets/workload/:assigneeID", authenticateToken, async (req, res) => {
 
     // input validation
@@ -305,11 +306,12 @@ router.get("/tickets/workload/:assigneeID", authenticateToken, async (req, res) 
     }
 });
 
-router.get("/tickets/news/:ownerID/:amount", authenticateToken, async (req, res) => {
+// get the last n ticket_status_change entries related to a service owner
+router.get("/tickets/news/:assigneeID/:amount", authenticateToken, async (req, res) => {
     // input validation
-    const ownerID = Number(req.params.ownerID);
+    const assigneeID = Number(req.params.assigneeID);
     const amount = Number(req.params.amount);
-    if (!Number.isInteger(ownerID) || ownerID < 0) {
+    if (!Number.isInteger(assigneeID) || assigneeID < 0) {
         return res.status(400).json({ error: "Owner ID must be a non-negative integer!" });
     }
     if (!Number.isInteger(amount) || amount < 0) {
@@ -317,7 +319,7 @@ router.get("/tickets/news/:ownerID/:amount", authenticateToken, async (req, res)
     }
 
     if (amount > 50) {
-        return res.status(400).json({ error: "Maximum number of entried exceeded"});
+        return res.status(400).json({ error: "Maximum number of entries exceeded"});
     }
 
     if (req.user.role !== "SERVICE_OWNER") {
@@ -337,7 +339,7 @@ router.get("/tickets/news/:ownerID/:amount", authenticateToken, async (req, res)
             WHERE t.assigned_id = $1
             ORDER BY s.updated_at DESC
             LIMIT $2`,
-            [ownerID, amount]
+            [assigneeID, amount]
         );
 
         return res.status(200).json(changes.rows);

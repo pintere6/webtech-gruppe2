@@ -22,7 +22,6 @@ export class OwnerPage implements OnInit {
   services = signal<ListItem[]>([]);
   tickets = signal<ListItem[]>([]);
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
-  httpStatus = 200;
 
   private router = inject(Router);
 
@@ -31,11 +30,12 @@ export class OwnerPage implements OnInit {
       `/api/services/owner/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
-    const services = await response.json();
-
+    
     if (response.status === 401) {
       kickOut(this.router);
     }
+    
+    const services = await response.json();
 
     return services;
   }
@@ -45,11 +45,12 @@ export class OwnerPage implements OnInit {
       `/api/tickets/assignee/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
-    const tickets = await response.json();
-
+    
     if (response.status === 401) {
       kickOut(this.router);
     }
+    
+    const tickets = await response.json();
 
     return tickets;
   }

@@ -50,11 +50,12 @@ export class WorkloadSidebar implements OnInit {
       `/api/tickets/workload/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
-    const statistics = await response.json();
-
+    
     if (response.status === 401) {
       kickOut(this.router);
     }
+    
+    const statistics = await response.json();
     
     return statistics;
   }

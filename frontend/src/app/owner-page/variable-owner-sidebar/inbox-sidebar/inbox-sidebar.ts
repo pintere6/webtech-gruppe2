@@ -25,11 +25,12 @@ export class InboxSidebar implements OnInit {
       `/api/tickets/news/${this.user.id}/20`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
-    const entries = await response.json();
-
+    
     if (response.status === 401) {
       kickOut(this.router);
     }
+    
+    const entries = await response.json();
     
     return entries;
   }

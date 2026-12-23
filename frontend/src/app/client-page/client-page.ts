@@ -34,6 +34,7 @@ export class ClientPage implements OnInit {
     }
    
     const services = await response.json();
+    
     return services;
   }
 
@@ -42,12 +43,13 @@ export class ClientPage implements OnInit {
       `/api/tickets/client/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
-    const tickets = await response.json();
     
     if (response.status === 401) {
       kickOut(this.router);
     }
     
+    const tickets = await response.json();
+
     return tickets;
   }
 
