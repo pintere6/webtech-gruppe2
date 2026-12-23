@@ -204,7 +204,8 @@ INSERT INTO ticket (service_id, client_id, assigned_id, title, description, prio
 (2, 1, 2, 'PowerPoint Präsentation corrupted', 'PowerPoint gibt eine Fehlermeldung aus, dass presentation_final_v2.pptx corrupted ist.', 'MEDIUM', 'CLOSED', NULL, NULL),
 (5, 1, 2, 'Schlüssel verloren', 'Hab die Chipkarte verlegt', 'HIGH', 'IN_PROGRESS', NULL, NULL),
 (6, 1, 2, 'Ich sitz im Dunkeln', 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'ASSIGNED', NULL, NULL),
-(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL);
+(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL),
+(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht schon wieder', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'NEW', NULL, NULL);
 
 
 -- 8. ticket_state_change

@@ -5,6 +5,33 @@ const VALID_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 const authenticateToken = require("../middlewares/auth");
 
 const isValidId = (id) => Number.isInteger(Number(id)) && Number(id) > 0;
+async function rankServices(clientID) {
+    // fallback rating of "3" if no ratings are found
+    const result = await pool.query(
+        `SELECT s.*, sc.title, (
+            COUNT (DISTINCT t.id) *
+            (COALESCE(AVG(r.rating), 3) / 5.0) + 1
+        ) AS score
+        FROM service s
+        LEFT JOIN ticket t
+            ON t.service_id = s.id
+            AND t.client_id = $1
+        LEFT JOIN rating r
+            ON r.service_id = s.id
+        LEFT JOIN service_category sc 
+            ON s.category_id = sc.id
+        GROUP BY s.id, sc.title
+        ORDER BY score DESC
+        LIMIT 5`,
+        [clientID]
+    );
+
+    // {score, ...service}
+    // ...service is all attributes that weren't already "extracted"
+    return result.rows.map(
+        ({score, ...service}) => service
+    );
+}
 function validateServiceBody(body) {
     const errors = [];
 
@@ -80,7 +107,8 @@ router.post("/services", authenticateToken, async (req, res) => {
 router.get("/services", authenticateToken, async (req, res) => {
     try {
         const response = await pool.query(
-            `SELECT s.*, sc.title FROM service s LEFT JOIN service_category sc ON s.category_id = sc.id`
+            `SELECT s.*, sc.title FROM service s 
+             LEFT JOIN service_category sc ON s.category_id = sc.id`
         );
         res.status(200).json(response.rows);
     } catch (err) {
@@ -305,31 +333,7 @@ router.delete("/services/categories/:id", async (req, res) => {
     }
 });
 
-async function rankServices(clientID) {
-    // fallback rating of "3" if no ratings are found
-    const result = await pool.query(
-        `SELECT s.*, (
-            COUNT (DISTINCT t.id) *
-            (COALESCE(AVG(r.rating), 3) / 5.0) + 1
-        ) AS score
-        FROM service s
-        LEFT JOIN ticket t
-            ON t.service_id = s.id
-            AND t.client_id = $1
-        LEFT JOIN rating r
-            ON r.service_id = s.id
-        GROUP BY s.id
-        ORDER BY score DESC
-        LIMIT 5`,
-        [clientID]
-    );
 
-    // {score, ...service}
-    // ...service is all attributes that weren't already "extracted"
-    return result.rows.map(
-        ({score, ...service}) => service
-    );
-}
 
 /*
 Get top five recommended services for a client. Each Service gets assigned a "score", which is
