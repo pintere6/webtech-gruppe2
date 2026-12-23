@@ -36,34 +36,57 @@ const ALLOWED_TRANSITIONS = {
 };
 
 function validateNewTicketBody(body) {
-    const { serviceID, clientID, title, descr, priority } = body;
+    const { serviceID, clientID, title, desc } = body;
     let errors = [];
 
     if (!serviceID) errors.push("Missing serviceID");
     if (!clientID) errors.push("Missing clientID");
     if (!title) errors.push("Missing title");
-    if (!descr) errors.push("Missing descr");
-    if (!priority) errors.push("Missing priority");
+    if (!desc) errors.push("Missing desc");
 
     if (!Number.isInteger(serviceID)) errors.push("serviceID must be a number");
     if (!Number.isInteger(clientID)) errors.push("clientID must be a number");
     if (typeof title !== "string") errors.push("title must be a string");
-    if (typeof descr !== "string") errors.push("descr must be a string");
-    if (typeof priority !== "string") errors.push("priority must be a string");
+    if (typeof desc !== "string") errors.push("desc must be a string");
 
     if (serviceID < 0) errors.push("serviceID must be a non-negative integer");
     if (clientID < 0) errors.push("clientID must be a non-negative integer");
 
     if (typeof title === "string" && title.trim() === "") errors.push("title must not be an empty string");
-    if (typeof descr === "string" && descr.trim() === "") errors.push("descr must not be an empty string");
-
-    if (!VALID_PRIORITIES.includes(priority)) errors.push(`invalid priority: ${priority}`);
+    if (typeof desc === "string" && desc.trim() === "") errors.push("descr must not be an empty string");
 
     if (!title || title.length > 200) errors.push("Title may only be up to 200 characters");
 
     return errors;
 }
 
+function validateTicketStateChangeBody(body, newStatus, ticketID, changedByID) {
+    const { notes } = body;
+    let errors = [];
+
+    if (!ticketID) errors.push("Missing ticketID");
+    if (!changedByID) errors.push("Missing changedByID");
+    if (!newStatus) errors.push("Missing newStatus");
+    if (!notes) errors.push("Missing notes");
+
+    if (!Number.isInteger(ticketID)) errors.push("ticketID must be a number");
+    if (!Number.isInteger(changedByID)) errors.push("changedByID must be a number");
+    if (typeof(notes) != "string") errors.push("notes must be a string");
+
+    if (ticketID < 0) errors.push("ticketID must be non-negative");
+
+    if (!VALID_STATES.includes(newStatus)) errors.push(`invalid status: ${newStatus}`);
+
+    return errors;
+}
+
+function validateStateChange(oldStatus, newStatus, role) {
+    if (!VALID_STATES.includes(oldStatus) || !VALID_STATES.includes(newStatus) || !VALID_ROLES.includes(role)) {
+        return false;
+    }
+    const allowedRoles = ALLOWED_TRANSITIONS[oldStatus][newStatus] ?? [];
+    return allowedRoles.includes(role);
+}
 // create ticket + history entry
 router.post("/tickets", authenticateToken, async (req, res) => {
     if (req.user.role !== "MANAGER" && req.user.role !== "CLIENT") {
@@ -75,14 +98,30 @@ router.post("/tickets", authenticateToken, async (req, res) => {
         return res.status(400).json({error: errors});
     }
 
-    const { serviceID, clientID, title, descr, priority } = req.body;
+    const { serviceID, clientID, title, desc } = req.body;
 
     try {
+        const priority = await pool.query(`
+            SELECT priority FROM service where id=$1`,
+        [serviceID])
+        if(priority.rowCount ===0) {
+            return res.status(404).json({error: "Service not found"});
+        }
         const id = await pool.query(
             `INSERT INTO ticket (service_id, client_id, title, description, priority)
             VALUES ($1, $2, $3, $4, $5)
             RETURNING id`,
-            [serviceID, clientID, title, descr, priority]
+            [serviceID, clientID, title, desc, priority.rows[0].priority]
+        );
+        await pool.query(
+            `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)
+            VALUES
+                ($1, null, 
+                (
+                    SELECT t.status FROM ticket t WHERE t.id = $1
+                ),
+                'NEW', 'Ticket creation');`,
+            [id.rows[0].id]
         );
         return res.status(201).json({id: id.rows[0].id})
     } catch (error) {
@@ -116,12 +155,12 @@ router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
 });
 
 // get all tickets from a specific service owner
-router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
+router.get("/tickets/assignee/:assigneeID", authenticateToken, async (req, res) => {
     
     // input validation
-    const ownerID = Number(req.params.ownerID);
-    if (!Number.isInteger(ownerID) || ownerID < 0) {
-        return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
+    const assigneeID = Number(req.params.assigneeID);
+    if (!Number.isInteger(assigneeID) || assigneeID < 0) {
+        return res.status(400).json({error: "Assignee ID must be a non-negative integer!"});
     }
 
     if (!(req.user.role === "SERVICE_OWNER" || req.user.role === "MANAGER")) {
@@ -130,12 +169,11 @@ router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-            `SELECT t.*, s.name FROM ticket t
-            JOIN service s ON t.service_id = s.id
-            JOIN users u ON s.owner_id = u.id
-            WHERE u.id = $1;
+            `SELECT t.*, s.name FROM ticket t LEFT JOIN service s 
+            ON t.service_id = s.id
+            WHERE t.assigned_id = $1;
             `,
-            [req.params.ownerID]
+            [req.params.assigneeID]
         );
         res.status(200).json(response.rows);
     } catch (err) {
@@ -143,36 +181,10 @@ router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
     }
 });
 
-function validateTicketStateChangeBody(body, newStatus, ticketID, changedByID) {
-    const { notes } = body;
-    let errors = [];
-
-    if (!ticketID) errors.push("Missing ticketID");
-    if (!changedByID) errors.push("Missing changedByID");
-    if (!newStatus) errors.push("Missing newStatus");
-    if (!notes) errors.push("Missing notes");
-
-    if (!Number.isInteger(ticketID)) errors.push("ticketID must be a number");
-    if (!Number.isInteger(changedByID)) errors.push("changedByID must be a number");
-    if (typeof(notes) != "string") errors.push("notes must be a string");
-
-    if (ticketID < 0) errors.push("ticketID must be non-negative");
-
-    if (!VALID_STATES.includes(newStatus)) errors.push(`invalid status: ${newStatus}`);
-
-    return errors;
-}
-
-function validateStateChange(oldStatus, newStatus, role) {
-    if (!VALID_STATES.includes(oldStatus) || !VALID_STATES.includes(newStatus) || !VALID_ROLES.includes(role)) {
-        return false;
-    }
-    const allowedRoles = ALLOWED_TRANSITIONS[oldStatus][newStatus] ?? [];
-    return allowedRoles.includes(role);
-}
 
 // update ticket state
 router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
+    // :id = ticket id
     // validate request body
     const errors = validateTicketStateChangeBody(req.body, req.params.state, Number(req.params.id), Number(req.user.id));
     if (errors.length > 0) {
@@ -251,12 +263,12 @@ router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
     }
 });
 
-router.get("/tickets/workload/:ownerID", authenticateToken, async (req, res) => {
+router.get("/tickets/workload/:assigneeID", authenticateToken, async (req, res) => {
     
     // input validation
-    const ownerID = Number(req.params.ownerID);
-    if (!Number.isInteger(ownerID) || ownerID < 0) {
-        return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
+    const assigneeID = Number(req.params.assigneeID);
+    if (!Number.isInteger(assigneeID) || assigneeID < 0) {
+        return res.status(400).json({error: "Assignee ID must be a non-negative integer!"});
     }
 
     if (req.user.role !== "SERVICE_OWNER") {
@@ -277,7 +289,7 @@ router.get("/tickets/workload/:ownerID", authenticateToken, async (req, res) => 
             )
             GROUP BY status
             ORDER BY status;`,
-            [ownerID]
+            [assigneeID]
         );
         return res.status(200).json(counts.rows);
     

@@ -11,10 +11,16 @@
                 <input type="password" name="loginpassword" id="loginpassword" formControlName="loginpassword"><br>
 
                 @if(showFailedText()) {
-                    <p class="errortext">Invalid Email or Password</p>
+                <p class="errortext">Invalid Email or Password</p>
                 }
 
-                <button type="submit">LOG IN</button>
+                <button type="submit" [disabled]="isLoading()">
+                    @if (isLoading()) {
+                    Loading...
+                    } @else {
+                    LOG IN
+                    }
+                </button>
             </form>
         </section>
         <section>

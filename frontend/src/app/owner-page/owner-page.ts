@@ -31,7 +31,7 @@ export class OwnerPage implements OnInit {
 
   async fetchTickets() :Promise<Ticket[]> {
     const response = await fetch(
-      `/api/tickets/owner/${this.user.id}`,
+      `/api/tickets/assignee/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
     const tickets = await response.json();
