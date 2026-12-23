@@ -1,0 +1,19 @@
+.page {
+    display: flex;
+    width: 100%;
+    flex: 1;
+}
+
+.page .ownerCol:first-child {
+    flex: 3;
+}
+
+.page .ownerCol:last-child {
+    flex: 1;
+    border-left: solid #1e293b 2px;
+}
+
+:host {
+    display: flex;
+    flex: 1;
+}

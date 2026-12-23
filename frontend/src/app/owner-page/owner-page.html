@@ -1,3 +1,11 @@
-owner<br>
-<app-horizontal-list [items]="services()"/>
-<app-horizontal-list [items]="tickets()"/>
+<div class="page">
+    <section class="ownerCol">
+        <h1>Your tickets</h1>
+        <app-horizontal-list [items]="tickets()"/>
+        <h1>Your services</h1>
+        <app-horizontal-list [items]="services()"/>
+    </section>
+    <section class="ownerCol">
+        <app-variable-owner-sidebar/>
+    </section>
+</div>

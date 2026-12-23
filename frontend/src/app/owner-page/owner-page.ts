@@ -7,21 +7,22 @@ import { jwtDecode } from "jwt-decode";
 import { DecodedJWT } from "../util/DecodedToken";
 import { Service } from "../util/Service";
 import { Ticket } from "../util/Ticket";
+import { VariableOwnerSidebar } from "./variable-owner-sidebar/variable-owner-sidebar";
 
 @Component({
-  imports: [HorizontalList],
+  imports: [HorizontalList, VariableOwnerSidebar],
   selector: "app-owner-page",
-  styleUrl: "../app.css",
+  styleUrl: "./owner-page.css",
   templateUrl: "./owner-page.html",
 })
 export class OwnerPage implements OnInit {
   services = signal<ListItem[]>([]);
   tickets = signal<ListItem[]>([]);
-  userID = jwtDecode<DecodedJWT>(localStorage["auth_token"]).id;
+  user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
 
   async fetchServices() :Promise<Service[]> {
     const response = await fetch(
-      `/api/services/owner/${this.userID}`,
+      `/api/services/owner/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
     const services = await response.json();
@@ -30,7 +31,7 @@ export class OwnerPage implements OnInit {
 
   async fetchTickets() :Promise<Ticket[]> {
     const response = await fetch(
-      `/api/tickets/owner/${this.userID}`,
+      `/api/tickets/assignee/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
     const tickets = await response.json();
@@ -40,14 +41,14 @@ export class OwnerPage implements OnInit {
   insertServices(services :Service[]) {
     this.services.set(services.map(
       // todo: insert image url once database supports file upload
-      service => new ListItem(service.name, "")
+      service => new ListItem(service.name, "",  this.user.role, { type: 'service', value: service })
     ));
   }
 
   insertTickets(tickets :Ticket[]) {
     this.tickets.set(tickets.map(
       // todo: insert image url once database supports file upload
-      ticket => new ListItem(ticket.title, "")
+      ticket => new ListItem(ticket.title, "",  this.user.role, { type: "ticket", value: ticket })
     ));
   }
   

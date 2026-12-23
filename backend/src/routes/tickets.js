@@ -36,109 +36,29 @@ const ALLOWED_TRANSITIONS = {
 };
 
 function validateNewTicketBody(body) {
-    const { serviceID, clientID, title, descr, priority } = body;
+    const { serviceID, clientID, title, desc } = body;
     let errors = [];
 
     if (!serviceID) errors.push("Missing serviceID");
     if (!clientID) errors.push("Missing clientID");
     if (!title) errors.push("Missing title");
-    if (!descr) errors.push("Missing descr");
-    if (!priority) errors.push("Missing priority");
+    if (!desc) errors.push("Missing desc");
 
     if (!Number.isInteger(serviceID)) errors.push("serviceID must be a number");
     if (!Number.isInteger(clientID)) errors.push("clientID must be a number");
     if (typeof title !== "string") errors.push("title must be a string");
-    if (typeof descr !== "string") errors.push("descr must be a string");
-    if (typeof priority !== "string") errors.push("priority must be a string");
+    if (typeof desc !== "string") errors.push("desc must be a string");
 
     if (serviceID < 0) errors.push("serviceID must be a non-negative integer");
     if (clientID < 0) errors.push("clientID must be a non-negative integer");
 
     if (typeof title === "string" && title.trim() === "") errors.push("title must not be an empty string");
-    if (typeof descr === "string" && descr.trim() === "") errors.push("descr must not be an empty string");
-
-    if (!VALID_PRIORITIES.includes(priority)) errors.push(`invalid priority: ${priority}`);
+    if (typeof desc === "string" && desc.trim() === "") errors.push("descr must not be an empty string");
 
     if (!title || title.length > 200) errors.push("Title may only be up to 200 characters");
 
     return errors;
 }
-
-// create ticket + history entry
-router.post("/tickets", authenticateToken, async (req, res) => {
-    if (req.user.role !== "MANAGER" && req.user.role !== "CLIENT") {
-        return res.status(403).json({error: "Access denied!"});
-    }
-
-    const errors = validateNewTicketBody(req.body);
-    if (errors.length > 0) {
-        return res.status(400).json({error: errors});
-    }
-
-    const { serviceID, clientID, title, descr, priority } = req.body;
-
-    try {
-        const id = await pool.query(
-            `INSERT INTO ticket (service_id, client_id, title, description, priority)
-            VALUES ($1, $2, $3, $4, $5)
-            RETURNING id`,
-            [serviceID, clientID, title, descr, priority]
-        );
-        return res.status(201).json({id: id.rows[0].id})
-    } catch (error) {
-        return res.status(500).json({ error: "Internal server error." });
-    }
-
-});
-
-// get all tickets from specific client
-router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
-
-    // input validation
-    const clientID = Number(req.params.clientID);
-    if (!Number.isInteger(clientID) || clientID < 0) {
-        return res.status(400).json({error: "Client ID must be a non-negative integer!"});
-    }
-    if (req.user.id !== Number(req.params.clientID)) {
-        return res.status(403).json({error: "Access denied!"});
-    }
-
-    try {
-        const response = await pool.query(
-            `SELECT * FROM ticket t WHERE t.client_id = $1;`,
-            [req.params.clientID]
-        );
-        res.status(200).json(response.rows);
-    } catch (err) {
-        return res.status(500).json({error: "Database query failed: " + err.message})
-    }
-});
-
-// get all tickets from a specific service owner
-router.get("/tickets/owner/:ownerID", authenticateToken, async (req, res) => {
-    
-    // input validation
-    const ownerID = Number(req.params.ownerID);
-    if (!Number.isInteger(ownerID) || ownerID < 0) {
-        return res.status(400).json({error: "Owner ID must be a non-negative integer!"});
-    }
-
-    if (!(req.user.role === "SERVICE_OWNER" || req.user.role === "MANAGER")) {
-        return res.status(403).json({error: "Access denied!"});
-    }
-
-    try {
-        const response = await pool.query(
-            `SELECT t.* FROM ticket t
-            WHERE t.owner_id = $1;
-            `,
-            [req.params.ownerID]
-        );
-        res.status(200).json(response.rows);
-    } catch (err) {
-        return res.status(500).json({error: "Database query failed: " + err.message})
-    }
-});
 
 function validateTicketStateChangeBody(body, newStatus, ticketID, changedByID) {
     const { notes } = body;
@@ -167,6 +87,100 @@ function validateStateChange(oldStatus, newStatus, role) {
     const allowedRoles = ALLOWED_TRANSITIONS[oldStatus][newStatus] ?? [];
     return allowedRoles.includes(role);
 }
+// create ticket + history entry
+router.post("/tickets", authenticateToken, async (req, res) => {
+    if (req.user.role !== "MANAGER" && req.user.role !== "CLIENT") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    const errors = validateNewTicketBody(req.body);
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+
+    const { serviceID, clientID, title, desc } = req.body;
+
+    try {
+        const priority = await pool.query(`
+            SELECT priority FROM service where id=$1`,
+        [serviceID])
+        if(priority.rowCount ===0) {
+            return res.status(404).json({error: "Service not found"});
+        }
+        const id = await pool.query(
+            `INSERT INTO ticket (service_id, client_id, title, description, priority)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING id`,
+            [serviceID, clientID, title, desc, priority.rows[0].priority]
+        );
+        await pool.query(
+            `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)
+            VALUES
+                ($1, null, 
+                (
+                    SELECT t.status FROM ticket t WHERE t.id = $1
+                ),
+                'NEW', 'Ticket creation');`,
+            [id.rows[0].id]
+        );
+        return res.status(201).json({id: id.rows[0].id})
+    } catch (error) {
+        return res.status(500).json({ error: "Internal server error." });
+    }
+
+});
+
+// get all tickets from specific client
+router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
+
+    // input validation
+    const clientID = Number(req.params.clientID);
+    if (!Number.isInteger(clientID) || clientID < 0) {
+        return res.status(400).json({error: "Client ID must be a non-negative integer!"});
+    }
+    if (req.user.id !== Number(req.params.clientID)) {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    try {
+        const response = await pool.query(
+            `SELECT t.*, s.name FROM ticket t LEFT JOIN service s on t.service_id = s.id
+             WHERE t.client_id = $1;`,
+            [req.params.clientID]
+        );
+        res.status(200).json(response.rows);
+    } catch (err) {
+        return res.status(500).json({error: "Database query failed: " + err.message})
+    }
+});
+
+// get all tickets from a specific service owner
+router.get("/tickets/assignee/:assigneeID", authenticateToken, async (req, res) => {
+    
+    // input validation
+    const assigneeID = Number(req.params.assigneeID);
+    if (!Number.isInteger(assigneeID) || assigneeID < 0) {
+        return res.status(400).json({error: "Assignee ID must be a non-negative integer!"});
+    }
+
+    if (!(req.user.role === "SERVICE_OWNER" || req.user.role === "MANAGER")) {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    try {
+        const response = await pool.query(
+            `SELECT t.*, s.name FROM ticket t LEFT JOIN service s 
+            ON t.service_id = s.id
+            WHERE t.assigned_id = $1;
+            `,
+            [req.params.assigneeID]
+        );
+        res.status(200).json(response.rows);
+    } catch (err) {
+        return res.status(500).json({error: "Database query failed: " + err.message})
+    }
+});
+
 
 // update ticket state
 router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
@@ -246,6 +260,41 @@ router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
         return res.status(200).json(response.rows);
     } catch (err) {
         return res.status(500).json({error: "Database query failed: " + err.message})
+    }
+});
+
+router.get("/tickets/workload/:assigneeID", authenticateToken, async (req, res) => {
+    
+    // input validation
+    const assigneeID = Number(req.params.assigneeID);
+    if (!Number.isInteger(assigneeID) || assigneeID < 0) {
+        return res.status(400).json({error: "Assignee ID must be a non-negative integer!"});
+    }
+
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    try {
+        const counts = await pool.query(
+            `SELECT
+                status,
+                COUNT(*) AS ticket_count
+            FROM ticket
+            WHERE status <> 'NEW'
+            AND service_id IN (
+                SELECT s.id
+                FROM service s
+                WHERE s.owner_id = $1
+            )
+            GROUP BY status
+            ORDER BY status;`,
+            [assigneeID]
+        );
+        return res.status(200).json(counts.rows);
+    
+    } catch (error) {
+        res.status(500).json({error: "Internal server error"});
     }
 });
 

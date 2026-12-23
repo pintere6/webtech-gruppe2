@@ -16,15 +16,19 @@ export class LoginPage {
   private router = inject(Router);
 
   showFailedText = signal(false);
-  
+  isLoading = signal(false);
+
   loginForm = this.fb.group({
     loginemail: ["", [Validators.required, Validators.email]],
     loginpassword: ["", [Validators.required]]
   });
 
   async onSubmit() {
+    this.isLoading = signal(true);
+
     if (this.loginForm.invalid) {
       this.showFailedText.set(true);
+      this.isLoading.set(false);
       return;
     }
     
@@ -56,6 +60,8 @@ export class LoginPage {
       
     } catch(error) {
       this.showFailedText.set(true);
+    } finally {
+      this.isLoading.set(false); 
     }
   }
 }
