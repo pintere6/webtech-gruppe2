@@ -71,7 +71,7 @@ function validateTicketStateChangeBody(body, newStatus, ticketID, changedByID) {
 
     if (!Number.isInteger(ticketID)) errors.push("ticketID must be a number");
     if (!Number.isInteger(changedByID)) errors.push("changedByID must be a number");
-    if (typeof(notes) != "string") errors.push("notes must be a string");
+    if (typeof (notes) != "string") errors.push("notes must be a string");
 
     if (ticketID < 0) errors.push("ticketID must be non-negative");
 
@@ -90,12 +90,12 @@ function validateStateChange(oldStatus, newStatus, role) {
 // create ticket + history entry
 router.post("/tickets", authenticateToken, async (req, res) => {
     if (req.user.role !== "MANAGER" && req.user.role !== "CLIENT") {
-        return res.status(403).json({error: "Access denied!"});
+        return res.status(403).json({ error: "Access denied!" });
     }
 
     const errors = validateNewTicketBody(req.body);
     if (errors.length > 0) {
-        return res.status(400).json({error: errors});
+        return res.status(400).json({ error: errors });
     }
 
     const { serviceID, clientID, title, desc } = req.body;
@@ -103,9 +103,9 @@ router.post("/tickets", authenticateToken, async (req, res) => {
     try {
         const priority = await pool.query(`
             SELECT priority FROM service where id=$1`,
-        [serviceID])
-        if(priority.rowCount ===0) {
-            return res.status(404).json({error: "Service not found"});
+            [serviceID])
+        if (priority.rowCount === 0) {
+            return res.status(404).json({ error: "Service not found" });
         }
         const id = await pool.query(
             `INSERT INTO ticket (service_id, client_id, title, description, priority)
@@ -123,7 +123,7 @@ router.post("/tickets", authenticateToken, async (req, res) => {
                 'NEW', 'Ticket creation');`,
             [id.rows[0].id]
         );
-        return res.status(201).json({id: id.rows[0].id})
+        return res.status(201).json({ id: id.rows[0].id })
     } catch (error) {
         return res.status(500).json({ error: "Internal server error." });
     }
@@ -136,35 +136,36 @@ router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
     // input validation
     const clientID = Number(req.params.clientID);
     if (!Number.isInteger(clientID) || clientID < 0) {
-        return res.status(400).json({error: "Client ID must be a non-negative integer!"});
+        return res.status(400).json({ error: "Client ID must be a non-negative integer!" });
     }
     if (req.user.id !== Number(req.params.clientID)) {
-        return res.status(403).json({error: "Access denied!"});
+        return res.status(403).json({ error: "Access denied!" });
     }
 
     try {
         const response = await pool.query(
-            `SELECT t.*, s.name FROM ticket t LEFT JOIN service s on t.service_id = s.id
+            `SELECT t.*, s.name, u.firstname as assignee_firstname, u.lastname as assignee_lastname FROM ticket t LEFT JOIN service s on t.service_id = s.id
+            LEFT JOIN users u ON t.assigned_id=u.id
              WHERE t.client_id = $1;`,
             [req.params.clientID]
         );
         res.status(200).json(response.rows);
     } catch (err) {
-        return res.status(500).json({error: "Database query failed: " + err.message})
+        return res.status(500).json({ error: "Database query failed: " + err.message })
     }
 });
 
 // get all tickets from a specific service owner
 router.get("/tickets/assignee/:assigneeID", authenticateToken, async (req, res) => {
-    
+
     // input validation
     const assigneeID = Number(req.params.assigneeID);
     if (!Number.isInteger(assigneeID) || assigneeID < 0) {
-        return res.status(400).json({error: "Assignee ID must be a non-negative integer!"});
+        return res.status(400).json({ error: "Assignee ID must be a non-negative integer!" });
     }
 
     if (!(req.user.role === "SERVICE_OWNER" || req.user.role === "MANAGER")) {
-        return res.status(403).json({error: "Access denied!"});
+        return res.status(403).json({ error: "Access denied!" });
     }
 
     try {
@@ -177,7 +178,7 @@ router.get("/tickets/assignee/:assigneeID", authenticateToken, async (req, res) 
         );
         res.status(200).json(response.rows);
     } catch (err) {
-        return res.status(500).json({error: "Database query failed: " + err.message})
+        return res.status(500).json({ error: "Database query failed: " + err.message })
     }
 });
 
@@ -188,9 +189,9 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
     // validate request body
     const errors = validateTicketStateChangeBody(req.body, req.params.state, Number(req.params.id), Number(req.user.id));
     if (errors.length > 0) {
-        return res.status(400).json({error: errors});
+        return res.status(400).json({ error: errors });
     }
-    
+
     const { notes } = req.body;
     const changedByID = req.user.id;
     const newState = req.params.state;
@@ -204,30 +205,35 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
 
         // validate state change
         if (!validateStateChange(oldState.rows[0].status, req.params.state, req.user.role)) {
-            return res.status(409).json({error: "invalid state transition (for this user role)"});
+            return res.status(409).json({ error: "invalid state transition (for this user role)" });
         }
-    
+
         // create new ticket state change entry
         await pool.query(
             `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)
             VALUES
-                ($1, $2, 
-                (
-                    SELECT t.status FROM ticket t WHERE t.id = $1
-                ),
-                $3, $4);`,
-            [ticketID, changedByID, newState, notes]
+                ($1, $2, $3, $4, $5);`,
+            [ticketID, changedByID, oldState.rows[0].status, newState, notes]
         );
+        if (newState === "CLOSED") {
+            await pool.query(
+                `UPDATE ticket
+                SET status = $1, reason = $2, updated_at = (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT
+                WHERE id = $3`,
+                [newState, notes, ticketID]
+            );
+        } else {
+            // modify ticket state
+            await pool.query(
+                `UPDATE ticket
+                SET status = $1
+                WHERE id = $2`,
+                [newState, ticketID]
+            );
+        }
 
-        // modify ticket state
-        await pool.query(
-            `UPDATE ticket
-            SET status = $1
-            WHERE id = $2`,
-            [newState, ticketID]
-        );
 
-        return res.status(201).json({newState: newState});
+        return res.status(201).json({ newState: newState });
 
     } catch (error) {
         console.log(error);
@@ -237,7 +243,7 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
 
 // update ticket assignee or unassigns
 router.patch("/tickets/assigning/:id/", async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+    res.status(501).json({ error: "not yet implemented" });
 });
 
 // get ticket history
@@ -246,7 +252,7 @@ router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
     // input validation
     const ticketID = Number(req.params.id);
     if (!Number.isInteger(ticketID) || ticketID < 0) {
-        return res.status(400).json({error: "Ticket ID must be a non-negative integer!"});
+        return res.status(400).json({ error: "Ticket ID must be a non-negative integer!" });
     }
 
     try {
@@ -259,20 +265,20 @@ router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
         );
         return res.status(200).json(response.rows);
     } catch (err) {
-        return res.status(500).json({error: "Database query failed: " + err.message})
+        return res.status(500).json({ error: "Database query failed: " + err.message })
     }
 });
 
 router.get("/tickets/workload/:assigneeID", authenticateToken, async (req, res) => {
-    
+
     // input validation
     const assigneeID = Number(req.params.assigneeID);
     if (!Number.isInteger(assigneeID) || assigneeID < 0) {
-        return res.status(400).json({error: "Assignee ID must be a non-negative integer!"});
+        return res.status(400).json({ error: "Assignee ID must be a non-negative integer!" });
     }
 
     if (req.user.role !== "SERVICE_OWNER") {
-        return res.status(403).json({error: "Access denied!"});
+        return res.status(403).json({ error: "Access denied!" });
     }
 
     try {
@@ -292,9 +298,9 @@ router.get("/tickets/workload/:assigneeID", authenticateToken, async (req, res) 
             [assigneeID]
         );
         return res.status(200).json(counts.rows);
-    
+
     } catch (error) {
-        res.status(500).json({error: "Internal server error"});
+        res.status(500).json({ error: "Internal server error" });
     }
 });
 
