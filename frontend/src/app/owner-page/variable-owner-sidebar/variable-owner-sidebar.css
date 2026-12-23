@@ -28,3 +28,10 @@
 .errorText {
     color: red;
 }
+
+:host, .page, .content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}

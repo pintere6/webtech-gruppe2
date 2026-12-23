@@ -2,6 +2,7 @@
     display: flex;
     width: 100%;
     flex: 1;
+    min-height: 0;
 }
 
 .page .ownerCol:first-child {
@@ -11,9 +12,16 @@
 .page .ownerCol:last-child {
     flex: 1;
     border-left: solid #1e293b 2px;
+    display: flex;
+    min-height: 0;
+}
+
+.page .ownerCol {
+    min-height: 0;
 }
 
 :host {
     display: flex;
     flex: 1;
+    min-height: 0;
 }

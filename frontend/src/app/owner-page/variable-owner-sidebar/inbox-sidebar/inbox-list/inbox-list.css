@@ -1,0 +1,40 @@
+ol {
+    list-style: none;
+    padding: 10px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+ol li {
+    border: 1px solid rgb(148, 150, 181);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+ol li section {
+    background-color: #d9f7ff;
+    padding: 3px;
+}
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: bold;
+    font-style: italic;
+    border-bottom: 1px solid rgb(148, 150, 181);
+    background-color: #AAEEFF;
+    padding: 3px;
+}
+
+em {
+    font-style: normal;
+    font-weight: bold;
+}

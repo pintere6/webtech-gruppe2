@@ -1,0 +1,12 @@
+<ol>
+    @for (entry of entries(); track $index) {
+        <li>
+            <p class="title">{{entry.ticketName}}</p>
+            <section>
+                <p><em>New Status: </em>{{entry.newStatus}}</p>
+                <p><em>When: </em>{{entry.updatedAt | formatUnixTime}}</p>
+                <p>{{entry.notes}}</p>
+            </section>
+        </li>
+    }
+</ol>

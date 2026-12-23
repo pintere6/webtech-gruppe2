@@ -5,7 +5,7 @@ import { Pipe, PipeTransform } from "@angular/core";
 })
 export class UnixTimeConverterPipe implements PipeTransform {
   transform(value: number | string | null | undefined): string {
-    if (!value) return "";
+    if (!value && value != 0) return "";
 
     const num = Number(value);
     if (Number.isNaN(num)) return "";

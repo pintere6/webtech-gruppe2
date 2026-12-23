@@ -305,4 +305,46 @@ router.get("/tickets/workload/:assigneeID", authenticateToken, async (req, res) 
     }
 });
 
+router.get("/tickets/news/:ownerID/:amount", authenticateToken, async (req, res) => {
+    // input validation
+    const ownerID = Number(req.params.ownerID);
+    const amount = Number(req.params.amount);
+    if (!Number.isInteger(ownerID) || ownerID < 0) {
+        return res.status(400).json({ error: "Owner ID must be a non-negative integer!" });
+    }
+    if (!Number.isInteger(amount) || amount < 0) {
+        return res.status(400).json({ error: "Amount must be a non-negative integer!" });
+    }
+
+    if (amount > 50) {
+        return res.status(400).json({ error: "Maximum number of entried exceeded"});
+    }
+
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({ error: "Access denied!" });
+    }
+
+    try {
+
+        const changes = await pool.query(
+            `SELECT
+                s.new_status AS "newStatus",
+                s.notes,
+                s.updated_at AS "updatedAt",
+                t.title AS "ticketName"
+            FROM ticket_state_change s
+            LEFT JOIN ticket t ON t.id = s.ticket_id
+            WHERE t.assigned_id = $1
+            ORDER BY s.updated_at DESC
+            LIMIT $2`,
+            [ownerID, amount]
+        );
+
+        return res.status(200).json(changes.rows);
+
+    } catch (error) {
+        res.status(500).json({ error: "Internal server error" });
+    }
+});
+
 module.exports = router;

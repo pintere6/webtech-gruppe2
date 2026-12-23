@@ -10,6 +10,6 @@ import { InboxSidebar } from "./inbox-sidebar/inbox-sidebar";
   templateUrl: "./variable-owner-sidebar.html",
 })
 export class VariableOwnerSidebar {
-  selectedOption = signal("Workload");
+  selectedOption = signal("Inbox");
 
 }
