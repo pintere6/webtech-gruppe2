@@ -1,13 +1,16 @@
-import { Component, signal, OnInit } from "@angular/core";
-import { HorizontalList } from "../horizontal-list/horizontal-list";
-import { ListItem } from "../util/ListItem";
+import { Component, signal, OnInit, inject } from "@angular/core";
+import { Router } from '@angular/router';
 
 import { jwtDecode } from "jwt-decode";
 
 import { DecodedJWT } from "../util/DecodedToken";
 import { Service } from "../util/Service";
 import { Ticket } from "../util/Ticket";
+import { kickOut } from "../util/kick";
+
 import { VariableOwnerSidebar } from "./variable-owner-sidebar/variable-owner-sidebar";
+import { HorizontalList } from "../horizontal-list/horizontal-list";
+import { ListItem } from "../util/ListItem";
 
 @Component({
   imports: [HorizontalList, VariableOwnerSidebar],
@@ -19,6 +22,9 @@ export class OwnerPage implements OnInit {
   services = signal<ListItem[]>([]);
   tickets = signal<ListItem[]>([]);
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
+  httpStatus = 200;
+
+  private router = inject(Router);
 
   async fetchServices() :Promise<Service[]> {
     const response = await fetch(
@@ -26,6 +32,11 @@ export class OwnerPage implements OnInit {
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
     const services = await response.json();
+
+    if (response.status === 401) {
+      kickOut(this.router);
+    }
+
     return services;
   }
 
@@ -35,6 +46,11 @@ export class OwnerPage implements OnInit {
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
     const tickets = await response.json();
+
+    if (response.status === 401) {
+      kickOut(this.router);
+    }
+
     return tickets;
   }
 
@@ -59,8 +75,7 @@ export class OwnerPage implements OnInit {
       this.insertServices(res);
     })
     .catch(err => {
-      // todo: replace with proper error text
-      alert("Failed to fetch services");
+      this.services.set([]); // triggers error text
     });
 
     this.fetchTickets()
@@ -68,8 +83,7 @@ export class OwnerPage implements OnInit {
       this.insertTickets(res);
     })
     .catch(err => {
-      // todo: replace with proper error text
-      alert("Failed to fetch tickets");
+      this.tickets.set([]);
     })
   }
 }

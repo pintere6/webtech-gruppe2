@@ -1,8 +1,10 @@
-import { Component, signal, OnInit } from '@angular/core';
+import { Component, signal, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { jwtDecode } from "jwt-decode";
 
 import { DecodedJWT } from "../../../util/DecodedToken";
+import { kickOut } from "../../../util/kick";
 
 class Statistic {
   status :TicketStatus;
@@ -28,14 +30,16 @@ type TicketStatus =
 })
 export class WorkloadSidebar implements OnInit {
   statistics = {
-    ASSIGNED: signal(0),
-    IN_PROGRESS: signal(0),
-    ON_HOLD: signal(0),
-    RESOLVED: signal(0),
-    CLOSED: signal(0)
+    ASSIGNED: signal<number|string>(NaN),
+    IN_PROGRESS: signal<number|string>(NaN),
+    ON_HOLD: signal<number|string>(NaN),
+    RESOLVED: signal<number|string>(NaN),
+    CLOSED: signal<number|string>(NaN)
   };
 
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
+
+  private router = inject(Router);
 
   ngOnInit(): void {
     this.refresh();
@@ -47,6 +51,11 @@ export class WorkloadSidebar implements OnInit {
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
     const statistics = await response.json();
+
+    if (response.status === 401) {
+      kickOut(this.router);
+    }
+    
     return statistics;
   }
 
@@ -60,8 +69,11 @@ export class WorkloadSidebar implements OnInit {
 
     })
     .catch(error => {
-      // todo: replace with proper error text
-      alert("Failed to fetch statistics");
+      this.statistics.ASSIGNED.set("?");
+      this.statistics.IN_PROGRESS.set("?");
+      this.statistics.ON_HOLD.set("?");
+      this.statistics.RESOLVED.set("?");
+      this.statistics.CLOSED.set("?");
     })
   }
 }

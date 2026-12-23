@@ -1,2 +1,6 @@
 <button (click)="refresh()">Refresh</button>
-<app-inbox-list [entries]="entries()"/>
+@if (entries().length <= 0) {
+    <p class="errortext">No recent ticket updates found</p>
+} @else {
+    <app-inbox-list [entries]="entries()"/>
+}

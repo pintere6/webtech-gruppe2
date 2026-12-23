@@ -1,9 +1,18 @@
 <div class="page">
     <section class="ownerCol">
         <h1>Your tickets</h1>
-        <app-horizontal-list [items]="tickets()"/>
+        @if (tickets().length <= 0) {
+            <p class="errortext">No tickets found</p>
+        } @else {
+            <app-horizontal-list [items]="tickets()"/>
+        }
+
         <h1>Your services</h1>
-        <app-horizontal-list [items]="services()"/>
+        @if (services().length <= 0) {
+            <p class="errortext">No services found</p>
+        } @else {
+            <app-horizontal-list [items]="services()"/>
+        }
     </section>
     <section class="ownerCol">
         <app-variable-owner-sidebar/>
