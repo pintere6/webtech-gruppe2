@@ -53,6 +53,14 @@
     border-radius: 8px;
 }
 
+.reason-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: #64748b;
+}
+
 /*  Key-Values */
 .detail-grid {
     display: grid;

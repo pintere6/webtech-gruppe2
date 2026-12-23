@@ -144,8 +144,9 @@ router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-            `SELECT t.*, s.name, u.firstname as assignee_firstname, u.lastname as assignee_lastname FROM ticket t LEFT JOIN service s on t.service_id = s.id
-            LEFT JOIN users u ON t.assigned_id=u.id
+            `SELECT t.*, s.name, u.firstname as assignee_firstname, u.lastname as assignee_lastname 
+             FROM ticket t LEFT JOIN service s on t.service_id = s.id
+             LEFT JOIN users u ON t.assigned_id=u.id
              WHERE t.client_id = $1;`,
             [req.params.clientID]
         );
@@ -226,7 +227,7 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
             // modify ticket state
             await pool.query(
                 `UPDATE ticket
-                SET status = $1
+                SET status = $1, updated_at = (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT
                 WHERE id = $2`,
                 [newState, ticketID]
             );

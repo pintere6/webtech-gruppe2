@@ -61,12 +61,20 @@
             <span class="label">Updated At</span>
             <span class="value">{{ current.data!.value.updated_at | formatUnixTime }}</span>
         </div>
+        @if (current.data!.value.status === 'NEW') {
+        <label class="reason-field">
+            Reason for closing
+            <input #reason placeholder="Enter a reason">
+        </label>
         <div class="popup-footer">
-            @if (current.data!.value.status === 'NEW') {
-            <button class="btn cancel" (click)="cancel(current)" >Cancel</button>
-            }
+            <button class="btn cancel" (click)="cancel(current, reason.value)">Cancel</button>
             <button class="btn history">History</button>
         </div>
+        } @else {
+        <div class="popup-footer">
+            <button class="btn history">History</button>
+        </div>
+        }
         } @else if (current.role === "SERVICE_OWNER") {
         <!-- todo: continue -->
         } @else {

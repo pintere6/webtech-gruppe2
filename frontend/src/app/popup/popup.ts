@@ -24,9 +24,8 @@ export class Popup {
     this.dialog().nativeElement.close();
     this.selectedItem.set(null);
   }
-  async cancel(item: ListItem) {
-    let reason = prompt("Reason for closing?");
-    if (!reason) {
+  async cancel(item: ListItem, reason: string) {
+    if (!reason.trim()) {
       return;
     }
     try {
@@ -45,8 +44,9 @@ export class Popup {
 
     } finally {
       this.close();
+      // location.reload();
       this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-      this.router.navigate(['dashboard']);
+        this.router.navigate(['dashboard']);
       });
     }
   }
