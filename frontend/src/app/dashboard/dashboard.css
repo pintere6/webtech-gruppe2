@@ -4,6 +4,13 @@
     font-size: large;
 }
 
+.dashboard {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
 nav {
     background-color: #AAEEFF;
     min-height: 8vh;
@@ -37,4 +44,5 @@ nav button:hover {
 #content {
     display: flex;
     flex: 1;
+    min-height: 0;
 }

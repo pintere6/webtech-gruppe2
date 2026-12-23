@@ -1,0 +1,20 @@
+:host {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+}
+
+button {
+    align-self: flex-start;
+    margin: 10px;
+    font-size: 18px;
+    border: none;
+    background-color: cyan;
+    padding: 5px;
+    border-radius: 5px;
+}
+
+button:hover {
+    background-color: darkcyan;
+}
