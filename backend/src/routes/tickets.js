@@ -144,7 +144,8 @@ router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-            `SELECT t.*, s.name FROM ticket t LEFT JOIN service s on t.service_id = s.id
+            `SELECT t.*, s.name, u.firstname as assignee_firstname, u.lastname as assignee_lastname FROM ticket t LEFT JOIN service s on t.service_id = s.id
+            LEFT JOIN users u ON t.assigned_id=u.id
              WHERE t.client_id = $1;`,
             [req.params.clientID]
         );
@@ -211,12 +212,8 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
         await pool.query(
             `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)
             VALUES
-                ($1, $2, 
-                (
-                    SELECT t.status FROM ticket t WHERE t.id = $1
-                ),
-                $3, $4);`,
-            [ticketID, changedByID, newState, notes]
+                ($1, $2, $3, $4, $5);`,
+            [ticketID, changedByID, oldState.rows[0].status, newState, notes]
         );
 
         // modify ticket state
