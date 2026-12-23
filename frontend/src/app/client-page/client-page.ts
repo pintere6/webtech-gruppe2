@@ -1,12 +1,15 @@
-import { Component, signal, OnInit } from "@angular/core";
-import { HorizontalList } from "../horizontal-list/horizontal-list";
-import { ListItem } from "../util/ListItem";
+import { Component, signal, OnInit, inject } from "@angular/core";
+import { Router } from "@angular/router";
 
 import { jwtDecode } from "jwt-decode";
+import { kickOut } from "../util/kick";
 
 import { DecodedJWT } from "../util/DecodedToken";
 import { Service } from "../util/Service";
 import { Ticket } from "../util/Ticket";
+import { HorizontalList } from "../horizontal-list/horizontal-list";
+import { ListItem } from "../util/ListItem";
+
 @Component({
   imports: [HorizontalList],
   selector: 'app-client-page',
@@ -18,13 +21,20 @@ export class ClientPage implements OnInit {
   tickets = signal<ListItem[]>([]);
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
   failureText = signal("");
+  private router = inject(Router);
+
   async fetchServices() :Promise<Service[]> {
     const response = await fetch(
       `/api/services`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
+    
+    if (response.status === 401) {
+      kickOut(this.router);
+    }
    
     const services = await response.json();
+    
     return services;
   }
 
@@ -33,7 +43,13 @@ export class ClientPage implements OnInit {
       `/api/tickets/client/${this.user.id}`,
       {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
     );
+    
+    if (response.status === 401) {
+      kickOut(this.router);
+    }
+    
     const tickets = await response.json();
+
     return tickets;
   }
 

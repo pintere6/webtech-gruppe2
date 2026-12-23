@@ -68,35 +68,36 @@ Standard User Passwords and Security Questions
 
 ## Backend Routes
 
-| Method | Endpoint                          | Description                                                                        |
-| ------ | --------------------------------- | ---------------------------------------------------------------------------------- |
-| POST   | `/users/login`                    | user login                                                                         |
-| POST   | `/users`                          | create user + addresse                                                             |
-| GET    | `/users`                          | get users for managers                                                             |
-| GET    | `/security-questions`             | get security questions                                                             |
-| GET    | `/users/security-questions`       | get user id and assigned security question by email                                |
-| GET    | `/users/:id`                      | get user info                                                                      |
-| PUT    | `/users/:id`                      | update user info                                                                   |
-| PATCH  | `/users/:id`                      | check answer, change password. answer hash in request body                         |
-| PATCH  | `/users/role/:id`                 | manager can update role from users                                                 |
-| POST   | `/services`                       | create service                                                                     |
-| GET    | `/services`                       | get all services                                                                   |
-| GET    | `/services/owner/:ownerID`        | get all services by an owner                                                       |
-| PUT    | `/services/:id`                   | update services                                                                    |
-| DELETE | `/services/:id`                   | delete services, set refs to null                                                  |
-| GET    | `/services/recommended/:clientID` | get top 5 service recommendations for a client based on ratings and ticket history |
-| GET    | `/categories`                     | get all service categories                                                         |
-| POST   | `/tickets`                        | create ticket + history entry                                                      |
-| GET    | `/tickets/client/:clientID`       | get all tickets from a client                                                      |
-| GET    | `/tickets/assignee/:assigneeID`         | get all tickets which is assigned to a service owner                                               |
-| PATCH  | `/tickets/:id/:state`             | update ticket state                                                                |
-| PATCH  | `/tickets/assigning/:id`          | assigns or unassigns ticket                                                        |
-| GET    | `/tickets/history/:id`            | get full ticket history                                                            |
-| GET    | `/tickets/workload/:assigneeID`      | count the tickets with a certain assigned id, grouped by ticket status                |
-| POST   | `/worklogs`                       | create work log                                                                    |
-| POST   | `/ratings/:service`               | create rating                                                                      |
-| PUT    | `/worklogs`                       | update work log                                                                    |
-| GET    | `/ratings/:service`               | get all ratings for a service                                                      |
+| Method | Endpoint                            | Description                                                                        |
+| ------ | ----------------------------------- | ---------------------------------------------------------------------------------- |
+| POST   | `/users/login`                      | user login                                                                         |
+| POST   | `/users`                            | create user + addresse                                                             |
+| GET    | `/users`                            | get users for managers                                                             |
+| GET    | `/security-questions`               | get security questions                                                             |
+| GET    | `/users/security-questions`         | get user id and assigned security question by email                                |
+| GET    | `/users/:id`                        | get user info                                                                      |
+| PUT    | `/users/:id`                        | update user info                                                                   |
+| PATCH  | `/users/:id`                        | check answer, change password. answer hash in request body                         |
+| PATCH  | `/users/role/:id`                   | manager can update role from users                                                 |
+| POST   | `/services`                         | create service                                                                     |
+| GET    | `/services`                         | get all services                                                                   |
+| GET    | `/services/owner/:ownerID`          | get all services by an owner                                                       |
+| PUT    | `/services/:id`                     | update services                                                                    |
+| DELETE | `/services/:id`                     | delete services, set refs to null                                                  |
+| GET    | `/services/recommended/:clientID`   | get top 5 service recommendations for a client based on ratings and ticket history |
+| GET    | `/categories`                       | get all service categories                                                         |
+| POST   | `/tickets`                          | create ticket + history entry                                                      |
+| GET    | `/tickets/client/:clientID`         | get all tickets from a client                                                      |
+| GET    | `/tickets/assignee/:assigneeID`     | get all tickets which is assigned to a service owner                               |
+| PATCH  | `/tickets/:id/:state`               | update ticket state                                                                |
+| PATCH  | `/tickets/assigning/:id`            | assigns or unassigns ticket                                                        |
+| GET    | `/tickets/history/:id`              | get full ticket history                                                            |
+| GET    | `/tickets/workload/:assigneeID`     | count the tickets with a certain assigned id, grouped by ticket status             |
+| GET    | `/tickets/news/:assigneeID/:amount` | get the last n ticket_status_change entries related to a service owner             |
+| POST   | `/worklogs`                         | create work log                                                                    |
+| POST   | `/ratings/:service`                 | create rating                                                                      |
+| PUT    | `/worklogs`                         | update work log                                                                    |
+| GET    | `/ratings/:service`                 | get all ratings for a service                                                      |
 
 
 ## Projekt 

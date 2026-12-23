@@ -1,4 +1,5 @@
 import { Component, signal, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { jwtDecode } from 'jwt-decode';
 
@@ -7,7 +8,6 @@ import { DecodedJWT } from '../util/DecodedToken';
 import { ClientPage } from '../client-page/client-page';
 import { ManagerPage } from '../manager-page/manager-page';
 import { OwnerPage } from '../owner-page/owner-page';
-import { Router } from '@angular/router';
 
 @Component({
   imports: [ClientPage, ManagerPage, OwnerPage],

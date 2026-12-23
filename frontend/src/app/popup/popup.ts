@@ -3,7 +3,7 @@ import { ListItem } from "../util/ListItem";
 import { UnixTimeConverterPipe } from "../pipes/unix-time-converter-pipe";
 import { Router } from "@angular/router";
 
-
+import { kickOut } from "../util/kick";
 
 @Component({
   imports: [UnixTimeConverterPipe],
@@ -29,7 +29,7 @@ export class Popup {
       return;
     }
     try {
-      await fetch(`/api/tickets/${item.data?.value.id}/CLOSED`, {
+      const response = await fetch(`/api/tickets/${item.data?.value.id}/CLOSED`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -39,6 +39,11 @@ export class Popup {
           notes: reason
         })
       });
+
+      if (response.status === 401) {
+        kickOut(this.router);
+      }
+
     } catch (error) {
       console.log(error);
 
