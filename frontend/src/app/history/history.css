@@ -1,9 +1,19 @@
-li:last-child .dot {
+div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+li:first-child .dot {
     background: black;
 }
 
 h2 {
-    margin: auto;
+    margin-bottom: 5px;
+    background-color: #AAEEFF;
+    width: 100%;
+    text-align: center;
+
 }
 
 li {
@@ -37,4 +47,16 @@ li::before {
 
 .content time {
     color: grey;
+}
+
+button {
+    background-color: cyan;
+    border: none;
+    margin: auto;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+button:hover {
+    background-color: darkcyan;
 }

@@ -7,6 +7,7 @@
 body {
   font-family: 'Be Vietnam Pro', sans-serif;
 }
+
 :root {
   --primary-color: #605dc8;
   --secondary-color: #8b89e6;
@@ -21,9 +22,11 @@ button.primary {
   color: white;
   border-radius: 8px;
 }
+
 .errortext {
-    color: red;
-    font-weight: bold;
-    flex-basis: 100%;
-    text-align: center;
+  color: red;
+  font-weight: bold;
+  flex-basis: 100%;
+  text-align: center;
+  font-size: large;
 }

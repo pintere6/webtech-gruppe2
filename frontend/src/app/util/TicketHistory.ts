@@ -5,4 +5,5 @@ export interface TicketHistory {
     new_status: string;
     notes: string;
     updated_at: number;
+    email: string;
 }

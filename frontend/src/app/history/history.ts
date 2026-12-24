@@ -43,6 +43,10 @@ export class History implements OnInit {
       });
 
   }
+  back() {
+    this.router.navigate(["dashboard"]);
+
+  }
 
 
 }
