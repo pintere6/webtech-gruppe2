@@ -68,6 +68,7 @@ CREATE TABLE service (
     category_id INT,
     name VARCHAR(150) NOT NULL,
     description TEXT,
+    terms TEXT,
     priority priorities NOT NULL DEFAULT 'LOW',
     price decimal(10, 2) NOT NULL,
     available boolean NOT NULL DEFAULT true,
@@ -90,7 +91,6 @@ CREATE TABLE ticket (
     assigned_id INT DEFAULT NULL,
     title VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
-    terms TEXT,
     priority priorities NOT NULL DEFAULT 'LOW',
     status states NOT NULL DEFAULT 'NEW',
     reason TEXT,
@@ -188,25 +188,25 @@ INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
 (3, 1, '$argon2id$v=19$m=65536,t=3,p=4$GV8yIeeBNjutDik43Z1DGg$ZAA+TqTp6ABT2sZIpsldF7BFPXrLwK0IEGSApS2JKrQ');
 
 -- 6. service (erstellt von Serviceowner mit id = 2)
-INSERT INTO service (owner_id, category_id, name, description, price, available, visible) VALUES
-(2, 1, 'Arbeitsplatz-Einrichtung', 'Komplette Einrichtung von Laptop, Monitoren und VPN-Zugang', 89.90, true, true),
-(2, 1, 'MS-Office Hilfe', 'Hilfe mit MS-Office Produkte', 10.90, true, true),
-(2, 1, 'Windows Hilfe', 'Hilfe mit Windows-Problemen', 15.00, true, true),
-(2, 1, 'Microsoft Account Setup', 'Setup von Microsoft Account mit Windows und Office', 28.95, true, true),
-(2, 1, 'Schlüsseldienst', 'Austauschen von Chipkarten-Schlössern und Ausstellen neuer Karten', 70.00, true, true),
-(2, 1, 'Glühbirne Wechseln', 'Austausch von Glühbirnen', 1.99, true, true),
-(2, 2, 'Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
+INSERT INTO service (owner_id, category_id, terms, name, description, price, available, visible) VALUES
+(2, 1, NULL,'Arbeitsplatz-Einrichtung', 'Komplette Einrichtung von Laptop, Monitoren und VPN-Zugang', 89.90, true, true),
+(2, 1, NULL,'MS-Office Hilfe', 'Hilfe mit MS-Office Produkte', 10.90, true, true),
+(2, 1, NULL,'Windows Hilfe', 'Hilfe mit Windows-Problemen', 15.00, true, true),
+(2, 1, NULL,'Microsoft Account Setup', 'Setup von Microsoft Account mit Windows und Office', 28.95, true, true),
+(2, 1, NULL,'Schlüsseldienst', 'Austauschen von Chipkarten-Schlössern und Ausstellen neuer Karten', 70.00, true, true),
+(2, 1, NULL,'Glühbirne Wechseln', 'Austausch von Glühbirnen', 1.99, true, true),
+(2, 2, NULL,'Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
 
 -- 7. ticket (erstellt von Client mit id = 1)
-INSERT INTO ticket (service_id, client_id, assigned_id, title, terms, description, priority, status, reason, resolve_summary) VALUES
-(1, 1, 2, 'VPN-Verbindung bricht ständig ab', NULL, 'Seit dem letzten Update trennt sich der VPN-Client alle 10 Minuten.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
-(2, 1, 2, 'Word funktioniert nicht', NULL, ':(', 'LOW', 'RESOLVED', NULL, NULL),
-(2, 1, 2, 'Word funktioniert schon WIEDER nicht', NULL, '>:(', 'MEDIUM', 'ON_HOLD', NULL, NULL),
-(2, 1, 2, 'PowerPoint Präsentation corrupted',NULL, 'PowerPoint gibt eine Fehlermeldung aus, dass presentation_final_v2.pptx corrupted ist.', 'MEDIUM', 'CLOSED', NULL, NULL),
-(5, 1, 2, 'Schlüssel verloren',NULL, 'Hab die Chipkarte verlegt', 'HIGH', 'IN_PROGRESS', NULL, NULL),
-(6, 1, 2, 'Ich sitz im Dunkeln', NULL, 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'ASSIGNED', NULL, NULL),
-(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht',NULL, 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL),
-(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht schon wieder',NULL, 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'NEW', NULL, NULL);
+INSERT INTO ticket (service_id, client_id, assigned_id, title, description, priority, status, reason, resolve_summary) VALUES
+(1, 1, 2, 'VPN-Verbindung bricht ständig ab', 'Seit dem letzten Update trennt sich der VPN-Client alle 10 Minuten.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
+(2, 1, 2, 'Word funktioniert nicht', ':(', 'LOW', 'RESOLVED', NULL, NULL),
+(2, 1, 2, 'Word funktioniert schon WIEDER nicht', '>:(', 'MEDIUM', 'ON_HOLD', NULL, NULL),
+(2, 1, 2, 'PowerPoint Präsentation corrupted', 'PowerPoint gibt eine Fehlermeldung aus, dass presentation_final_v2.pptx corrupted ist.', 'MEDIUM', 'CLOSED', NULL, NULL),
+(5, 1, 2, 'Schlüssel verloren', 'Hab die Chipkarte verlegt', 'HIGH', 'IN_PROGRESS', NULL, NULL),
+(6, 1, 2, 'Ich sitz im Dunkeln', 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'ASSIGNED', NULL, NULL),
+(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL),
+(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht schon wieder', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'NEW', NULL, NULL);
 
 
 -- 8. ticket_state_change
