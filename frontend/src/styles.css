@@ -21,3 +21,9 @@ button.primary {
   color: white;
   border-radius: 8px;
 }
+.errortext {
+    color: red;
+    font-weight: bold;
+    flex-basis: 100%;
+    text-align: center;
+}

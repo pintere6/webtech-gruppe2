@@ -3,7 +3,6 @@ const router = express.Router();
 const pool = require("../db");
 const authenticateToken = require("../middlewares/auth");
 
-const VALID_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
 const VALID_STATES = ["NEW", "ASSIGNED", "IN_PROGRESS", "ON_HOLD", "RESOLVED", "CLOSED"];
 
@@ -99,11 +98,12 @@ router.post("/tickets", authenticateToken, async (req, res) => {
     }
 
     const { serviceID, clientID, title, desc } = req.body;
-
+    const client = await pool.connect();
     try {
-        const priority = await pool.query(`
+        await client.query("BEGIN");
+        const priority = await client.query(`
             SELECT priority FROM service where id=$1`,
-            [serviceID])
+            [serviceID]);
         if (priority.rowCount === 0) {
             return res.status(404).json({ error: "Service not found" });
         }
@@ -123,9 +123,13 @@ router.post("/tickets", authenticateToken, async (req, res) => {
                 'NEW', 'Ticket creation');`,
             [id.rows[0].id]
         );
-        return res.status(201).json({ id: id.rows[0].id })
+        await client.query("COMMIT");
+        return res.status(201).json({ id: id.rows[0].id });
     } catch (error) {
+        await client.query("ROLLBACK");
         return res.status(500).json({ error: "Internal server error." });
+    } finally {
+        client.release();
     }
 
 });
@@ -152,7 +156,7 @@ router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
         );
         res.status(200).json(response.rows);
     } catch (err) {
-        return res.status(500).json({ error: "Database query failed: " + err.message })
+        return res.status(500).json({ error: "Database query failed: " + err.message });
     }
 });
 
@@ -179,7 +183,7 @@ router.get("/tickets/assignee/:assigneeID", authenticateToken, async (req, res) 
         );
         res.status(200).json(response.rows);
     } catch (err) {
-        return res.status(500).json({ error: "Database query failed: " + err.message })
+        return res.status(500).json({ error: "Database query failed: " + err.message });
     }
 });
 
@@ -197,9 +201,10 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
     const changedByID = req.user.id;
     const newState = req.params.state;
     const ticketID = req.params.id;
-
+    const client = await pool.connect();
     try {
-        const oldState = await pool.query(
+        await client.query("BEGIN");
+        const oldState = await client.query(
             `SELECT status FROM ticket WHERE id = $1`,
             [ticketID]
         );
@@ -210,14 +215,14 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
         }
 
         // create new ticket state change entry
-        await pool.query(
+        await client.query(
             `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)
             VALUES
                 ($1, $2, $3, $4, $5);`,
             [ticketID, changedByID, oldState.rows[0].status, newState, notes]
         );
         if (newState === "CLOSED") {
-            await pool.query(
+            await client.query(
                 `UPDATE ticket
                 SET status = $1, reason = $2, updated_at = (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT
                 WHERE id = $3`,
@@ -225,20 +230,24 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
             );
         } else {
             // modify ticket state
-            await pool.query(
+            await client.query(
                 `UPDATE ticket
                 SET status = $1, updated_at = (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT
                 WHERE id = $2`,
                 [newState, ticketID]
             );
         }
+        await client.query("COMMIT");
 
 
         return res.status(201).json({ newState: newState });
 
     } catch (error) {
+        await client.query("ROLLBACK");
         console.log(error);
         return res.status(500).json({ error: "Internal server error." });
+    } finally {
+        client.release();
     }
 });
 
@@ -266,7 +275,7 @@ router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
         );
         return res.status(200).json(response.rows);
     } catch (err) {
-        return res.status(500).json({ error: "Database query failed: " + err.message })
+        return res.status(500).json({ error: "Database query failed: " + err.message });
     }
 });
 
@@ -319,7 +328,7 @@ router.get("/tickets/news/:assigneeID/:amount", authenticateToken, async (req, r
     }
 
     if (amount > 50) {
-        return res.status(400).json({ error: "Maximum number of entries exceeded"});
+        return res.status(400).json({ error: "Maximum number of entries exceeded" });
     }
 
     if (req.user.role !== "SERVICE_OWNER") {

@@ -10,5 +10,6 @@ export interface Service {
   price: string;
   available: boolean;
   visible: boolean;
+  terms: string | null;
   created_at: string;
 }

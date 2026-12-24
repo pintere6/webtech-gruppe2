@@ -20,7 +20,7 @@ function validateUserBody(body) {
         errors.push("email must not exceed 100 characters");
     }
 
-    if (typeof body.password !== "string" || body.password === "") {
+    if (typeof body.password !== "string" || body.password.trim() === "") {
         errors.push("password must be a non-empty string");
     }
 
@@ -95,12 +95,12 @@ function validateUserBody(body) {
 router.post("/users/login", async (req, res) => {
 
     // input validation
-    const {email, password} = req.body ?? {};
+    const { email, password } = req.body ?? {};
 
-    if (typeof email !== "string" || email === "" || 
-        typeof password !== "string" || password === "") {
+    if (typeof email !== "string" || email.trim() === "" ||
+        typeof password !== "string" || password.trim() === "") {
 
-        return res.status(400).json({error: "Email and password are required!"});
+        return res.status(400).json({ error: "Email and password are required!" });
     }
 
     // db query
@@ -109,11 +109,11 @@ router.post("/users/login", async (req, res) => {
             `SELECT id, hashed_pw, role
                 FROM users
                 WHERE email = $1`,
-                [email]
+            [email]
         );
 
         if (result.rowCount === 0) {
-            return res.status(401).json({error: "Invalid email!"});
+            return res.status(401).json({ error: "Invalid email!" });
         }
 
         const user = result.rows[0];
@@ -121,34 +121,34 @@ router.post("/users/login", async (req, res) => {
         // verify password
         const validPassword = await argon2.verify(user.hashed_pw, password);
 
-        if (!validPassword){
-            return res.status(401).json({error: "Invalid password!"});
+        if (!validPassword) {
+            return res.status(401).json({ error: "Invalid password!" });
         }
 
         // generate JWT
         const token = jwt.sign(
-            {id: user.id, role: user.role},
+            { id: user.id, role: user.role },
             process.env.JWT_SECRET,
-            {expiresIn: "2h", algorithm: "HS256"}
+            { expiresIn: "2h", algorithm: "HS256" }
         );
 
-        return res.status(200).json({token});
+        return res.status(200).json({ token });
 
     } catch (error) {
-        return res.status(500).json({error: "Internal server error."});
+        return res.status(500).json({ error: "Internal server error." });
     }
 });
 
 router.post("/users", async (req, res) => {
-    const {email, password, firstname, lastname, question_id, answer, country, province, plz, city, street, house_nr, room_nr = null, floor = null} = req.body ?? {};
-     const errors = validateUserBody(req.body);
+    const { email, password, firstname, lastname, question_id, answer, country, province, plz, city, street, house_nr, room_nr = null, floor = null } = req.body ?? {};
+    const errors = validateUserBody(req.body);
     if (errors.length > 0) {
         return res.status(400).json({ error: errors });
     }
-
+    const client = await pool.connect();
     try {
-
-        const existingUser = await pool.query(
+        await client.query("BEGIN");
+        const existingUser = await client.query(
             `SELECT id FROM users WHERE email = $1`,
             [email]
         );
@@ -160,14 +160,14 @@ router.post("/users", async (req, res) => {
         const hashedPassword = await argon2.hash(password);
         const hashedAnswer = await argon2.hash(answer);
 
-        const newAddress = await pool.query(
+        const newAddress = await client.query(
             `INSERT INTO address (country, province, plz, city, street, house_nr, room_nr, floor)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
              RETURNING id`,
             [country.toUpperCase(), province, plz, city, street, house_nr, room_nr, floor]
         );
         const addressId = newAddress.rows[0].id;
-        const newUser = await pool.query(
+        const newUser = await client.query(
             `INSERT INTO users (email, hashed_pw, firstname, lastname, address_id)
              VALUES ($1, $2, $3, $4, $5)
              RETURNING id`,
@@ -176,16 +176,19 @@ router.post("/users", async (req, res) => {
 
         const userId = newUser.rows[0].id;
 
-        await pool.query(
+        await client.query(
             `INSERT INTO user_question (user_id, question_id, correct_answer)
              VALUES ($1, $2, $3)`,
             [userId, question_id, hashedAnswer]
         );
-
+        await client.query("COMMIT");
         return res.status(201).json({ id: userId, address_id: addressId });
 
     } catch (error) {
+        await client.query("ROLLBACK");
         return res.status(500).json({ error: "Internal server error." });
+    } finally {
+        client.release();
     }
 });
 
@@ -201,17 +204,17 @@ router.get("/security-questions", async (req, res) => {
         return res.status(200).json(result.rows);
 
     } catch (error) {
-        return res.status(500).json({error: "Internal server error."});
+        return res.status(500).json({ error: "Internal server error." });
     }
 });
 
 // get users security question
 router.get("/users/security-question", async (req, res) => {
 
-    const {email} = req.query;
+    const { email } = req.query;
 
     if (typeof email !== "string" || email === "") {
-        return res.status(400).json({error: "Email is required!"});
+        return res.status(400).json({ error: "Email is required!" });
     }
 
     try {
@@ -227,13 +230,13 @@ router.get("/users/security-question", async (req, res) => {
         );
 
         if (result.rowCount === 0) {
-            return res.status(404).json({error: "Security question not found!"});
+            return res.status(404).json({ error: "Security question not found!" });
         }
 
         return res.status(200).json(result.rows[0]);
 
     } catch (error) {
-        return res.status(500).json({error: "Internal server error."});
+        return res.status(500).json({ error: "Internal server error." });
     }
 });
 
@@ -242,7 +245,7 @@ router.get("/users", authenticateToken, async (req, res) => {
 
     // check authorization
     if (req.user.role !== "MANAGER") {
-        return res.status(403).json({error: "Access denied!"});
+        return res.status(403).json({ error: "Access denied!" });
     }
 
     try {
@@ -250,11 +253,11 @@ router.get("/users", authenticateToken, async (req, res) => {
             `SELECT u.email, u.role, u.created_at, u.firstname, u.lastname
             FROM users u`
         );
-        
+
         return res.status(200).json(userInfo.rows);
 
     } catch (err) {
-        return res.status(500).json({error: "Database query failed: " + err.message})
+        return res.status(500).json({ error: "Database query failed: " + err.message });
     }
 });
 
@@ -263,7 +266,7 @@ router.get("/users/:id", authenticateToken, async (req, res) => {
 
     // check authorization
     if (req.user.id !== Number(req.params.id)) {
-        return res.status(403).json({error: "Access denied!"});
+        return res.status(403).json({ error: "Access denied!" });
     }
 
     try {
@@ -287,45 +290,45 @@ router.get("/users/:id", authenticateToken, async (req, res) => {
         return res.status(200).json(userInfo);
 
     } catch (err) {
-        return res.status(500).json({error: "Database query failed: " + err.message})
+        return res.status(500).json({ error: "Database query failed: " + err.message });
     }
 });
 
 // update user info
 router.put("/users/:id", authenticateToken, async (req, res) => {
-    res.status(501).json({error: "not yet implemented"});
+    res.status(501).json({ error: "not yet implemented" });
 });
 
 // Updates the role from a user
 router.patch("/users/role/:id", authenticateToken, async (req, res) => {
     // role validation
-     if (!(req.user.role === "MANAGER")) {
-        return res.status(403).json({error: "Access denied!"});
+    if (!(req.user.role === "MANAGER")) {
+        return res.status(403).json({ error: "Access denied!" });
     }
-     // input validation
+    // input validation
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 0) {
-        return res.status(400).json({error: "User ID must be a non-negative integer!"});
+        return res.status(400).json({ error: "User ID must be a non-negative integer!" });
     }
     const role = req.body.role;
-    if (typeof role !== "string" || VALID_ROLES.includes(role) ) {
-        return res.status(400).json({error: "Invalid role!"});
+    if (typeof role !== "string" || VALID_ROLES.includes(role)) {
+        return res.status(400).json({ error: "Invalid role!" });
 
     }
-    try{
+    try {
         const response = await pool.query(`
             UPDATE users 
             SET role=$1 
-            RETURNING *;`, 
+            RETURNING *;`,
             [role]);
         if (response.rowCount !== 1) {
-            return res.status(404).json({error: "User not found!"});
+            return res.status(404).json({ error: "User not found!" });
         }
-        return res.status(200).json({message: "Role updated successful!", user: response.rows[0]});
+        return res.status(200).json({ message: "Role updated successful!", user: response.rows[0] });
 
-    }catch(error) {
+    } catch (error) {
         console.log(error);
-                return res.status(500).json({error: "Internal server error."});
+        return res.status(500).json({ error: "Internal server error." });
 
     }
 });
@@ -335,14 +338,14 @@ router.patch("/users/:id", async (req, res) => {
 
     // input validation
     const id = Number(req.params.id);
-    const {question_id, answer, newPassword} = req.body ?? {};
+    const { question_id, answer, newPassword } = req.body ?? {};
 
     if (!Number.isInteger(id) || id <= 0 ||
         !Number.isInteger(question_id) || question_id <= 0 ||
         typeof answer !== "string" || answer === "" ||
         typeof newPassword !== "string" || newPassword === "") {
 
-        return res.status(400).json({error: "All fields are required and must be valid!"});
+        return res.status(400).json({ error: "All fields are required and must be valid!" });
     }
 
     try {
@@ -355,7 +358,7 @@ router.patch("/users/:id", async (req, res) => {
         );
 
         if (result.rowCount === 0) {
-            return res.status(404).json({error:"Not found!"});
+            return res.status(404).json({ error: "Not found!" });
         }
 
         const userQuestion = result.rows[0];
@@ -364,7 +367,7 @@ router.patch("/users/:id", async (req, res) => {
         const validAnswer = await argon2.verify(userQuestion.correct_answer, answer);
 
         if (!validAnswer) {
-            return res.status(400).json({error: "Invalid security answer!"});
+            return res.status(400).json({ error: "Invalid security answer!" });
         }
 
         // hash new password
@@ -379,13 +382,13 @@ router.patch("/users/:id", async (req, res) => {
         );
 
         if (updateResult.rowCount !== 1) {
-            return res.status(404).json({error: "User not found!"});
+            return res.status(404).json({ error: "User not found!" });
         }
 
-        return res.status(200).json({message: "Password successfully updated!"});
+        return res.status(200).json({ message: "Password successfully updated!" });
 
     } catch (error) {
-        return res.status(500).json({error: "Internal server error."});
+        return res.status(500).json({ error: "Internal server error." });
     }
 });
 

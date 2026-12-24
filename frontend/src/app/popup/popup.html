@@ -12,6 +12,8 @@
         <div class="detail-grid">
             <span class="label">Categorie</span>
             <span class="value">{{ current.data!.value.title }}</span>
+            <span class="label">Terms</span>
+            <span class="value">{{ current.data!.value.terms }}</span>
             <span class="label">Priority</span>
             <span class="value">
                 <span class="badge">{{ current.data!.value.priority }}</span>
@@ -53,8 +55,8 @@
                 <span class="badge">{{ current.data!.value.priority }}</span>
             </span>
             @if(current.data!.value.reason !== null) {
-                <span class="label">Reason</span>
-                <span class="value">{{ current.data!.value.reason }}</span>
+            <span class="label">Reason</span>
+            <span class="value">{{ current.data!.value.reason }}</span>
             }
             <span class="label">Created At</span>
             <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
@@ -64,15 +66,16 @@
         @if (current.data!.value.status === 'NEW') {
         <label class="reason-field">
             Reason for closing
-            <input #reason placeholder="Enter a reason">
+            <textarea #reason placeholder="Enter a reason"></textarea>
+            <p class="errortext">{{failureText()}}</p>
         </label>
         <div class="popup-footer">
             <button class="btn cancel" (click)="cancel(current, reason.value)">Cancel</button>
-            <button class="btn history">History</button>
+            <button class="btn history" (click)="history(current.data?.value.id)">History</button>
         </div>
         } @else {
         <div class="popup-footer">
-            <button class="btn history">History</button>
+            <button class="btn history" (click)="history(current.data?.value.id)">History</button>
         </div>
         }
         } @else if (current.role === "SERVICE_OWNER") {
