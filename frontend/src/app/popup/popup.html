@@ -12,6 +12,8 @@
         <div class="detail-grid">
             <span class="label">Categorie</span>
             <span class="value">{{ current.data!.value.title }}</span>
+            <span class="label">Terms</span>
+            <span class="value">{{ current.data!.value.terms }}</span>
             <span class="label">Priority</span>
             <span class="value">
                 <span class="badge">{{ current.data!.value.priority }}</span>
@@ -69,11 +71,11 @@
         </label>
         <div class="popup-footer">
             <button class="btn cancel" (click)="cancel(current, reason.value)">Cancel</button>
-            <button class="btn history">History</button>
+            <button class="btn history" (click)="history(current.data?.value.id)">History</button>
         </div>
         } @else {
         <div class="popup-footer">
-            <button class="btn history">History</button>
+            <button class="btn history" (click)="history(current.data?.value.id)">History</button>
         </div>
         }
         } @else if (current.role === "SERVICE_OWNER") {
