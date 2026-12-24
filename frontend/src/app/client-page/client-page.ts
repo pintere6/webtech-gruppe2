@@ -75,7 +75,6 @@ export class ClientPage implements OnInit {
     })
     .catch(err => {
       // todo: replace with proper error text
-      alert("Failed to fetch services");
     });
 
     this.fetchTickets()
@@ -84,7 +83,6 @@ export class ClientPage implements OnInit {
     })
     .catch(err => {
       // todo: replace with proper error text
-      alert("Failed to fetch tickets");
     })
   }
 }

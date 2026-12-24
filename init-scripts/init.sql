@@ -90,6 +90,7 @@ CREATE TABLE ticket (
     assigned_id INT DEFAULT NULL,
     title VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
+    terms TEXT,
     priority priorities NOT NULL DEFAULT 'LOW',
     status states NOT NULL DEFAULT 'NEW',
     reason TEXT,
@@ -197,15 +198,15 @@ INSERT INTO service (owner_id, category_id, name, description, price, available,
 (2, 2, 'Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
 
 -- 7. ticket (erstellt von Client mit id = 1)
-INSERT INTO ticket (service_id, client_id, assigned_id, title, description, priority, status, reason, resolve_summary) VALUES
-(1, 1, 2, 'VPN-Verbindung bricht ständig ab', 'Seit dem letzten Update trennt sich der VPN-Client alle 10 Minuten.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
-(2, 1, 2, 'Word funktioniert nicht', ':(', 'LOW', 'RESOLVED', NULL, NULL),
-(2, 1, 2, 'Word funktioniert schon WIEDER nicht', '>:(', 'MEDIUM', 'ON_HOLD', NULL, NULL),
-(2, 1, 2, 'PowerPoint Präsentation corrupted', 'PowerPoint gibt eine Fehlermeldung aus, dass presentation_final_v2.pptx corrupted ist.', 'MEDIUM', 'CLOSED', NULL, NULL),
-(5, 1, 2, 'Schlüssel verloren', 'Hab die Chipkarte verlegt', 'HIGH', 'IN_PROGRESS', NULL, NULL),
-(6, 1, 2, 'Ich sitz im Dunkeln', 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'ASSIGNED', NULL, NULL),
-(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL),
-(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht schon wieder', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'NEW', NULL, NULL);
+INSERT INTO ticket (service_id, client_id, assigned_id, title, terms, description, priority, status, reason, resolve_summary) VALUES
+(1, 1, 2, 'VPN-Verbindung bricht ständig ab', NULL, 'Seit dem letzten Update trennt sich der VPN-Client alle 10 Minuten.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
+(2, 1, 2, 'Word funktioniert nicht', NULL, ':(', 'LOW', 'RESOLVED', NULL, NULL),
+(2, 1, 2, 'Word funktioniert schon WIEDER nicht', NULL, '>:(', 'MEDIUM', 'ON_HOLD', NULL, NULL),
+(2, 1, 2, 'PowerPoint Präsentation corrupted',NULL, 'PowerPoint gibt eine Fehlermeldung aus, dass presentation_final_v2.pptx corrupted ist.', 'MEDIUM', 'CLOSED', NULL, NULL),
+(5, 1, 2, 'Schlüssel verloren',NULL, 'Hab die Chipkarte verlegt', 'HIGH', 'IN_PROGRESS', NULL, NULL),
+(6, 1, 2, 'Ich sitz im Dunkeln', NULL, 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'ASSIGNED', NULL, NULL),
+(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht',NULL, 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL),
+(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht schon wieder',NULL, 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'NEW', NULL, NULL);
 
 
 -- 8. ticket_state_change

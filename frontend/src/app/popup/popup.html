@@ -53,8 +53,8 @@
                 <span class="badge">{{ current.data!.value.priority }}</span>
             </span>
             @if(current.data!.value.reason !== null) {
-                <span class="label">Reason</span>
-                <span class="value">{{ current.data!.value.reason }}</span>
+            <span class="label">Reason</span>
+            <span class="value">{{ current.data!.value.reason }}</span>
             }
             <span class="label">Created At</span>
             <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
@@ -64,7 +64,8 @@
         @if (current.data!.value.status === 'NEW') {
         <label class="reason-field">
             Reason for closing
-            <input #reason placeholder="Enter a reason">
+            <textarea #reason placeholder="Enter a reason"></textarea>
+            <p class="errortext">{{failureText()}}</p>
         </label>
         <div class="popup-footer">
             <button class="btn cancel" (click)="cancel(current, reason.value)">Cancel</button>

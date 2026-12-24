@@ -13,6 +13,7 @@ import { kickOut } from "../util/kick";
 })
 export class Popup {
   private router = inject(Router);
+  failureText = signal("");
   dialog = viewChild.required<ElementRef<HTMLDialogElement>>("popup");
   selectedItem = signal<(ListItem & { service_category?: any }) | null>(null);
   async open(item: ListItem) {
@@ -25,7 +26,9 @@ export class Popup {
     this.selectedItem.set(null);
   }
   async cancel(item: ListItem, reason: string) {
+    this.failureText.set("");
     if (!reason.trim()) {
+      this.failureText.set("Please enter a reason for closing!");
       return;
     }
     try {

@@ -78,9 +78,3 @@ a:hover {
     text-decoration: underline;
 }
 
-.errortext {
-    color: red;
-    font-weight: bold;
-    flex-basis: 100%;
-    text-align: center;
-}
