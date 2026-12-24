@@ -58,9 +58,9 @@ export class Popup {
       });
     }
   }
-  async history(id: number) {
+  async history(id: number, title: string) {
     await this.router.navigate(["history"], {
-      state: { id }
+      state: { id, title }
     });
   }
 

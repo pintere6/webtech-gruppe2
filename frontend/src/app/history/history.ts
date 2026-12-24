@@ -1,25 +1,23 @@
-import { Component, OnInit, inject } from "@angular/core";
+import { Component, OnInit, inject, signal } from "@angular/core";
+import { UnixTimeConverterPipe } from "../pipes/unix-time-converter-pipe";
 import { Router } from "@angular/router";
 import { kickOut } from "../util/kick";
+import { TicketHistory } from "../util/TicketHistory";
 
 
-export interface TicketHistory {
-  id: number;
-  changed_by: number;
-  old_status: string;
-  new_status: string;
-  notes: string;
 
-}
 @Component({
-  imports: [],
+  imports: [UnixTimeConverterPipe],
   selector: "app-history",
   styleUrl: "./history.css",
   templateUrl: "./history.html",
 })
 export class History implements OnInit {
   id = history.state?.id;
-  ticketHistory = [];
+  ticketHistory = signal<TicketHistory[]>([]);
+  title = history.state?.title;
+
+
   private router = inject(Router);
   async fetchHistory(): Promise<TicketHistory[]> {
     const response = await fetch(
@@ -31,12 +29,19 @@ export class History implements OnInit {
       kickOut(this.router);
     }
 
-    const services = await response.json();
-
-    return services;
+    const history = await response.json();
+    return history;
   }
   ngOnInit(): void {
-    // this.fetchHistory().then();
+    this.fetchHistory()
+      .then(res => {
+        this.ticketHistory.set(res);
+      })
+      .catch(err => {
+        // todo: replace with proper error text
+        alert("Failed to fetch history");
+      });
+
   }
 
 
