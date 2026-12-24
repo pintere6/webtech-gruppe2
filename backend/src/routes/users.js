@@ -20,7 +20,7 @@ function validateUserBody(body) {
         errors.push("email must not exceed 100 characters");
     }
 
-    if (typeof body.password !== "string" || body.password === "") {
+    if (typeof body.password !== "string" || body.password.trim() === "") {
         errors.push("password must be a non-empty string");
     }
 
@@ -97,8 +97,8 @@ router.post("/users/login", async (req, res) => {
     // input validation
     const { email, password } = req.body ?? {};
 
-    if (typeof email !== "string" || email === "" ||
-        typeof password !== "string" || password === "") {
+    if (typeof email !== "string" || email.trim() === "" ||
+        typeof password !== "string" || password.trim() === "") {
 
         return res.status(400).json({ error: "Email and password are required!" });
     }

@@ -189,13 +189,13 @@ INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
 
 -- 6. service (erstellt von Serviceowner mit id = 2)
 INSERT INTO service (owner_id, category_id, terms, name, description, price, available, visible) VALUES
-(2, 1, NULL,'Arbeitsplatz-Einrichtung', 'Komplette Einrichtung von Laptop, Monitoren und VPN-Zugang', 89.90, true, true),
-(2, 1, NULL,'MS-Office Hilfe', 'Hilfe mit MS-Office Produkte', 10.90, true, true),
-(2, 1, NULL,'Windows Hilfe', 'Hilfe mit Windows-Problemen', 15.00, true, true),
-(2, 1, NULL,'Microsoft Account Setup', 'Setup von Microsoft Account mit Windows und Office', 28.95, true, true),
-(2, 1, NULL,'Schlüsseldienst', 'Austauschen von Chipkarten-Schlössern und Ausstellen neuer Karten', 70.00, true, true),
-(2, 1, NULL,'Glühbirne Wechseln', 'Austausch von Glühbirnen', 1.99, true, true),
-(2, 2, NULL,'Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
+(2, 1, "Wichtige Regeln",'Arbeitsplatz-Einrichtung', 'Komplette Einrichtung von Laptop, Monitoren und VPN-Zugang', 89.90, true, true),
+(2, 1, "Wichtige Regeln",'MS-Office Hilfe', 'Hilfe mit MS-Office Produkte', 10.90, true, true),
+(2, 1, "Wichtige Regeln",'Windows Hilfe', 'Hilfe mit Windows-Problemen', 15.00, true, true),
+(2, 1, "Wichtige Regeln",'Microsoft Account Setup', 'Setup von Microsoft Account mit Windows und Office', 28.95, true, true),
+(2, 1, "Wichtige Regeln",'Schlüsseldienst', 'Austauschen von Chipkarten-Schlössern und Ausstellen neuer Karten', 70.00, true, true),
+(2, 1, "Wichtige Regeln",'Glühbirne Wechseln', 'Austausch von Glühbirnen', 1.99, true, true),
+(2, 2, "Wichtige Regeln",'Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
 
 -- 7. ticket (erstellt von Client mit id = 1)
 INSERT INTO ticket (service_id, client_id, assigned_id, title, description, priority, status, reason, resolve_summary) VALUES
