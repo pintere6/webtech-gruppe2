@@ -71,11 +71,11 @@
         </label>
         <div class="popup-footer">
             <button class="btn cancel" (click)="cancel(current, reason.value)">Cancel</button>
-            <button class="btn history" (click)="history(current.data?.value.id)">History</button>
+            <button class="btn history">History</button>
         </div>
         } @else {
         <div class="popup-footer">
-            <button class="btn history" (click)="history(current.data?.value.id)">History</button>
+            <button class="btn history">History</button>
         </div>
         }
         } @else if (current.role === "SERVICE_OWNER") {
