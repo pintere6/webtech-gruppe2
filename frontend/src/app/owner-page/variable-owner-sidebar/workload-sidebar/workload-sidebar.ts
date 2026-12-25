@@ -63,6 +63,14 @@ export class WorkloadSidebar implements OnInit {
   refresh() {
     this.fetchStatistics()
     .then((response :Statistic[]) => {
+
+      // set all to zero so they don't stay NaN when there
+      // are zero tickets with a certain state
+      this.statistics.ASSIGNED.set(0);
+      this.statistics.IN_PROGRESS.set(0);
+      this.statistics.ON_HOLD.set(0);
+      this.statistics.RESOLVED.set(0);
+      this.statistics.CLOSED.set(0);
       
       for (let stat of response) {
         this.statistics[stat.status].set(stat.ticket_count);
