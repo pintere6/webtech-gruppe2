@@ -173,4 +173,11 @@ export class Popup {
       this.refresh();
     });
   }
+
+  viewLog() {
+    const item = this.selectedItem();
+    const ticketID = item?.data?.value.id;
+
+    this.router.navigate([`/worklog/${ticketID}`]);
+  }
 }
