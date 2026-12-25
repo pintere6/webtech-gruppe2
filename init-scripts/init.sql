@@ -134,7 +134,7 @@ CREATE TABLE work_log (
     ticket_id INT NOT NULL,
     time_spent decimal(10,2) NOT NULL,
     material TEXT,
-    created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    updated_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
     CONSTRAINT fk_worklog_ticket
         FOREIGN KEY (ticket_id)
         REFERENCES ticket (id)
