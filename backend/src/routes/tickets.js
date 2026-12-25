@@ -290,9 +290,10 @@ router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-            `SELECT * FROM ticket_state_change tsc
+            `SELECT tsc.*, u.email FROM ticket_state_change tsc
+            LEFT JOIN users u ON tsc.changed_by_id = u.id
             WHERE tsc.ticket_id = $1
-            ORDER BY tsc.updated_at ASC;
+            ORDER BY tsc.updated_at DESC;
             `,
             [req.params.id]
         );

@@ -211,9 +211,9 @@ INSERT INTO ticket (service_id, client_id, assigned_id, title, description, prio
 
 -- 8. ticket_state_change
 INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes) VALUES
-(1, 2, 'NEW', 'ASSIGNED', 'Ticket akzeptiert.'),
+(1, 3, 'NEW', 'ASSIGNED', 'Ticket akzeptiert.'),
 (1, 2, 'ASSIGNED', 'IN_PROGRESS', 'Analyse der Log-Dateien gestartet.'),
-(2, 2, 'NEW', 'CLOSED', 'Ticket nicht akzeptiert.');
+(2, 2, 'NEW', 'RESOLVED', 'Ticket nicht akzeptiert.');
 
 
 -- 9. work_log
