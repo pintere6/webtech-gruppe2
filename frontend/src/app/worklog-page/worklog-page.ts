@@ -1,9 +1,13 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Ticket } from "../util/Ticket";
 import { kickOut } from "../util/kick";
 import { ReactiveFormsModule, FormBuilder, Validators } from "@angular/forms";
 import { WorkLog } from "../util/WorkLog";
+
+import { jwtDecode } from "jwt-decode";
+
+import { DecodedJWT } from "../util/DecodedToken";
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -11,7 +15,7 @@ import { WorkLog } from "../util/WorkLog";
   styleUrl: "./worklog-page.css",
   templateUrl: "worklog-page.html",
 })
-export class WorklogPage {
+export class WorklogPage implements OnInit {
   ticketID: number = -1;
   validTicketID = signal(false);
   ticketData = signal<Ticket | null>(null);
@@ -23,6 +27,7 @@ export class WorklogPage {
     updated_at: NaN
   };
 
+  user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
   private fb = inject(FormBuilder);
   private router: Router = inject(Router);
 
@@ -30,6 +35,12 @@ export class WorklogPage {
     hours: ["", [Validators.required]],
     materials: ["", [Validators.required]]
   });
+
+  ngOnInit(): void {
+    if (this.user.role !== "SERVICE_OWNER") {
+      this.router.navigate(["/dashboard"]);
+    }
+  }
 
   private async fetchTicket() {
     const response = await fetch(

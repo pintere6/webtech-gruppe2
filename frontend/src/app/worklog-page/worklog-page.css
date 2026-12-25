@@ -54,6 +54,7 @@ form button {
     margin-bottom: 10px;
 }
 
+form button:hover,
 button:hover {
     background-color: darkcyan;
 }
