@@ -156,3 +156,7 @@
 .X:hover {
     background-color: #e5e7eb;
 }
+
+.reason-field textarea {
+    resize: none;
+}

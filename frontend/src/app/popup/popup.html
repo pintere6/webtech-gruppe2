@@ -24,7 +24,7 @@
             <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
         </div>
         <div class="popup-footer">
-            <button class="btn request">Request</button>
+            <button class="btn request" (click)="createTicket(current.data!.value.id)">Request</button>
         </div>
         } @else if (current.role === "SERVICE_OWNER") {
         <!-- todo: continue -->
@@ -66,7 +66,7 @@
         @if (current.data!.value.status === 'NEW') {
         <label class="reason-field">
             Reason for closing
-            <textarea #reason placeholder="Enter a reason"></textarea>
+            <textarea #reason rows="3" placeholder="Enter a reason"></textarea>
             <p class="errortext">{{failureText()}}</p>
         </label>
         <div class="popup-footer">

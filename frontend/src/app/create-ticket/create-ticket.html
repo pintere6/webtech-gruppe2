@@ -1,0 +1,26 @@
+<section>
+    <div class="creatbox">
+
+        <section>
+            <form [formGroup]="createTicketForm" (ngSubmit)="onSubmit()">
+                <label for="title">Title</label><br>
+                <input type="text" name="title" id="title" formControlName="title"><br>
+                <label for="desc">Description</label><br>
+                <input type="text" name="desc" id="desc" formControlName="desc"><br>
+
+                @if(showFailedText()) {
+                <p class="errortext">Invalid Email or Password</p>
+                }
+
+                <button type="submit" [disabled]="isLoading()">
+                    @if (isLoading()) {
+                    Loading...
+                    } @else {
+                    CREATE TICKET
+                    }
+                </button>
+            </form>
+        </section>
+
+    </div>
+</section>
