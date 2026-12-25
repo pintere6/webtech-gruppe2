@@ -34,3 +34,13 @@ ul li img {
     width: 100%;
     height: 100%;
 }
+
+button {
+    border: none;
+    border-radius: 5px;
+    background-color: cyan;
+}
+
+button:hover {
+    background-color: darkcyan;
+}

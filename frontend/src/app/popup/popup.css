@@ -151,8 +151,63 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    border-radius: 5px;
 }
 
 .X:hover {
     background-color: #e5e7eb;
+}
+
+textarea {
+    resize: none;
+}
+
+.errortext {
+    color: red;
+}
+
+button {
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+}
+
+.buttons button:hover {
+    background-color: darkcyan;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.reopenbtn, .startbtn {
+    background-color: cyan;
+}
+
+.resolvebtn {
+    background-color: greenyellow;
+}
+
+.holdbtn {
+    background-color: aquamarine;
+}
+
+.rejectbtn {
+    background-color: rgb(248, 65, 102);
+}
+
+.resumebtn {
+    background-color: lightgreen;
+}
+
+.rejectbtn:hover {
+    background-color: rgb(168, 16, 47);
+}
+
+.resolvebtn:hover {
+    background-color: rgb(129, 192, 34);
 }

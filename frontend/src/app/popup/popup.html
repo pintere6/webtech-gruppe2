@@ -7,79 +7,139 @@
     <div class="popup-body">
         @switch (current.data?.type) {
         @case ('service') {
-        @if (current.role === "CLIENT") {
-        <p class="description">{{ current.data!.value.description }}</p>
-        <div class="detail-grid">
-            <span class="label">Categorie</span>
-            <span class="value">{{ current.data!.value.title }}</span>
-            <span class="label">Terms</span>
-            <span class="value">{{ current.data!.value.terms }}</span>
-            <span class="label">Priority</span>
-            <span class="value">
-                <span class="badge">{{ current.data!.value.priority }}</span>
-            </span>
-            <span class="label">Price</span>
-            <span class="value price">{{ current.data!.value.price }} €</span>
-            <span class="label">Created at</span>
-            <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
-        </div>
-        <div class="popup-footer">
-            <button class="btn request">Request</button>
-        </div>
-        } @else if (current.role === "SERVICE_OWNER") {
-        <!-- todo: continue -->
+        @if (current.role === "CLIENT" || current.role === "SERVICE_OWNER") {
+            <p class="description">{{ current.data!.value.description }}</p>
+            <div class="detail-grid">
+                <span class="label">Categorie</span>
+                <span class="value">{{ current.data!.value.title }}</span>
+                <span class="label">Terms</span>
+                <span class="value">{{ current.data!.value.terms }}</span>
+                <span class="label">Priority</span>
+                <span class="value">
+                    <span class="badge">{{ current.data!.value.priority }}</span>
+                </span>
+                <span class="label">Price</span>
+                <span class="value price">{{ current.data!.value.price }} €</span>
+                <span class="label">Created at</span>
+                <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
+            </div>
+            @if (current.role === "CLIENT") {
+                <div class="popup-footer">
+                    <button class="btn request">Request</button>
+                </div>
+            }
         } @else {
         <!-- manager -->
         }
         }
         @case ('ticket') {
         @if (current.role === "CLIENT") {
-        <p class="description">{{ current.data!.value.description }}</p>
-        <div class="detail-grid">
-            <span class="label">Service</span>
-            <span class="value">{{ current.data!.value.name }}</span>
-            <span class="label">Assigned</span>
-            <span class="value">
+            <p class="description">{{ current.data!.value.description }}</p>
+            <div class="detail-grid">
+                <span class="label">Service</span>
+                <span class="value">{{ current.data!.value.name }}</span>
+                <span class="label">Assigned</span>
+                <span class="value">
                 @if(!current.data!.value.assignee_firstname) {
                 No one assigned yet!
                 }
                 @else{
                 {{ current.data!.value.assignee_firstname }} {{ current.data!.value.assignee_lastname }}
                 }</span>
-            <span class="label">State</span>
-            <span class="value">
-                <span class="badge status">{{ current.data!.value.status }}</span>
-            </span>
-            <span class="label">Priority</span>
-            <span class="value">
-                <span class="badge">{{ current.data!.value.priority }}</span>
-            </span>
-            @if(current.data!.value.reason !== null) {
-            <span class="label">Reason</span>
-            <span class="value">{{ current.data!.value.reason }}</span>
+                <span class="label">State</span>
+                <span class="value">
+                    <span class="badge status">{{ current.data!.value.status }}</span>
+                </span>
+                <span class="label">Priority</span>
+                <span class="value">
+                    <span class="badge">{{ current.data!.value.priority }}</span>
+                </span>
+                @if(current.data!.value.reason !== null) {
+                <span class="label">Reason</span>
+                <span class="value">{{ current.data!.value.reason }}</span>
+                }
+                <span class="label">Created At</span>
+                <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
+                <span class="label">Updated At</span>
+                <span class="value">{{ current.data!.value.updated_at | formatUnixTime }}</span>
+            </div>
+            @if (current.data!.value.status === 'NEW' && current.role === "CLIENT") {
+            <label class="reason-field">
+                Reason for closing
+                <textarea #reason placeholder="Enter a reason"></textarea>
+                <p class="errortext">{{failureText()}}</p>
+            </label>
+            <div class="popup-footer">
+                <button class="btn cancel" (click)="cancel(current, reason.value)">Cancel</button>
+                <button class="btn history">History</button>
+            </div>
+            } @else {
+            <div class="popup-footer">
+                <button class="btn history">History</button>
+            </div>
             }
-            <span class="label">Created At</span>
-            <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
-            <span class="label">Updated At</span>
-            <span class="value">{{ current.data!.value.updated_at | formatUnixTime }}</span>
-        </div>
-        @if (current.data!.value.status === 'NEW') {
-        <label class="reason-field">
-            Reason for closing
-            <textarea #reason placeholder="Enter a reason"></textarea>
-            <p class="errortext">{{failureText()}}</p>
-        </label>
-        <div class="popup-footer">
-            <button class="btn cancel" (click)="cancel(current, reason.value)">Cancel</button>
-            <button class="btn history">History</button>
-        </div>
-        } @else {
-        <div class="popup-footer">
-            <button class="btn history">History</button>
-        </div>
-        }
         } @else if (current.role === "SERVICE_OWNER") {
-        <!-- todo: continue -->
+            <p class="description">{{ current.data!.value.description }}</p>
+            <div class="detail-grid">
+                <span class="label">Service</span>
+                <span class="value">{{ current.data!.value.name }}</span>
+            <span class="label">State</span>
+                <span class="value">
+                    <span class="badge status">{{ current.data!.value.status }}</span>
+                </span>
+                <span class="label">Priority</span>
+                <span class="value">
+                    <span class="badge">{{ current.data!.value.priority }}</span>
+                </span>
+                @if(current.data!.value.reason !== null) {
+                <span class="label">Reason</span>
+                <span class="value">{{ current.data!.value.reason }}</span>
+                }
+                <span class="label">Created At</span>
+                <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
+                <span class="label">Updated At</span>
+                <span class="value">{{ current.data!.value.updated_at | formatUnixTime }}</span>
+
+            @if (current.data!.value.status !== "CLOSED") {
+                <span class="label">Notes</span>
+                <textarea #notes></textarea>
+                @if (showMissingNotes()) {
+                    <p class="errortext">Missing notes for state change</p>
+                }
+            }
+
+            </div>
+            <div class="popup-footer">
+                <div class="buttons">
+                @switch (current.data?.value.status) {
+                    @case ("NEW") {
+                        <p class="errortext">Invalid state: "NEW" ticket should not have an assignee</p>
+                    }
+                    @case ("ASSIGNED") {
+                        <button (click)="ticketStart()" class="startbtn">Start</button>
+                        <button (click)="ticketHold()" class="holdbtn">Put on hold</button>
+                    }
+                    @case ("IN_PROGRESS") {
+                        <button (click)="ticketResolve()" class="resolvebtn">Resolve</button>
+                        <button (click)="ticketHold()" class="holdbtn">Put on hold</button>
+                        <button (click)="ticketReject()" class="rejectbtn">Reject</button>
+                    }
+                    @case ("ON_HOLD") {
+                        <button (click)="ticketResume()" class="resumebtn">Resume</button>
+                    }
+                    @case ("RESOLVED") {
+                        <button (click)="ticketReopen()" class="reopenbtn">Reopen</button>
+                    }
+                    @case ("CLOSED") {
+                        <!-- Nothing -->
+                    }
+                    @default {
+                        <p class="errortext">Invalid ticket state</p>
+                    }
+                }
+                </div>
+            <button class="btn history">History</button>
+            </div>
         } @else {
         <!-- Manager -->
         }
