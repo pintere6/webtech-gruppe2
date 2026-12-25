@@ -37,7 +37,7 @@ export class WorklogPage implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.user.role !== "SERVICE_OWNER") {
+    if (this.user.role !== "SERVICE_OWNER" && this.user.role !== "MANAGER") {
       this.router.navigate(["/dashboard"]);
     }
   }
@@ -53,6 +53,10 @@ export class WorklogPage implements OnInit {
     }
 
     this.ticketData.set(await response.json());
+
+    if (this.user.role === "SERVICE_OWNER" && this.ticketData()?.assigned_id !== this.user.id) {
+      this.router.navigate(["/dashboard"]);
+    }
   }
 
   private async fetchOldLog() {

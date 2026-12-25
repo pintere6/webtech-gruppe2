@@ -392,10 +392,8 @@ router.get("/tickets/:ticketID", authenticateToken, async (req, res) => {
 
     try {
         const tickets = await pool.query(
-            `SELECT t.*, u.firstname as assignee_firstname, u.lastname as assignee_lastname, s.name
+            `SELECT t.*
             FROM ticket t
-            LEFT JOIN users u ON u.id = t.assigned_id
-            LEFT JOIN service s ON s.id = t.service_id
             WHERE t.id = $1
             LIMIT 1;`,
             [ticketID]
