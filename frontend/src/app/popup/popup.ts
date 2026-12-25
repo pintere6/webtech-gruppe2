@@ -15,7 +15,7 @@ export class Popup {
   private router = inject(Router);
   failureText = signal("");
   dialog = viewChild.required<ElementRef<HTMLDialogElement>>("popup");
-  selectedItem = signal<(ListItem & { service_category?: any }) | null>(null);
+  selectedItem = signal<(ListItem & { service_category?: any; }) | null>(null);
   async open(item: ListItem) {
     this.dialog().nativeElement.showModal();
     this.selectedItem.set(item);
@@ -53,10 +53,15 @@ export class Popup {
     } finally {
       this.close();
       // location.reload();
-      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-        this.router.navigate(['dashboard']);
+      this.router.navigateByUrl("/", { skipLocationChange: true }).then(() => {
+        this.router.navigate(["dashboard"]);
       });
     }
+  }
+  async history(id: number, title: string) {
+    await this.router.navigate(["history"], {
+      state: { id, title }
+    });
   }
 
 
