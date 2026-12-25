@@ -211,3 +211,7 @@ button {
 .resolvebtn:hover {
     background-color: rgb(129, 192, 34);
 }
+
+.logbutton:hover {
+    background-color: grey;
+}

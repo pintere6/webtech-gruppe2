@@ -382,4 +382,29 @@ router.get("/tickets/news/:assigneeID/:amount", authenticateToken, async (req, r
     }
 });
 
+// keep at the bottom of the file!
+// get a ticket based on its ID
+router.get("/tickets/:ticketID", authenticateToken, async (req, res) => {
+    const ticketID = Number(req.params.ticketID);
+    if (!Number.isInteger(ticketID) || ticketID < 0) {
+        return res.status(400).json({ error: "Ticket ID must be a non-negative integer!" });
+    }
+
+    try {
+        const tickets = await pool.query(
+            `SELECT t.*
+            FROM ticket t
+            WHERE t.id = $1
+            LIMIT 1;`,
+            [ticketID]
+        );
+
+        res.status(200).json(tickets.rows[0]);
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({error: "Internal server error"});
+    }
+})
+
 module.exports = router;

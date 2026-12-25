@@ -6,7 +6,7 @@ export interface Ticket {
   assigned_id: number | null;
   assignee_firstname: string | null;
   assignee_lastname: string | null;
-  name: string;
+  name: string | null; // name of the service
   title: string;
   description: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';

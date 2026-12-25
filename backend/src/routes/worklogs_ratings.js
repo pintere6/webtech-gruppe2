@@ -14,7 +14,6 @@ function validateWorklogBody(body) {
     if (!Number.isInteger(Number(ticketID)) || ticketID < 0) errors.push("ticketID must be a non-negative integer");
     if (isNaN(Number(timeSpent)) || timeSpent < 0) errors.push("timeSpent must be a non-negative number");
     if (typeof material !== "string") errors.push("material must be a string");
-    if (typeof material === "string" && material.trim() === "") errors.push("material must be a non-empty string");
 
     return errors;
 }
@@ -126,7 +125,7 @@ router.put("/worklogs", authenticateToken, async (req, res) => {
 
         const id = await pool.query(
             `UPDATE work_log
-            SET time_spent = $1, material = $2
+            SET time_spent = $1, material = $2, updated_at = (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT
             WHERE ticket_id = $3
             RETURNING id`,
             [timeSpent, material, ticketID]
@@ -135,6 +134,37 @@ router.put("/worklogs", authenticateToken, async (req, res) => {
         return res.status(201).json({logID: id.rows[0].id});
 
     } catch (error) {
+        return res.status(500).json({error: "Internal server error"});
+    }
+});
+
+// get the log for a ticket
+router.get("/worklogs/:ticketID", authenticateToken, async (req, res) => {
+    const ticketID = Number(req.params.ticketID);
+    if (!Number.isInteger(ticketID) || ticketID < 0) {
+        return res.status(400).json({ error: "Ticket ID must be a non-negative integer!" });
+    }
+
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
+    }
+
+    try {
+        const response = await pool.query(
+            `SELECT *
+            FROM work_log
+            WHERE ticket_id = $1
+            LIMIT 1;`,
+            [ticketID]
+        );
+        if (response.rowCount < 1) {
+            return res.status(404).json({error: "log not found"});
+        } else {
+            return res.status(200).json(response.rows[0]);
+        }
+
+    } catch (error) {
+        console.log(error);
         return res.status(500).json({error: "Internal server error"});
     }
 });
