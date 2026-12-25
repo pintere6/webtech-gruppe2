@@ -21,6 +21,7 @@ export class Popup {
   selectedItem = signal<(ListItem & { service_category?: any }) | null>(null);
   ticketNotes = viewChild<ElementRef<HTMLTextAreaElement>>("notes");
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
+  showMissingNotes = signal(false);
   
   async open(item: ListItem) {
     this.dialog().nativeElement.showModal();
@@ -104,12 +105,11 @@ export class Popup {
     const ticketID = item.data.value.id;
 
     const notes = this.readTicketNotes().trim();
-    if (!notes) {
-      alert("Missing notes");
+    if (notes.length <= 0) {
+      this.showMissingNotes.set(true);
       throw new Error("Missing notes");
     }
-
-    const changedByID = this.user.id;
+    this.showMissingNotes.set(false);
 
     const response = await fetch(`/api/tickets/${ticketID}/${newState}`,{
     method: "PATCH",
@@ -131,29 +131,41 @@ export class Popup {
   }
 
   ticketStart() {
-    void this.submitTicketStateChange("IN_PROGRESS");
-    this.refresh();
+    this.submitTicketStateChange("IN_PROGRESS")
+    .then(res => {
+      this.refresh();
+    });
   }
   ticketHold() {
-    void this.submitTicketStateChange("ON_HOLD");
-    this.refresh();
+    this.submitTicketStateChange("ON_HOLD")
+    .then(res => {
+      this.refresh();
+    });
   }
   ticketResolve() {
-    void this.submitTicketStateChange("RESOLVED");
-    this.refresh();
+    this.submitTicketStateChange("RESOLVED")
+    .then(res => {
+      this.refresh();
+    });
   }
   ticketReject() {
-    void this.submitTicketStateChange("NEW");
-    this.removeAssignee();
-    this.refresh();
+    this.submitTicketStateChange("NEW")
+    .then(res => {
+      this.removeAssignee();
+      this.refresh();
+    });
   }
   ticketResume() {
-    void this.submitTicketStateChange("IN_PROGRESS");
-    this.refresh();
+    this.submitTicketStateChange("IN_PROGRESS")
+    .then(res => {
+      this.refresh();
+    });
   }
   ticketReopen() {
-    void this.submitTicketStateChange("IN_PROGRESS");
-    this.refresh();
+    this.submitTicketStateChange("IN_PROGRESS")
+    .then(res => {
+      this.refresh();
+    });
   }
 
 }

@@ -103,6 +103,9 @@
             @if (current.data!.value.status !== "CLOSED") {
                 <span class="label">Notes</span>
                 <textarea #notes></textarea>
+                @if (showMissingNotes()) {
+                    <p class="errortext">Missing notes for state change</p>
+                }
             }
 
             </div>
