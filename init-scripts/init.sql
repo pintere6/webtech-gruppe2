@@ -189,13 +189,13 @@ INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
 
 -- 6. service (erstellt von Serviceowner mit id = 2)
 INSERT INTO service (owner_id, category_id, terms, name, description, price, available, visible) VALUES
-(2, 1, "Wichtige Regeln",'Arbeitsplatz-Einrichtung', 'Komplette Einrichtung von Laptop, Monitoren und VPN-Zugang', 89.90, true, true),
-(2, 1, "Wichtige Regeln",'MS-Office Hilfe', 'Hilfe mit MS-Office Produkte', 10.90, true, true),
-(2, 1, "Wichtige Regeln",'Windows Hilfe', 'Hilfe mit Windows-Problemen', 15.00, true, true),
-(2, 1, "Wichtige Regeln",'Microsoft Account Setup', 'Setup von Microsoft Account mit Windows und Office', 28.95, true, true),
-(2, 1, "Wichtige Regeln",'Schlüsseldienst', 'Austauschen von Chipkarten-Schlössern und Ausstellen neuer Karten', 70.00, true, true),
-(2, 1, "Wichtige Regeln",'Glühbirne Wechseln', 'Austausch von Glühbirnen', 1.99, true, true),
-(2, 2, "Wichtige Regeln",'Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
+(2, 1, 'Wichtige Regeln','Arbeitsplatz-Einrichtung', 'Komplette Einrichtung von Laptop, Monitoren und VPN-Zugang', 89.90, true, true),
+(2, 1, 'Wichtige Regeln','MS-Office Hilfe', 'Hilfe mit MS-Office Produkte', 10.90, true, true),
+(2, 1, 'Wichtige Regeln','Windows Hilfe', 'Hilfe mit Windows-Problemen', 15.00, true, true),
+(2, 1, 'Wichtige Regeln','Microsoft Account Setup', 'Setup von Microsoft Account mit Windows und Office', 28.95, true, true),
+(2, 1, 'Wichtige Regeln','Schlüsseldienst', 'Austauschen von Chipkarten-Schlössern und Ausstellen neuer Karten', 70.00, true, true),
+(2, 1, 'Wichtige Regeln','Glühbirne Wechseln', 'Austausch von Glühbirnen', 1.99, true, true),
+(2, 2, 'Wichtige Regeln','Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
 
 -- 7. ticket (erstellt von Client mit id = 1)
 INSERT INTO ticket (service_id, client_id, assigned_id, title, description, priority, status, reason, resolve_summary) VALUES
@@ -211,7 +211,7 @@ INSERT INTO ticket (service_id, client_id, assigned_id, title, description, prio
 
 -- 8. ticket_state_change
 INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes) VALUES
-(1, 2, 'NEW', 'ASSIGNED', 'Ticket akzeptiert.'),
+(1, 3, 'NEW', 'ASSIGNED', 'Ticket akzeptiert.'),
 (1, 2, 'ASSIGNED', 'IN_PROGRESS', 'Analyse der Log-Dateien gestartet.'),
 (2, 2, 'NEW', 'CLOSED', 'Ticket nicht akzeptiert.');
 
