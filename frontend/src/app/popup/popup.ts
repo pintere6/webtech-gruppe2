@@ -20,7 +20,6 @@ export class Popup {
   dialog = viewChild.required<ElementRef<HTMLDialogElement>>("popup");
   selectedItem = signal<(ListItem & { service_category?: any }) | null>(null);
   ticketNotes = viewChild<ElementRef<HTMLTextAreaElement>>("notes");
-  user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
   showMissingNotes = signal(false);
   
   async open(item: ListItem) {
