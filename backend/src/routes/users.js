@@ -7,21 +7,32 @@ const jwt = require("jsonwebtoken");
 const authenticateToken = require("../middlewares/auth");
 const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
 
-function validateUserBody(body) {
+function validateUserBody(body, isRegistration=true) {
     const errors = [];
 
     if (!body || typeof body !== "object") {
         return ["Request body is missing or invalid"];
     }
 
+    // on registration
+    if (isRegistration){
+        if (typeof body.password !== "string" || body.password.trim() === "") {
+            errors.push("password must be a non-empty string");
+        }
+
+        if (!Number.isInteger(body.question_id) || body.question_id <= 0) {
+            errors.push("question_id must be a positive integer");
+        }
+
+        if (typeof body.answer !== "string" || body.answer.trim() === "") {
+            errors.push("answer must be a non-empty string");
+        }
+    }
+
     if (typeof body.email !== "string" || body.email.trim() === "") {
         errors.push("email must be a non-empty string");
     } else if (body.email.length > 100) {
         errors.push("email must not exceed 100 characters");
-    }
-
-    if (typeof body.password !== "string" || body.password.trim() === "") {
-        errors.push("password must be a non-empty string");
     }
 
     if (typeof body.firstname !== "string" || body.firstname.trim() === "") {
@@ -34,14 +45,6 @@ function validateUserBody(body) {
         errors.push("lastname must be a non-empty string");
     } else if (body.lastname.length > 100) {
         errors.push("lastname must not exceed 100 characters");
-    }
-
-    if (!Number.isInteger(body.question_id) || body.question_id <= 0) {
-        errors.push("question_id must be a positive integer");
-    }
-
-    if (typeof body.answer !== "string" || body.answer.trim() === "") {
-        errors.push("answer must be a non-empty string");
     }
 
     if (typeof body.country !== "string" || body.country.trim().length !== 2) {
@@ -278,7 +281,8 @@ router.get("/users/:id", authenticateToken, async (req, res) => {
         userInfo = userInfo.rows[0];
 
         const userAddressResponse = await pool.query(
-            `SELECT a.country, a.province, a.street, a.house_nr, a.room_nr, floor
+            `SELECT a.country, a.province, a.plz, a.city,
+                    a.street, a.house_nr, a.room_nr, a.floor
             FROM address a
             WHERE a.id = $1`,
             [userInfo.address_id]
@@ -296,7 +300,106 @@ router.get("/users/:id", authenticateToken, async (req, res) => {
 
 // update user info
 router.put("/users/:id", authenticateToken, async (req, res) => {
-    res.status(501).json({ error: "not yet implemented" });
+    //res.status(501).json({ error: "not yet implemented" });
+
+    const id = Number(req.params.id);
+
+    // check authorization
+    if (req.user.id !== id) {
+        return res.status(403).json({ error: "Access denied!" });
+    }
+
+    // input validation, set registration flag to false
+    const errors = validateUserBody(req.body, false);
+
+    if (errors.length > 0) {
+        return res.status(400).json({ error: errors });
+    }
+
+    const {
+        email, firstname, lastname, country, province,
+        plz, city, street, house_nr, room_nr = null, floor = null
+    } = req.body;
+
+    // db transaction
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        // check if email is already used by another user
+        const result = await client.query(
+            `SELECT id
+            FROM users
+            WHERE email = $1 AND id != $2`,
+            [email, id]
+        );
+
+        if (result.rowCount > 0) {
+            await client.query("ROLLBACK");
+            return res.status(409).json({ error: "Email already registered!" });
+        }
+
+        // update user information
+        const updatedUser = await client.query(
+            `UPDATE users
+            SET email = $1, firstname = $2, lastname = $3
+            WHERE id = $4
+            RETURNING address_id`,
+            [email, firstname, lastname, id]
+        );
+
+        if (updatedUser.rowCount === 0) {
+            await client.query("ROLLBACK");
+            return res.status(404).json({ error: "User not found!" });
+        }
+
+        // update address
+        const addressId = updatedUser.rows[0].address_id;
+
+        if (addressId !== null) {
+
+            await client.query(
+                `UPDATE address
+                SET country = $1, province = $2, plz = $3,
+                    city = $4, street = $5, house_nr = $6,
+                    room_nr = $7, floor = $8
+                WHERE id = $9`,
+                [country, province, plz, city, street, house_nr,
+                room_nr, floor, addressId]
+            );
+            
+        } else {
+
+            // create new address
+            const newAddress = await client.query(
+                `INSERT INTO address
+                (country, province, plz, city, street, house_nr, room_nr, floor)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                RETURNING id`,
+                [country, province, plz, city, street, house_nr,
+                room_nr, floor]
+            );
+
+            // assign address to user
+            await client.query(
+                `UPDATE users
+                SET address_id = $1
+                WHERE id = $2`,
+                [newAddress.rows[0].id, id]
+            );
+        }
+
+        await client.query("COMMIT");
+
+        return res.status(200).json({ message: "Profile successfully updated!" });
+
+    } catch (error) {
+        await client.query("ROLLBACK");
+        return res.status(500).json({ error: "Internal server error." });
+    } finally {
+        client.release();
+    }
 });
 
 // Updates the role from a user
