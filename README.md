@@ -91,6 +91,7 @@ Standard User Passwords and Security Questions
 | GET    | `/tickets/assignee/:assigneeID`     | get all tickets which is assigned to a service owner                               |
 | PATCH  | `/tickets/:id/:state`               | update ticket state                                                                |
 | PATCH  | `/tickets/assigning/:id`            | assigns or unassigns ticket                                                        |
+| DELETE | `/tickets/assignee/:ticketID`       | set a ticket's assignee to NULL                                                    |
 | GET    | `/tickets/history/:id`              | get full ticket history                                                            |
 | GET    | `/tickets/workload/:assigneeID`     | count the tickets with a certain assigned id, grouped by ticket status             |
 | GET    | `/tickets/news/:assigneeID/:amount` | get the last n ticket_status_change entries related to a service owner             |

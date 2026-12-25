@@ -9,27 +9,29 @@ const VALID_STATES = ["NEW", "ASSIGNED", "IN_PROGRESS", "ON_HOLD", "RESOLVED", "
 const ALLOWED_TRANSITIONS = {
     NEW: {
         ASSIGNED: ["MANAGER"],
-        CLOSED: ["CLIENT"],
+        CLOSED: ["CLIENT", "MANAGER"]
     },
     ASSIGNED: {
         IN_PROGRESS: ["SERVICE_OWNER"],
-        NEW: ["MANAGER", "CLIENT"],
+        NEW: ["MANAGER"],
         ON_HOLD: ["SERVICE_OWNER"],
-        CLOSED: ["SERVICE_OWNER"]
+        ASSIGNED: ["MANAGER"],
+        CLOSED: ["MANAGER"]
     },
     IN_PROGRESS: {
         RESOLVED: ["SERVICE_OWNER"],
         ON_HOLD: ["SERVICE_OWNER"],
-        ASSIGNED: ["SERVICE_OWNER", "MANAGER"],
-        CLOSED: ["SERVICE_OWNER"]
+        ASSIGNED: ["MANAGER"],
+        NEW: ["SERVICE_OWNER"], // escalate/reject
+        CLOSED: ["MANAGER"]
     },
     ON_HOLD: {
         IN_PROGRESS: ["SERVICE_OWNER"],
-        CLOSED: ["SERVICE_OWNER"]
+        CLOSED: ["MANAGER"]
     },
     RESOLVED: {
         IN_PROGRESS: ["SERVICE_OWNER", "CLIENT"],
-        CLOSED: ["SERVICE_OWNER"]
+        CLOSED: ["CLIENT", "MANAGER"]
     },
     CLOSED: {}
 };
@@ -255,6 +257,27 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
 router.patch("/tickets/assigning/:id/", async (req, res) => {
     res.status(501).json({ error: "not yet implemented" });
 });
+
+// set a ticket's assignee to NULL
+router.delete("/tickets/assignee/:ticketID", authenticateToken, async (req, res) => {
+    // input validation
+    const ticketID = Number(req.params.ticketID);
+    if (!Number.isInteger(ticketID) || ticketID < 0) {
+        return res.status(400).json({ error: "Ticket ID must be a non-negative integer!" });
+    }
+
+    try {
+        await pool.query(
+            `UPDATE ticket
+            SET assigned_id = NULL
+            WHERE id = $1;`,
+            [ticketID]
+        );
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ error: "Internal server error." });
+    }
+})
 
 // get ticket history
 router.get("/tickets/history/:id", authenticateToken, async (req, res) => {
