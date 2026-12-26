@@ -1,0 +1,45 @@
+<h1>My Profile</h1>
+
+<form [formGroup]="profileForm">
+
+  <h2>Personal Information</h2>
+
+  <label for="firstname">First Name</label>
+  <input id="firstname" type="text" formControlName="firstname">
+
+  <label for="lastname">Last Name</label>
+  <input id="lastname" type="text" formControlName="lastname">
+
+  <label for="email">Email</label>
+  <input id="email" type="email" formControlName="email">
+
+    <h2>Address</h2>
+
+    <label for="country">Country</label>
+    <input id="country" type="text" formControlName="country">
+
+    <label for="province">Province</label>
+    <input id="province" type="text" formControlName="province">
+
+    <label for="plz">Postal Code</label>
+    <input id="plz" type="number" formControlName="plz">
+
+    <label for="city">City</label>
+    <input id="city" type="text" formControlName="city">
+
+    <label for="street">Street</label>
+    <input id="street" type="text" formControlName="street">
+
+    <label for="house_nr">House Number</label>
+    <input id="house_nr" type="text" formControlName="house_nr">
+
+    <label for="room_nr">Room Number</label>
+    <input id="room_nr" type="text" formControlName="room_nr">
+
+    <label for="floor">Floor</label>
+    <input id="floor" type="number" formControlName="floor">
+
+    <button type="submit" [disabled]="profileForm.invalid">
+    Save Changes
+    </button>
+</form>

@@ -4,6 +4,7 @@ import { RegisterPage } from './register-page/register-page';
 import { ResetPasswordPage } from './reset-password-page/reset-password-page';
 import { Dashboard } from './dashboard/dashboard';
 import { History } from './history/history';
+import { ProfilePage } from './profile-page/profile-page';
 
 const routeConfig: Routes = [
   {
@@ -30,6 +31,11 @@ const routeConfig: Routes = [
     path: 'history',
     component: History,
     title: 'History',
+  },
+  {
+    path: 'profile',
+    component: ProfilePage,
+    title: 'My Profile',
   }
 ];
 
