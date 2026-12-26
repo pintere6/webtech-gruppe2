@@ -47,7 +47,6 @@ export class Popup {
     this.failureText.set("");
     if (!reason.trim()) {
       this.failureText.set("Please enter a reason for closing!");
-      this.failureText.set("Please enter a reason for closing!");
       return;
     }
     try {
