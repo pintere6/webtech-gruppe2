@@ -1,26 +1,25 @@
-<section>
-    <div class="creatbox">
-
-        <section>
-            <form [formGroup]="createTicketForm" (ngSubmit)="onSubmit()">
-                <label for="title">Title</label><br>
-                <input type="text" name="title" id="title" formControlName="title"><br>
-                <label for="desc">Description</label><br>
-                <input type="text" name="desc" id="desc" formControlName="desc"><br>
-
+<div class="box">
+    <section>Service: <em>"{{servicename}}"</em></section>
+    <section>
+        <form [formGroup]="createTicketForm" (ngSubmit)="onSubmit()">
+            <div class="flex">
+                <div>
+                    <label for="title">Title:</label>
+                    <input type="text" name="title" id="title" formControlName="title"><br>
+                </div>
+                <div>
+                    <label for="desc">Description:</label>
+                    <input type="text" name="desc" id="desc" formControlName="desc"><br>
+                </div>
                 @if(showFailedText()) {
-                <p class="errortext">Invalid Email or Password</p>
+                <p class="errortext">All inputs are required</p>
                 }
+                @if(errorText()) {
+                <p class="errortext">{{ errorText() }}</p>
 
-                <button type="submit" [disabled]="isLoading()">
-                    @if (isLoading()) {
-                    Loading...
-                    } @else {
-                    CREATE TICKET
-                    }
-                </button>
-            </form>
-        </section>
-
-    </div>
-</section>
+                }
+            </div>
+            <button>Submit changes</button>
+        </form>
+    </section>
+</div>

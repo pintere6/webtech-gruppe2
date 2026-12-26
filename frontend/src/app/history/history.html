@@ -1,5 +1,5 @@
 <div>
-    <h2>History of <em>{{title}}</em></h2>
+    <h2>History of <em>"{{title}}"</em></h2>
     @if(ticketHistory().length !== 0) {
     <ol>
         @for(change of ticketHistory(); track change.id) {
@@ -15,7 +15,7 @@
         }
     </ol>
     } @else {
-    <h3>No history found!</h3>
+    <p class="errortext">No history found!</p>
     }
     <button (click)="back()">Back to dashboard</button>
 </div>

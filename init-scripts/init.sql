@@ -134,7 +134,7 @@ CREATE TABLE work_log (
     ticket_id INT NOT NULL,
     time_spent decimal(10,2) NOT NULL,
     material TEXT,
-    created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    updated_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
     CONSTRAINT fk_worklog_ticket
         FOREIGN KEY (ticket_id)
         REFERENCES ticket (id)
@@ -206,14 +206,14 @@ INSERT INTO ticket (service_id, client_id, assigned_id, title, description, prio
 (5, 1, 2, 'Schlüssel verloren', 'Hab die Chipkarte verlegt', 'HIGH', 'IN_PROGRESS', NULL, NULL),
 (6, 1, 2, 'Ich sitz im Dunkeln', 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'ASSIGNED', NULL, NULL),
 (7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL),
-(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht schon wieder', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'NEW', NULL, NULL);
+(7, 1, NULL, 'Klimaanlage im Besprechungsraum kühlt nicht schon wieder', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'NEW', NULL, NULL);
 
 
 -- 8. ticket_state_change
 INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes) VALUES
-(1, 2, 'NEW', 'ASSIGNED', 'Ticket akzeptiert.'),
+(1, 3, 'NEW', 'ASSIGNED', 'Ticket akzeptiert.'),
 (1, 2, 'ASSIGNED', 'IN_PROGRESS', 'Analyse der Log-Dateien gestartet.'),
-(2, 2, 'NEW', 'CLOSED', 'Ticket nicht akzeptiert.');
+(2, 2, 'NEW', 'RESOLVED', 'Ticket nicht akzeptiert.');
 
 
 -- 9. work_log

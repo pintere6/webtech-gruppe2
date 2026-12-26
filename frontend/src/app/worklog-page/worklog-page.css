@@ -1,0 +1,73 @@
+.box {
+    border: solid black 2px;
+    border-radius: 5px;
+    margin-left: 30%;
+    margin-right: 30%;
+    margin-top: 10%;
+    font-size: 1.5em;
+    text-align: center;
+    background-color: #d7f7ff;
+}
+
+.box section:first-child {
+    background-color: #AAEEFF;
+    padding: 10px;
+}
+
+form .flex {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+form div:first-child {
+    flex: 1;
+}
+
+form div:last-child {
+    flex: 3;
+}
+
+form .flex div input,
+form .flex div textarea {
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    font-size: 1em;
+    width: 100%;
+    max-width: 100%;
+    resize: none;
+}
+
+form .flex div label {
+    display: block;
+    text-align: left;
+}
+
+form button {
+    background-color: cyan;
+    border: none;
+    padding: 5px;
+    font-size: medium;
+    border-radius: 5px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+form button:hover,
+button:hover {
+    background-color: darkcyan;
+}
+
+.returnbtn {
+    position: fixed;
+    top: 0;
+    left: 0;
+    margin: 10px;
+    background-color: cyan;
+    border: solid 2px darkcyan;
+    padding: 5px;
+    font-size: larger;
+    border-radius: 5px;
+    font-weight: bold;
+}

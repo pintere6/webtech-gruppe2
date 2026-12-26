@@ -5,6 +5,7 @@ import { ResetPasswordPage } from "./reset-password-page/reset-password-page";
 import { Dashboard } from "./dashboard/dashboard";
 import { History } from "./history/history";
 import { CreateTicket } from "./create-ticket/create-ticket";
+import { WorklogPage } from "./worklog-page/worklog-page";
 
 const routeConfig: Routes = [
   {
@@ -21,6 +22,11 @@ const routeConfig: Routes = [
     path: "resetpassword",
     component: ResetPasswordPage,
     title: "Reset Password",
+  },
+  {
+    path: "worklog/:ticket",
+    component: WorklogPage,
+    title: "Work log",
   },
   {
     path: "dashboard",
