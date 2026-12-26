@@ -1,4 +1,4 @@
-<button class="returnbtn" (click)="toDash()">Return to Dashboard</button>
+
 
 @if (validTicketID()) {
 
@@ -23,10 +23,14 @@
                 </textarea>
             </div>
         </div>
-        <button>Submit changes</button>
+        <span>
+            <button (click)="toDash()">Discard changes</button>
+            <button [disabled]="logForm.controls.hours.invalid">Submit changes</button>
+        </span>
     </form></section>
 </div>
 
 } @else {
+    <button class="returnbtn" (click)="toDash()">Return to Dashboard</button>
     <p class="errortext">Invalid Ticket ID</p>
 }
