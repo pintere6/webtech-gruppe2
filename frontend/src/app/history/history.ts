@@ -1,11 +1,11 @@
 import { Component, OnInit, inject, signal } from "@angular/core";
 import { UnixTimeConverterPipe } from "../pipes/unix-time-converter-pipe";
-import { Router } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { kickOut } from "../util/kick";
 import { TicketHistory } from "../util/TicketHistory";
 
 @Component({
-  imports: [UnixTimeConverterPipe],
+  imports: [UnixTimeConverterPipe, RouterLink],
   selector: "app-history",
   styleUrl: "./history.css",
   templateUrl: "./history.html",
@@ -37,8 +37,5 @@ export class History implements OnInit {
         // todo: replace with proper error text
         alert("Failed to fetch history");
       });
-  }
-  back() {
-    this.router.navigate(["dashboard"]);
   }
 }

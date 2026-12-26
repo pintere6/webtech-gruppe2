@@ -6,7 +6,7 @@ import { kickOut } from "../util/kick";
 
 import { DecodedJWT } from "../util/DecodedToken";
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   selector: "app-create-ticket",
   styleUrl: "./create-ticket.css",
   templateUrl: "create-ticket.html",
@@ -50,8 +50,9 @@ export class CreateTicket {
           desc: formData.desc,
         }),
       });
-
-      const data = await response.json();
+      if (response.status == 401) {
+        kickOut(this.router);
+      }
       if (!response.ok) {
         this.errorText.set("Failure during creation!");
         return;

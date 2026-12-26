@@ -45,7 +45,6 @@ export class Popup {
   }
   async cancel(item: ListItem, reason: string) {
     this.failureText.set("");
-    this.failureText.set("");
     if (!reason.trim()) {
       this.failureText.set("Please enter a reason for closing!");
       this.failureText.set("Please enter a reason for closing!");
@@ -72,11 +71,6 @@ export class Popup {
     } catch (error) {
       console.log(error);
     } finally {
-      this.close();
-      // location.reload();
-      this.router.navigateByUrl("/", { skipLocationChange: true }).then(() => {
-        this.router.navigate(["dashboard"]);
-      });
       this.refresh();
     }
   }

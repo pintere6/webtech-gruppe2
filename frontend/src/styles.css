@@ -87,7 +87,18 @@ form button {
   margin-bottom: 10px;
 }
 
+form span {
+  display: flex;
+  justify-content: left;
+  gap: 10px;
+  margin-left: 10px;
+}
+
 form button:hover,
 button:hover {
   background-color: darkcyan;
+}
+
+#back {
+  background-color: lightgrey;
 }
