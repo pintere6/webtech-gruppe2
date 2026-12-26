@@ -21,6 +21,9 @@ export class ProfilePage implements OnInit {
   failureText = signal('');
   isLoading = signal(true);
 
+  successText = signal('');
+  isSaving = signal(false);
+
   profileForm = this.fb.group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
     firstname: ['', [Validators.required, Validators.maxLength(100)]],
@@ -49,11 +52,108 @@ export class ProfilePage implements OnInit {
 
       this.userId = decodedToken.id;
 
-      console.log('User ID:', this.userId);
+      this.loadProfile();
 
     } catch (error) {
       localStorage.removeItem('auth_token');
       this.router.navigate(['/']);
+    }
+  }
+
+  private async loadProfile(): Promise<void> {
+    try {
+      const response = await fetch(`/api/users/${this.userId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${this.token}`
+        }
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem('auth_token');
+        this.router.navigate(['/']);
+        return;
+      }
+
+      if (!response.ok) {
+        this.failureText.set('Could not load profile.');
+        return;
+      }
+
+      const user = await response.json();
+      //console.log(user);
+
+      this.profileForm.patchValue({
+        email: user.email,
+        firstname: user.firstname,
+        lastname: user.lastname,
+        country: user.address?.country ?? 'AT',
+        province: user.address?.province ?? '',
+        plz: user.address?.plz ?? null,
+        city: user.address?.city ?? '',
+        street: user.address?.street ?? '',
+        house_nr: user.address?.house_nr ?? '',
+        room_nr: user.address?.room_nr ?? '',
+        floor: user.address?.floor ?? null
+      });
+
+    } catch (error) {
+      this.failureText.set('Could not connect to server.');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async saveProfile(): Promise<void> {
+
+    this.failureText.set('');
+    this.successText.set('');
+
+    if (this.profileForm.invalid) {
+      this.profileForm.markAllAsTouched();
+      return;
+    }
+
+    if (this.isSaving() || this.isLoading()) {
+      return;
+    }
+
+    const profileData = this.profileForm.getRawValue();
+
+    this.isSaving.set(true);
+
+    try {
+      const response = await fetch(`/api/users/${this.userId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.token}`
+        },
+        body: JSON.stringify(profileData)
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem('auth_token');
+        this.router.navigate(['/']);
+        return;
+      }
+
+      if (response.status === 409) {
+        this.failureText.set('Email already registered!');
+        return;
+      }
+
+      if (!response.ok) {
+        this.failureText.set('Could not update profile.');
+        return;
+      }
+
+      this.successText.set('Profile successfully updated!');
+
+    } catch (error) {
+      this.failureText.set('Could not connect to server.');
+    } finally {
+      this.isSaving.set(false);
     }
   }
 

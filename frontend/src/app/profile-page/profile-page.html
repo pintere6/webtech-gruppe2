@@ -1,6 +1,6 @@
-<h1>My Profile</h1>
+<h1>My Profile Test</h1>
 
-<form [formGroup]="profileForm">
+<form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
 
   <h2>Personal Information</h2>
 
@@ -39,7 +39,16 @@
     <label for="floor">Floor</label>
     <input id="floor" type="number" formControlName="floor">
 
-    <button type="submit" [disabled]="profileForm.invalid">
-    Save Changes
+    @if (failureText()) {
+      <p>{{ failureText() }}</p>
+    }
+
+    @if (successText()) {
+      <p>{{ successText() }}</p>
+    }
+
+    <button type="submit"
+        [disabled]="profileForm.invalid || isSaving() || isLoading()">
+        {{ isSaving() ? 'Saving...' : 'Save Changes' }}
     </button>
 </form>
