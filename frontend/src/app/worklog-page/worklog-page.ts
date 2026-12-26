@@ -33,7 +33,7 @@ export class WorklogPage implements OnInit {
 
   logForm = this.fb.group({
     hours: ["", [Validators.required]],
-    materials: ["", [Validators.required]]
+    materials: ["", []]
   });
 
   ngOnInit(): void {
@@ -50,6 +50,12 @@ export class WorklogPage implements OnInit {
 
     if (response.status === 401) {
       kickOut(this.router);
+    }
+
+    if (response.ok) {
+      this.validTicketID.set(true);
+    } else {
+      throw new Error(`failed to fetch ticket: ${response.status}`);
     }
 
     this.ticketData.set(await response.json());
@@ -160,10 +166,14 @@ export class WorklogPage implements OnInit {
       return;
     }
 
-    this.validTicketID.set(true);
     this.ticketID = parsed;
 
-    this.fetchTicket();
+    // no .then needed
+    this.fetchTicket()
+    .catch(error => {
+      console.log(error);
+    });
+
     this.fetchOldLog()
     .then(() => {
       this.fillFormWithOldData();

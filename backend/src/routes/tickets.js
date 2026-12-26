@@ -399,6 +399,9 @@ router.get("/tickets/:ticketID", authenticateToken, async (req, res) => {
             [ticketID]
         );
 
+        if (tickets.rowCount <= 0) {
+            return res.status(404).json({error: "ticket not found"});
+        }
         res.status(200).json(tickets.rows[0]);
 
     } catch (error) {
