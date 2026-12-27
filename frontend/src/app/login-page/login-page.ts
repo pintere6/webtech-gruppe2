@@ -11,7 +11,6 @@ import { hashTextSha256 } from "../util/sha256";
   templateUrl: "./login-page.html",
 })
 export class LoginPage {
-
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
@@ -20,7 +19,7 @@ export class LoginPage {
 
   loginForm = this.fb.group({
     loginemail: ["", [Validators.required, Validators.email]],
-    loginpassword: ["", [Validators.required]]
+    loginpassword: ["", [Validators.required]],
   });
 
   async onSubmit() {
@@ -31,9 +30,9 @@ export class LoginPage {
       this.isLoading.set(false);
       return;
     }
-    
+
     const formData = this.loginForm.value;
-    
+
     try {
       const passwordHash = await hashTextSha256(formData.loginpassword ?? "");
 
@@ -45,7 +44,7 @@ export class LoginPage {
         body: JSON.stringify({
           email: formData.loginemail,
           password: passwordHash,
-        })
+        }),
       });
 
       const data = await response.json();
@@ -53,15 +52,14 @@ export class LoginPage {
         this.showFailedText.set(true);
         return;
       }
-        
+
       localStorage.setItem("auth_token", data.token);
 
       this.router.navigate(["dashboard"]);
-      
-    } catch(error) {
+    } catch (error) {
       this.showFailedText.set(true);
     } finally {
-      this.isLoading.set(false); 
+      this.isLoading.set(false);
     }
   }
 }

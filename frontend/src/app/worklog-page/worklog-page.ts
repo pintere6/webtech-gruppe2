@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { Ticket } from "../util/Ticket";
 import { kickOut } from "../util/kick";
 import { ReactiveFormsModule, FormBuilder, Validators } from "@angular/forms";
@@ -10,7 +10,7 @@ import { jwtDecode } from "jwt-decode";
 import { DecodedJWT } from "../util/DecodedToken";
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   selector: "app-worklog-page",
   styleUrl: "./worklog-page.css",
   templateUrl: "worklog-page.html",
@@ -24,7 +24,7 @@ export class WorklogPage implements OnInit {
     ticket_id: NaN,
     time_spent: NaN,
     material: "",
-    updated_at: NaN
+    updated_at: NaN,
   };
 
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
@@ -33,7 +33,7 @@ export class WorklogPage implements OnInit {
 
   logForm = this.fb.group({
     hours: ["", [Validators.required]],
-    materials: ["", []]
+    materials: ["", []],
   });
 
   ngOnInit(): void {
@@ -43,10 +43,9 @@ export class WorklogPage implements OnInit {
   }
 
   private async fetchTicket() {
-    const response = await fetch(
-      `/api/tickets/${this.ticketID}`,
-      {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
-    );
+    const response = await fetch(`/api/tickets/${this.ticketID}`, {
+      headers: { Authorization: `Bearer ${localStorage["auth_token"]}` },
+    });
 
     if (response.status === 401) {
       kickOut(this.router);
@@ -60,25 +59,25 @@ export class WorklogPage implements OnInit {
 
     this.ticketData.set(await response.json());
 
-    if (this.user.role === "SERVICE_OWNER" && this.ticketData()?.assigned_id !== this.user.id) {
+    if (
+      this.user.role === "SERVICE_OWNER" &&
+      this.ticketData()?.assigned_id !== this.user.id
+    ) {
       this.router.navigate(["/dashboard"]);
     }
   }
 
   private async fetchOldLog() {
-    const response = await fetch(
-      `/api/worklogs/${this.ticketID}`,
-      {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
-    );
+    const response = await fetch(`/api/worklogs/${this.ticketID}`, {
+      headers: { Authorization: `Bearer ${localStorage["auth_token"]}` },
+    });
 
     if (response.status === 401) {
       kickOut(this.router);
     }
-    
+
     if (response.status === 404) {
-      throw new Error(
-        (await response.json()).error
-      );
+      throw new Error((await response.json()).error);
     }
 
     this.oldLog = await response.json();
@@ -87,7 +86,7 @@ export class WorklogPage implements OnInit {
   private fillFormWithOldData() {
     this.logForm.patchValue({
       hours: String(this.oldLog.time_spent),
-      materials: this.oldLog.material
+      materials: this.oldLog.material,
     });
   }
 
@@ -96,13 +95,13 @@ export class WorklogPage implements OnInit {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage["auth_token"]}`
+        Authorization: `Bearer ${localStorage["auth_token"]}`,
       },
       body: JSON.stringify({
         ticketID: this.ticketID,
         timeSpent: 0,
-        material: ""
-      })
+        material: "",
+      }),
     });
 
     if (response.status === 403) {
@@ -115,13 +114,13 @@ export class WorklogPage implements OnInit {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage["auth_token"]}`
+        Authorization: `Bearer ${localStorage["auth_token"]}`,
       },
       body: JSON.stringify({
         ticketID: log.ticket_id,
         timeSpent: log.time_spent,
-        material: log.material
-      })
+        material: log.material,
+      }),
     });
 
     if (response.status === 403) {
@@ -131,7 +130,7 @@ export class WorklogPage implements OnInit {
 
   private parseLogBody(): WorkLog {
     const formValues = this.logForm.value;
-    
+
     return {
       id: NaN, // not relevant for fronend
       ticket_id: this.ticketID,
@@ -152,16 +151,15 @@ export class WorklogPage implements OnInit {
     }
 
     const parsedLog = this.parseLogBody();
-    this.updateLog(parsedLog)
-    .then(() => {
-      this.router.navigate(["/dashboard"])
-    })
+    this.updateLog(parsedLog).then(() => {
+      this.router.navigate(["/dashboard"]);
+    });
   }
 
   constructor(private route: ActivatedRoute) {
-    const paramValue = this.route.snapshot.paramMap.get('ticket');
+    const paramValue = this.route.snapshot.paramMap.get("ticket");
     const parsed = paramValue === null ? NaN : Number(paramValue);
-    
+
     if (!Number.isSafeInteger(parsed) || parsed <= 0) {
       return;
     }
@@ -169,28 +167,23 @@ export class WorklogPage implements OnInit {
     this.ticketID = parsed;
 
     // no .then needed
-    this.fetchTicket()
-    .catch(error => {
+    this.fetchTicket().catch((error) => {
       console.log(error);
     });
 
     this.fetchOldLog()
-    .then(() => {
-      this.fillFormWithOldData();
-    })
-    .catch(err => {
-      this.oldLog = {
-        id: NaN,
-        ticket_id: this.ticketID,
-        time_spent: 0,
-        material: "",
-        updated_at: NaN
-      }
-      this.fillFormWithOldData();
-    })
-  }
-
-  toDash() {
-    this.router.navigate(["/dashboard"]);
+      .then(() => {
+        this.fillFormWithOldData();
+      })
+      .catch((err) => {
+        this.oldLog = {
+          id: NaN,
+          ticket_id: this.ticketID,
+          time_spent: 0,
+          material: "",
+          updated_at: NaN,
+        };
+        this.fillFormWithOldData();
+      });
   }
 }

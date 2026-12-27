@@ -158,13 +158,14 @@
     background-color: #e5e7eb;
 }
 
+.reason-field textarea {
+    resize: none;
+}
+
 textarea {
     resize: none;
 }
 
-.errortext {
-    color: red;
-}
 
 button {
     padding: 8px 16px;
@@ -184,7 +185,8 @@ button {
     gap: 10px;
 }
 
-.reopenbtn, .startbtn {
+.reopenbtn,
+.startbtn {
     background-color: cyan;
 }
 
