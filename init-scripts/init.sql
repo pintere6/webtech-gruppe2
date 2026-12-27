@@ -208,7 +208,7 @@ INSERT INTO ticket (service_id, client_id, assigned_id, title, description, prio
 (2, 1, 2, 'PowerPoint presentation is corrupted', 'PowerPoint reports that presentation_final_v2.pptx is corrupted.', 'MEDIUM', 'CLOSED', NULL, 'Recovered the presentation from the latest available backup.'),
 (5, 1, 2, 'Lost access card', 'I misplaced my access card.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
 (6, 1, 2, 'The office light is out', 'The bulb is broken. I only wanted dark mode in Word, not in my office!', 'HIGH', 'ASSIGNED', NULL, NULL),
-(7, 1, 2, 'Meeting room air conditioner is not cooling', 'The unit is running, but only warm air is coming out.', 'MEDIUM', 'CLOSED', 'No need', 'Cooling was restored after cleaning the filter.'),
+(7, 1, 2, 'Meeting room air conditioner is not cooling', 'The unit is running, but only warm air is coming out.', 'MEDIUM', 'CLOSED', NULL, 'Cooling was restored after cleaning the filter.'),
 (7, 1, NULL, 'Meeting room air conditioner is not cooling again', 'The unit is running, but only warm air is coming out.', 'MEDIUM', 'NEW', NULL, NULL);
 
 
