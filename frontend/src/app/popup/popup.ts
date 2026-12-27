@@ -79,9 +79,9 @@ export class Popup {
     });
   }
 
-  async createTicket(service_id: number, name: string) {
+  async createTicket(service_id: number, name: string, urgency: string) {
     await this.router.navigate(["createTicket"], {
-      state: { service_id, name },
+      state: { service_id, name, urgency },
     });
   }
   private readTicketNotes() {

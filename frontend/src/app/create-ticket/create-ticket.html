@@ -11,6 +11,15 @@
                     <label for="desc">Description:</label>
                     <input type="text" name="desc" id="desc" formControlName="desc"><br>
                 </div>
+                <div>
+                    <label for="urgency">Priority:</label>
+                    <select name="urgency" id="urgency" formControlName="urgency">
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                    </select><br>
+                </div>
                 @if(showFailedText()) {
                 <p class="errortext">All inputs are required</p>
                 }

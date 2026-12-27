@@ -26,7 +26,7 @@
         @if (current.role === "CLIENT") {
         <div class="popup-footer">
             <button class="btn request"
-                (click)="createTicket(current.data!.value.id,current.data!.value.name )">Request</button>
+                (click)="createTicket(current.data!.value.id,current.data!.value.name, current.data!.value.priority )">Request</button>
         </div>
         }
         } @else {

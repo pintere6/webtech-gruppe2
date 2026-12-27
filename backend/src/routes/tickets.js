@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 const authenticateToken = require("../middlewares/auth");
-
+const VALID_PRIORITYS = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
 const VALID_STATES = [
   "NEW",
@@ -44,7 +44,7 @@ const ALLOWED_TRANSITIONS = {
 };
 
 function validateNewTicketBody(body) {
-  const { serviceID, clientID, title, desc } = body;
+  const { serviceID, clientID, title, desc, urgency } = body;
   let errors = [];
 
   if (!serviceID) errors.push("Missing serviceID");
@@ -56,7 +56,8 @@ function validateNewTicketBody(body) {
   if (!Number.isInteger(clientID)) errors.push("clientID must be a number");
   if (typeof title !== "string") errors.push("title must be a string");
   if (typeof desc !== "string") errors.push("desc must be a string");
-
+  if (!VALID_PRIORITYS.includes(urgency))
+    errors.push(`invalid status: ${urgency}`);
   if (serviceID < 0) errors.push("serviceID must be a non-negative integer");
   if (clientID < 0) errors.push("clientID must be a non-negative integer");
 
@@ -115,23 +116,15 @@ router.post("/tickets", authenticateToken, async (req, res) => {
     return res.status(400).json({ error: errors });
   }
 
-  const { serviceID, clientID, title, desc } = req.body;
+  const { serviceID, clientID, title, desc, urgency } = req.body;
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const priority = await client.query(
-      `
-            SELECT priority FROM service where id=$1`,
-      [serviceID],
-    );
-    if (priority.rowCount === 0) {
-      return res.status(404).json({ error: "Service not found" });
-    }
     const id = await pool.query(
       `INSERT INTO ticket (service_id, client_id, title, description, priority)
             VALUES ($1, $2, $3, $4, $5)
             RETURNING id`,
-      [serviceID, clientID, title, desc, priority.rows[0].priority],
+      [serviceID, clientID, title, desc, urgency],
     );
     await pool.query(
       `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)

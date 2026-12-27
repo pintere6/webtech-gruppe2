@@ -17,6 +17,7 @@ export class CreateTicket {
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
   id = history.state?.service_id;
   servicename = history.state?.name;
+  urgency = history.state?.urgency;
 
   errorText = signal<string | null>(null);
   showFailedText = signal(false);
@@ -25,6 +26,7 @@ export class CreateTicket {
   createTicketForm = this.fb.group({
     title: ["", [Validators.required]],
     desc: ["", [Validators.required]],
+    urgency: [this.urgency ?? "LOW", [Validators.required]],
   });
   async onSubmit() {
     this.isLoading = signal(true);
@@ -48,6 +50,7 @@ export class CreateTicket {
           serviceID: this.id,
           title: formData.title,
           desc: formData.desc,
+          urgency: formData.urgency,
         }),
       });
       if (response.status == 401) {
