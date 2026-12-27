@@ -20,9 +20,7 @@
                         <option value="CRITICAL">CRITICAL</option>
                     </select><br>
                 </div>
-                @if(showFailedText()) {
-                <p class="errortext">All inputs are required</p>
-                }
+
                 @if(errorText()) {
                 <p class="errortext">{{ errorText() }}</p>
 

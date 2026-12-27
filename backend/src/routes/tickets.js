@@ -57,7 +57,7 @@ function validateNewTicketBody(body) {
   if (typeof title !== "string") errors.push("title must be a string");
   if (typeof desc !== "string") errors.push("desc must be a string");
   if (!VALID_PRIORITYS.includes(urgency))
-    errors.push(`invalid status: ${urgency}`);
+    errors.push(`invalid urgency: ${urgency}`);
   if (serviceID < 0) errors.push("serviceID must be a non-negative integer");
   if (clientID < 0) errors.push("clientID must be a non-negative integer");
 
@@ -110,6 +110,9 @@ router.post("/tickets", authenticateToken, async (req, res) => {
   if (req.user.role !== "MANAGER" && req.user.role !== "CLIENT") {
     return res.status(403).json({ error: "Access denied!" });
   }
+  if (req.user.id !== Number(req.body.clientID)) {
+    return res.status(403).json({ error: "Access denied!" });
+  }
 
   const errors = validateNewTicketBody(req.body);
   if (errors.length > 0) {
@@ -120,13 +123,13 @@ router.post("/tickets", authenticateToken, async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const id = await pool.query(
+    const id = await client.query(
       `INSERT INTO ticket (service_id, client_id, title, description, priority)
             VALUES ($1, $2, $3, $4, $5)
             RETURNING id`,
       [serviceID, clientID, title, desc, urgency],
     );
-    await pool.query(
+    await client.query(
       `INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes)
             VALUES
                 ($1, null, 'NEW', 'NEW', 'Ticket creation');`,

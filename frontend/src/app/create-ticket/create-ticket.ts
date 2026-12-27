@@ -20,7 +20,6 @@ export class CreateTicket {
   urgency = history.state?.urgency;
 
   errorText = signal<string | null>(null);
-  showFailedText = signal(false);
 
   isLoading = signal(false);
   createTicketForm = this.fb.group({
@@ -31,13 +30,12 @@ export class CreateTicket {
   async onSubmit() {
     this.isLoading = signal(true);
     if (this.createTicketForm.invalid) {
-      this.showFailedText.set(true);
+      this.errorText.set("All inputs are required");
       this.isLoading.set(false);
       return;
     }
 
     const formData = this.createTicketForm.value;
-    console.log(this.id);
     try {
       const response = await fetch("api/tickets", {
         method: "POST",
