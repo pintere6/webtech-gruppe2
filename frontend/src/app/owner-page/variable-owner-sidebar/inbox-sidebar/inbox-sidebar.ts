@@ -1,12 +1,12 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, signal, inject } from "@angular/core";
+import { Router } from "@angular/router";
 
 import { jwtDecode } from "jwt-decode";
 
 import { DecodedJWT } from "../../../util/DecodedToken";
 import { kickOut } from "../../../util/kick";
 
-import { InboxList, NewsEntry } from './inbox-list/inbox-list';
+import { InboxList, NewsEntry } from "./inbox-list/inbox-list";
 
 @Component({
   imports: [InboxList],
@@ -20,29 +20,28 @@ export class InboxSidebar implements OnInit {
 
   private router = inject(Router);
 
-  async fetchNews() :Promise<NewsEntry[]>{
-    const response = await fetch(
-      `/api/tickets/news/${this.user.id}/20`,
-      {headers: {Authorization: `Bearer ${localStorage["auth_token"]}`}}
-    );
-    
+  async fetchNews(): Promise<NewsEntry[]> {
+    const response = await fetch(`/api/tickets/news/${this.user.id}/20`, {
+      headers: { Authorization: `Bearer ${localStorage["auth_token"]}` },
+    });
+
     if (response.status === 401) {
       kickOut(this.router);
     }
-    
+
     const entries = await response.json();
-    
+
     return entries;
   }
 
   refresh() {
     this.fetchNews()
-    .then(news => {
-      this.entries.set(news);
-    })
-    .catch(error => {
-      this.entries.set([]);
-    })
+      .then((news) => {
+        this.entries.set(news);
+      })
+      .catch((error) => {
+        this.entries.set([]);
+      });
   }
 
   ngOnInit(): void {

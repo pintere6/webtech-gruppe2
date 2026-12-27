@@ -1,11 +1,11 @@
-import { Component, input } from '@angular/core';
-import { UnixTimeConverterPipe } from '../../../../pipes/unix-time-converter-pipe';
+import { Component, input } from "@angular/core";
+import { UnixTimeConverterPipe } from "../../../../pipes/unix-time-converter-pipe";
 
 export interface NewsEntry {
-  ticketName :string;
-  newStatus :string;
-  notes :string;
-  updatedAt :number;
+  ticketName: string;
+  newStatus: string;
+  notes: string;
+  updatedAt: number;
 }
 
 @Component({
