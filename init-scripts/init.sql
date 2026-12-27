@@ -159,9 +159,9 @@ CREATE TABLE rating (
 );
 -- 1. address
 INSERT INTO address (country, province, plz, city, street, house_nr, room_nr, floor) VALUES
-('AT', 'Carinthia', 9581, 'Ledenitzen', 'Mittagskogel Road', '12', NULL, NULL),
-('AT', 'Carinthia', 9500, 'Spital', 'Spittal Street', '10', NULL, 1),
-('AT', 'Carinthia', 8000, 'Sample City', 'St. Martin Street', '30', NULL, NULL);
+('AT', 'Carinthia', 9581, 'Ledenitzen', 'Mittagskogelweg', '12', NULL, NULL),
+('AT', 'Carinthia', 9500, 'Spital', 'Spittalerstraße', '10', NULL, 1),
+('AT', 'Carinthia', 8000, 'Sample City', 'St. Martin Straße', '30', NULL, NULL);
 
 
 -- 2. security_question
@@ -240,7 +240,7 @@ INSERT INTO ticket_state_change(ticket_id, changed_by_id, old_status, new_status
 (7, 2, 'ASSIGNED', 'IN_PROGRESS', 'Started inspecting the air conditioning unit.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 24),
 (7, 2, 'IN_PROGRESS', 'RESOLVED', 'Cleaned the filter and verified that cooling was restored.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 25),
 (7, 3, 'RESOLVED', 'CLOSED', 'Client confirmed the resolve; ticket closed.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 26),
-(8, 1, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 0.027);
+(8, 1, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 27);
 
 
 -- 9. work_log
