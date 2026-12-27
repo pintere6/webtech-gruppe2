@@ -1,4 +1,4 @@
-<div>
+<div id="history">
     <h2>History of <em>"{{title}}"</em></h2>
     @if(ticketHistory().length !== 0) {
     <ol>
@@ -11,7 +11,7 @@
                 <p>Changed By: {{ change.email}} </p>
 
                 }
-                <p>{{ change.notes }}</p>
+                <p><b>{{ change.notes }}</b></p>
                 <time>{{ change.updated_at | formatUnixTime}}</time>
             </div>
         </li>
