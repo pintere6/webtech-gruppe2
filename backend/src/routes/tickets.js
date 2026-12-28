@@ -121,7 +121,7 @@ function buildTicketFilters(client_id, query, baseConditions = []) {
     throw err;
   };
   addParam(client_id);
-  const { search, state, serviceName, priority } = query;
+  const { search, state, priority } = query;
 
   if (search !== undefined) {
     if (typeof search !== "string" || search.trim() === "") {
