@@ -111,6 +111,7 @@ export class Popup {
   }
 
   private async submitTicketStateChange(newState: string) {
+    this.failureText.set("");
     const item = this.selectedItem();
 
     if (!item || item.data?.type !== "ticket") {
@@ -122,6 +123,7 @@ export class Popup {
     const notes = this.readTicketNotes().trim();
     if (notes.length <= 0) {
       this.showMissingNotes.set(true);
+      this.failureText.set("Please enter a reopening reason!")
       throw new Error("Missing notes");
     }
     this.showMissingNotes.set(false);
