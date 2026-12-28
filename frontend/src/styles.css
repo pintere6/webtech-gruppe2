@@ -106,3 +106,20 @@ button:hover {
 #back:hover {
   background-color: gray;
 }
+ .filterbtn {
+  background-color: cyan;
+  border: none;
+  padding: 5px;
+  font-size: small;
+  border-radius: 5px;
+  font-weight: bold;
+  margin: 5px;
+  
+}
+.filter label {
+    display: inline-block; 
+    margin-right: 5px;    
+    margin-bottom: 5px;   
+}
+
+

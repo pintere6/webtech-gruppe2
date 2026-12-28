@@ -1,7 +1,7 @@
 <div>
     <h2>My Tickets</h2>
 
-    <app-filter>
+    <app-filter class="filter">
 
         <label>
             Status:
@@ -28,7 +28,8 @@
 <div>
     <h2>Services</h2>
 
-    <app-filter>
+    <app-filter class="filter">
+        
         <label>
             Category:
             <select [(ngModel)]="category">
@@ -69,7 +70,8 @@
                 <option value="false">Unavailable</option>
             </select>
         </label>
-        <span><button (click)="applyServiceFilters()">Filter/Search</button></span>
+        <button class="filterbtn" (click)="applyServiceFilters()">Filter/Search</button>
+            <button class="filterbtn" (click)="resetServiceFilters()">Reset</button>
     </app-filter>
 
     <div>

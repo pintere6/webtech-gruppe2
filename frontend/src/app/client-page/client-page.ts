@@ -70,6 +70,16 @@ export class ClientPage implements OnInit {
       .then(res => this.insertServices(res))
       .catch(() => alert("Failed to filter services"));
   }
+  resetServiceFilters() {
+    this.category = "";
+    this.search = "";
+    this.minRating = "";
+    this.minPrice = ""; 
+    this.maxPrice = ""; 
+    this.available = "";
+    this.applyServiceFilters();
+}
+
 
   async fetchTickets(): Promise<Ticket[]> {
     const response = await fetch(

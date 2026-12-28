@@ -111,9 +111,8 @@ function buildServiceFilters(query, baseConditions = []) {
     return {
         whereClause: conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "",
         havingClause,
-        params,
-        addParam
-    };
+        params
+        };
 }
 
 function validateServiceBody(body) {
