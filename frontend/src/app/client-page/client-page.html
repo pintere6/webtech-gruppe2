@@ -2,10 +2,13 @@
     <h2>My Tickets</h2>
 
     <app-filter class="filter">
-
+ <label>
+            Search:
+            <input type="search" [(ngModel)]="searchT" />
+        </label> 
         <label>
             Status:
-            <select>
+            <select [(ngModel)]="state">
                 <option value="">All</option>
                 <option value="NEW">New</option>
                 <option value="ASSIGNED">Assigned</option>
@@ -14,6 +17,18 @@
                 <option value="CLOSED">Closed</option>
             </select>
         </label>
+          <label>
+            Priority:
+            <select [(ngModel)]="priority">
+                <option value="">All</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="CRITICAL">Critical</option>
+            </select>
+        </label>
+         <button class="filterbtn" (click)="applyTicketFilters()">Filter/Search</button>
+            <button class="filterbtn" (click)="resetTicketFilters()">Reset</button>
     </app-filter>
 
     <div>
@@ -41,7 +56,7 @@
         </label>
         <label>
             Search:
-            <input type="search" [(ngModel)]="search" />
+            <input type="search" [(ngModel)]="searchS" />
         </label>
         <label>
             Minimum rating:

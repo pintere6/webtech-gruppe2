@@ -105,7 +105,7 @@ function buildServiceFilters(query, baseConditions = []) {
         if (!["true", "false"].includes(String(available).toLowerCase())) {
             throwBadRequest("available must be true or false");
         }
-        conditions.push(`s.available = ${addParam(String(available).toLowerCase() === "true")}`);
+        conditions.push(`s.available = ${addParam(String(available).toLowerCase())}`);
     }
 
     return {
@@ -186,7 +186,7 @@ router.post("/services", authenticateToken, async (req, res) => {
     }
 });
 
-// get all services
+// get all services with filters
 router.get("/services", authenticateToken, async (req, res) => {
     try {
         const { whereClause, havingClause, params } = buildServiceFilters(req.query, ["s.visible = true"]);
@@ -202,7 +202,7 @@ router.get("/services", authenticateToken, async (req, res) => {
              ${whereClause}
              GROUP BY s.id, sc.title
              ${havingClause}
-             ORDER BY s.created_at`,
+             ORDER BY s.created_at DESC`,
             params
         );
         res.status(200).json(response.rows);

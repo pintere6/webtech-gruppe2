@@ -105,6 +105,58 @@ function validateStateChange(oldStatus, newStatus, role) {
   const allowedRoles = ALLOWED_TRANSITIONS[oldStatus][newStatus] ?? [];
   return allowedRoles.includes(role);
 }
+
+function buildTicketFilters(client_id, query, baseConditions = []) {
+  const conditions = [...baseConditions];
+  const params = [];
+
+  const addParam = (value) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+
+  const throwBadRequest = (message) => {
+    const err = new Error(message);
+    err.status = 400;
+    throw err;
+  };
+  addParam(client_id);
+  const { search, state, serviceName, priority } = query;
+
+  if (search !== undefined) {
+    if (typeof search !== "string" || search.trim() === "") {
+      throwBadRequest("search must be a non-empty string");
+    }
+    const pattern = `%${search.trim()}%`;
+    conditions.push(`(
+            t.title ILIKE ${addParam(pattern)}
+            OR t.description ILIKE ${addParam(pattern)}
+        )`);
+  }
+
+  if (state !== undefined) {
+    const normalizedState = String(state).toUpperCase();
+    if (!VALID_STATES.includes(normalizedState)) {
+      throwBadRequest("state must be included in " + VALID_STATES.join(", "));
+    }
+    conditions.push(`t.status = ${addParam(normalizedState)}`);
+  }
+  if (priority !== undefined) {
+    const normalizedPriority = String(priority).toUpperCase();
+    if (!VALID_PRIORITYS.includes(normalizedPriority)) {
+      throwBadRequest(
+        "priority must be included in " + VALID_PRIORITYS.join(", "),
+      );
+    }
+    conditions.push(`t.priority = ${addParam(normalizedPriority)}`);
+  }
+
+  return {
+    whereClause:
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "",
+    params,
+  };
+}
 // create ticket + history entry
 router.post("/tickets", authenticateToken, async (req, res) => {
   if (req.user.role !== "MANAGER" && req.user.role !== "CLIENT") {
@@ -144,7 +196,23 @@ router.post("/tickets", authenticateToken, async (req, res) => {
     client.release();
   }
 });
-
+router.get("/tickets", authenticateToken, async (req, res) => {
+  if (!(req.user.role === "MANAGER")) {
+    return res.status(403).json({ error: "Access denied!" });
+  }
+  try {
+    const response = await pool.query(
+      `SELECT t.*, s.name, u.firstname as assignee_firstname, u.lastname as assignee_lastname 
+             FROM ticket t LEFT JOIN service s on t.service_id = s.id
+             LEFT JOIN users u ON t.assigned_id=u.id;`,
+    );
+    res.status(200).json(response.rows);
+  } catch (err) {
+    return res
+      .status(500)
+      .json({ error: "Database query failed: " + err.message });
+  }
+});
 // get all tickets from specific client
 router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
   // input validation
@@ -159,15 +227,20 @@ router.get("/tickets/client/:clientID", authenticateToken, async (req, res) => {
   }
 
   try {
-    const response = await pool.query(
-      `SELECT t.*, s.name, u.firstname as assignee_firstname, u.lastname as assignee_lastname 
+    const { whereClause, params } = buildTicketFilters(clientID, req.query, [
+      "t.client_id = $1",
+    ]);
+    let query = `SELECT t.*, s.name, u.firstname as assignee_firstname, u.lastname as assignee_lastname 
              FROM ticket t LEFT JOIN service s on t.service_id = s.id
              LEFT JOIN users u ON t.assigned_id=u.id
-             WHERE t.client_id = $1;`,
-      [req.params.clientID],
-    );
+             ${whereClause}
+             ORDER BY t.updated_at DESC`;
+    const response = await pool.query(query, params);
     res.status(200).json(response.rows);
   } catch (err) {
+    if (err.status === 400) {
+      return res.status(400).json({ error: err.message });
+    }
     return res
       .status(500)
       .json({ error: "Database query failed: " + err.message });
@@ -195,7 +268,8 @@ router.get(
       const response = await pool.query(
         `SELECT t.*, s.name FROM ticket t LEFT JOIN service s 
             ON t.service_id = s.id
-            WHERE t.assigned_id = $1;
+            WHERE t.assigned_id = $1
+            ORDEr BY updated_at DESC;
             `,
         [req.params.assigneeID],
       );

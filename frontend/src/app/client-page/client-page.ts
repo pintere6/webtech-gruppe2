@@ -22,20 +22,24 @@ export class ClientPage implements OnInit {
   services = signal<ListItem[]>([]);
   tickets = signal<ListItem[]>([]);
   categories = signal<{ id: number; title: string }[]>([]);
-  search = "";
+  searchS = "";
   category = "";
   minRating = "";
   minPrice = "";
   maxPrice = "";
   available = "";
   coverage = "";
+  searchT = "";
+  priority = "";
+  state = "";
+  serviceName = "";
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
   failureText = signal("");
   private router = inject(Router);
 
   async fetchServices(): Promise<Service[]> {
     const params = new URLSearchParams();
-    if (this.search.trim()) params.set("search", this.search.trim());
+    if (this.searchS.trim()) params.set("search", this.searchS.trim());
     if (this.category) params.set("category", this.category);
     if (this.minRating) params.set("rating", this.minRating);
     if (this.minPrice) params.set("minPrice", this.minPrice);
@@ -72,7 +76,7 @@ export class ClientPage implements OnInit {
   }
   resetServiceFilters() {
     this.category = "";
-    this.search = "";
+    this.searchS = "";
     this.minRating = "";
     this.minPrice = ""; 
     this.maxPrice = ""; 
@@ -80,10 +84,19 @@ export class ClientPage implements OnInit {
     this.applyServiceFilters();
 }
 
-
+applyTicketFilters(): void {
+    this.fetchTickets()
+      .then(res => this.insertTickets(res))
+      .catch(() => alert("Failed to filter services"));
+  }
   async fetchTickets(): Promise<Ticket[]> {
+    const params = new URLSearchParams();
+    if (this.searchT.trim()) params.set("search", this.searchT.trim());
+    if (this.priority) params.set("priority", this.priority);
+    if (this.state) params.set("state", this.state);
+    const query = params.toString();
     const response = await fetch(
-      `/api/tickets/client/${this.user.id}`,
+      `/api/tickets/client/${this.user.id}${query ? `?${query}` : ""}`,
       { headers: { Authorization: `Bearer ${localStorage["auth_token"]}` } }
     );
 
@@ -95,7 +108,14 @@ export class ClientPage implements OnInit {
 
     return tickets;
   }
-
+resetTicketFilters() {
+    this.priority = "";
+    this.searchT = "";
+    this.serviceName = "";
+    this.state = ""; 
+  
+    this.applyTicketFilters();
+}
   insertServices(services: Service[]) {
     this.services.set(services.map(
       // todo: insert image url once database supports file upload
