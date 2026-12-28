@@ -56,15 +56,19 @@
                 <span class="badge">{{ current.data!.value.priority }}</span>
             </span>
             @if(current.data!.value.reason !== null) {
-            <span class="label">Reason</span>
+            <span class="label">Closing Reason</span>
             <span class="value">{{ current.data!.value.reason }}</span>
+            }
+            @if(current.data!.value.resolve_summary !== null) {
+            <span class="label">Resolve Summary</span>
+            <span class="value">{{ current.data!.value.resolve_summary }}</span>
             }
             <span class="label">Created At</span>
             <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>
             <span class="label">Updated At</span>
             <span class="value">{{ current.data!.value.updated_at | formatUnixTime }}</span>
         </div>
-        @if (current.data!.value.status === 'NEW' && current.role === "CLIENT") {
+        @if (current.data!.value.status === "NEW" || current.data!.value.status === "RESOLVED"  && current.role === "CLIENT") {
         <label class="reason-field">
             Reason for closing
             <textarea #reason rows="3" placeholder="Enter a reason"></textarea>
@@ -97,8 +101,12 @@
                 <span class="badge">{{ current.data!.value.priority }}</span>
             </span>
             @if(current.data!.value.reason !== null) {
-            <span class="label">Reason</span>
+            <span class="label">Closing Reason</span>
             <span class="value">{{ current.data!.value.reason }}</span>
+            }
+            @if(current.data!.value.resolve_summary !== null) {
+            <span class="label">Resolve Summary</span>
+            <span class="value">{{ current.data!.value.resolve_summary }}</span>
             }
             <span class="label">Created At</span>
             <span class="value">{{ current.data!.value.created_at | formatUnixTime }}</span>

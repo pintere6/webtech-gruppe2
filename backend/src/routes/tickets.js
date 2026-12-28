@@ -261,6 +261,13 @@ router.patch("/tickets/:id/:state", authenticateToken, async (req, res) => {
                 WHERE id = $3`,
         [newState, notes, ticketID],
       );
+    } else if (newState === "RESOLVED") {
+      await client.query(
+        `UPDATE ticket
+                SET status = $1, resolve_summary = $2, updated_at = (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT
+                WHERE id = $3`,
+        [newState, notes, ticketID],
+      );
     } else {
       // modify ticket state
       await client.query(
