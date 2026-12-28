@@ -67,7 +67,7 @@ CREATE TABLE service (
     owner_id INT NOT NULL,
     category_id INT,
     name VARCHAR(150) NOT NULL,
-    description TEXT,
+    description TEXT NOT NULL,
     terms TEXT,
     priority priorities NOT NULL DEFAULT 'LOW',
     price decimal(10, 2) NOT NULL,

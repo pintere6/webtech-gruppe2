@@ -74,7 +74,7 @@ function buildServiceFilters(query, baseConditions = []) {
         const pattern = `%${search.trim()}%`;
         conditions.push(`(
             s.name ILIKE ${addParam(pattern)}
-            OR COALESCE(s.description, '') ILIKE ${addParam(pattern)}
+            OR s.description ILIKE ${addParam(pattern)}
             OR sc.title ILIKE ${addParam(pattern)}
         )`);
     }
