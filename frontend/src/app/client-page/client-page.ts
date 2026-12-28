@@ -1,4 +1,5 @@
 import { Component, signal, OnInit, inject } from "@angular/core";
+import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 
 import { jwtDecode } from "jwt-decode";
@@ -9,9 +10,10 @@ import { Service } from "../util/Service";
 import { Ticket } from "../util/Ticket";
 import { HorizontalList } from "../horizontal-list/horizontal-list";
 import { ListItem } from "../util/ListItem";
+import { Filter } from "../filter/filter";
 
 @Component({
-  imports: [HorizontalList],
+  imports: [HorizontalList, Filter, FormsModule],
   selector: 'app-client-page',
   styleUrl: '../app.css',
   templateUrl: './client-page.html',
@@ -19,13 +21,30 @@ import { ListItem } from "../util/ListItem";
 export class ClientPage implements OnInit {
   services = signal<ListItem[]>([]);
   tickets = signal<ListItem[]>([]);
+  categories = signal<{ id: number; title: string }[]>([]);
+  search = "";
+  category = "";
+  minRating = "";
+  minPrice = "";
+  maxPrice = "";
+  available = "";
+  coverage = "";
   user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
   failureText = signal("");
   private router = inject(Router);
 
   async fetchServices(): Promise<Service[]> {
+    const params = new URLSearchParams();
+    if (this.search.trim()) params.set("search", this.search.trim());
+    if (this.category) params.set("category", this.category);
+    if (this.minRating) params.set("rating", this.minRating);
+    if (this.minPrice) params.set("minPrice", this.minPrice);
+    if (this.maxPrice) params.set("maxPrice", this.maxPrice);
+    if (this.available) params.set("available", this.available);
+
+    const query = params.toString();
     const response = await fetch(
-      `/api/services`,
+      `/api/services${query ? `?${query}` : ""}`,
       { headers: { Authorization: `Bearer ${localStorage["auth_token"]}` } }
     );
 
@@ -36,6 +55,20 @@ export class ClientPage implements OnInit {
     const services = await response.json();
 
     return services;
+  }
+
+  async fetchCategories(): Promise<{ id: number; title: string }[]> {
+    const response = await fetch("/api/services/categories", {
+      headers: { Authorization: `Bearer ${localStorage["auth_token"]}` }
+    });
+    if (response.status === 401) kickOut(this.router);
+    return await response.json();
+  }
+
+  applyServiceFilters(): void {
+    this.fetchServices()
+      .then(res => this.insertServices(res))
+      .catch(() => alert("Failed to filter services"));
   }
 
   async fetchTickets(): Promise<Ticket[]> {
@@ -69,6 +102,10 @@ export class ClientPage implements OnInit {
 
 
   ngOnInit(): void {
+    this.fetchCategories()
+      .then(res => this.categories.set(res))
+      .catch(() => alert("Failed to fetch service categories"));
+
     this.fetchServices()
       .then(res => {
         this.insertServices(res);

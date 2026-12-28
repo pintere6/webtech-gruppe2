@@ -12,4 +12,5 @@ export interface Service {
   visible: boolean;
   terms: string | null;
   created_at: string;
+  average_rating?: number;
 }

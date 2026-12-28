@@ -32,6 +32,90 @@ async function rankServices(clientID) {
         ({score, ...service}) => service
     );
 }
+const parseNumber = (value, name, minimum, maximum) => {
+    const number = Number(value);
+    if (
+        value === undefined ||
+        value === "" ||
+        !Number.isFinite(number) ||
+        number < minimum ||
+        (maximum !== undefined && number > maximum)
+    ) {
+        const err = new Error(
+            `${name} must be a number${maximum === undefined ? ` >= ${minimum}` : ` between ${minimum} and ${maximum}`}`
+        );
+        err.status = 400;
+        throw err;
+    }
+    return number;
+};
+
+function buildServiceFilters(query, baseConditions = []) {
+    const conditions = [...baseConditions];
+    const params = [];
+
+    const addParam = (value) => {
+        params.push(value);
+        return `$${params.length}`;
+    };
+
+    const throwBadRequest = (message) => {
+        const err = new Error(message);
+        err.status = 400;
+        throw err;
+    };
+
+    const { search, category, rating, minPrice, maxPrice, available } = query;
+
+    if (search !== undefined) {
+        if (typeof search !== "string" || search.trim() === "") {
+            throwBadRequest("search must be a non-empty string");
+        }
+        const pattern = `%${search.trim()}%`;
+        conditions.push(`(
+            s.name ILIKE ${addParam(pattern)}
+            OR COALESCE(s.description, '') ILIKE ${addParam(pattern)}
+            OR sc.title ILIKE ${addParam(pattern)}
+        )`);
+    }
+
+    if (category !== undefined) {
+        if (typeof category === "string" && category.trim() !== "") {
+            conditions.push(`sc.title ILIKE ${addParam(category.trim())}`);
+        } else {
+            throwBadRequest("category must be a valid title");
+        }
+    }
+
+    let havingClause = "";
+    if (rating !== undefined) {
+        const minRating = parseNumber(rating, "rating", 1, 5);
+        havingClause = `HAVING COALESCE(AVG(r.rating), 0) >= ${addParam(minRating)}`;
+    }
+
+    if (minPrice !== undefined) {
+        conditions.push(`s.price >= ${addParam(parseNumber(minPrice, "minPrice", 0))}`);
+    }
+
+    if (maxPrice !== undefined) {
+        conditions.push(`s.price <= ${addParam(parseNumber(maxPrice, "maxPrice", 0))}`);
+    }
+
+    if (available !== undefined) {
+        if (!["true", "false"].includes(String(available).toLowerCase())) {
+            throwBadRequest("available must be true or false");
+        }
+        conditions.push(`s.available = ${addParam(String(available).toLowerCase() === "true")}`);
+    }
+
+    return {
+        whereClause: conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "",
+        havingClause,
+        params,
+        addParam
+    };
+}
+
 function validateServiceBody(body) {
     const errors = [];
 
@@ -106,16 +190,32 @@ router.post("/services", authenticateToken, async (req, res) => {
 // get all services
 router.get("/services", authenticateToken, async (req, res) => {
     try {
+        const { whereClause, havingClause, params } = buildServiceFilters(req.query, ["s.visible = true"]);
+
         const response = await pool.query(
-            `SELECT s.*, sc.title FROM service s 
-             LEFT JOIN service_category sc ON s.category_id = sc.id`
+            `SELECT s.*, sc.title,
+                    COALESCE(AVG(r.rating), 0)::float AS average_rating
+             FROM service s
+             LEFT JOIN service_category sc ON s.category_id = sc.id
+             LEFT JOIN rating r ON r.service_id = s.id
+             LEFT JOIN users owner ON owner.id = s.owner_id
+             LEFT JOIN address owner_address ON owner_address.id = owner.address_id
+             ${whereClause}
+             GROUP BY s.id, sc.title
+             ${havingClause}
+             ORDER BY s.created_at`,
+            params
         );
         res.status(200).json(response.rows);
     } catch (err) {
-        console.log({ error: "Database query failed: " + err.message })
+        if (err.status === 400) {
+            return res.status(400).json({ error: err.message });
+        }
+        console.log({ error: "Database query failed: " + err.message });
         return res.status(500).json({ error: "Internal Server error" });
     }
 });
+
 
 // get all services of an owner
 router.get("/services/owner/:ownerID", authenticateToken, async (req, res) => {
@@ -131,9 +231,12 @@ router.get("/services/owner/:ownerID", authenticateToken, async (req, res) => {
 
     try {
         const response = await pool.query(
-        `SELECT s.*, sc.title FROM service s LEFT JOIN service_category sc ON s.category_id = sc.id 
-        WHERE s.owner_id = $1`
-,
+        `SELECT s.*, sc.title, COALESCE(AVG(r.rating), 0)::float AS average_rating
+         FROM service s
+         LEFT JOIN service_category sc ON s.category_id = sc.id
+         LEFT JOIN rating r ON r.service_id = s.id
+         WHERE s.owner_id = $1
+         GROUP BY s.id, sc.title`,
             [req.params.ownerID]
         );
         res.status(200).json(response.rows);
