@@ -34,6 +34,8 @@ export class ResetPasswordPage {
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
+  fromProfile = history.state?.fromProfile ?? false;
+
   userId: number | null = null;
   questionId: number | null = null;
   questionText: string = "";

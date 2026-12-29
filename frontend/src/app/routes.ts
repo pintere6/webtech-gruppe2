@@ -6,6 +6,7 @@ import { Dashboard } from "./dashboard/dashboard";
 import { History } from "./history/history";
 import { CreateTicket } from "./create-ticket/create-ticket";
 import { WorklogPage } from "./worklog-page/worklog-page";
+import { ProfilePage } from "./profile-page/profile-page";
 
 const routeConfig: Routes = [
   {
@@ -42,6 +43,11 @@ const routeConfig: Routes = [
     path: "createTicket",
     component: CreateTicket,
     title: "CreateTicket",
+  },
+  {
+    path: "profile",
+    component: ProfilePage,
+    title: "My Profile",
   },
 ];
 

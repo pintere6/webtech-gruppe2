@@ -1,0 +1,138 @@
+<div class="profile-page">
+  <div class="profile-card">
+
+    <h1>My Profile</h1>
+
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+
+      <!-- Personal Information -->
+      <fieldset>
+        <legend>Personal Information</legend>
+
+        <!-- first name and input validation -->
+        <label for="firstname">First Name</label>
+        <input id="firstname" type="text" formControlName="firstname"><br>
+
+        @if (getErrorMessage(profileForm.controls.firstname, 'First Name'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- last name and input validation -->
+        <label for="lastname">Last Name</label>
+        <input id="lastname" type="text" formControlName="lastname"><br>
+
+        @if (getErrorMessage(profileForm.controls.lastname, 'Last Name'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- email and input validation -->
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email"><br>
+
+        @if (getErrorMessage(profileForm.controls.email, 'Email'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+      </fieldset>
+
+      <!-- Address -->
+      <fieldset>
+        <legend>Address</legend>
+
+        <!-- country and input validation -->
+        <label for="country">Country</label>
+        <input id="country" type="text" formControlName="country"><br>
+
+        @if (getErrorMessage(profileForm.controls.country, 'Country'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- province and input validation -->
+        <label for="province">Province</label>
+        <input id="province" type="text" formControlName="province"><br>
+
+        @if (getErrorMessage(profileForm.controls.province, 'Province'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- plz and input validation -->
+        <label for="plz">Postal Code</label>
+        <input id="plz" type="number" formControlName="plz"><br>
+
+        @if (getErrorMessage(profileForm.controls.plz, 'Postal Code'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- city and input validation -->
+        <label for="city">City</label>
+        <input id="city" type="text" formControlName="city"><br>
+
+        @if (getErrorMessage(profileForm.controls.city, 'City'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- street and input validation -->
+        <label for="street">Street</label>
+        <input id="street" type="text" formControlName="street"><br>
+
+        @if (getErrorMessage(profileForm.controls.street, 'Street'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- housenr and input validation -->
+        <label for="house_nr">House Number</label>
+        <input id="house_nr" type="text" formControlName="house_nr"><br>
+
+        @if (getErrorMessage(profileForm.controls.house_nr, 'House Number'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- room number and input validation -->
+        <label for="room_nr">Room Number</label>
+        <input id="room_nr" type="text" formControlName="room_nr"><br>
+
+        @if (getErrorMessage(profileForm.controls.room_nr, 'Room Number'); as error) {
+          <p class="errortext">{{ error }}</p>
+        }
+
+        <!-- floor -->
+        <label for="floor">Floor</label>
+        <input id="floor" type="number" formControlName="floor"><br>
+
+      </fieldset>
+
+      <!-- Error and success messages -->
+      @if (failureText()) {
+        <p class="errortext">{{ failureText() }}</p>
+      }
+
+      @if (successText()) {
+        <p class="successtext">{{ successText() }}</p>
+      }
+
+      <!-- Buttons -->
+      <button type="button" routerLink="/dashboard" [disabled]="isSaving()">
+        Cancel
+      </button>
+
+      <button type="submit"
+              [disabled]="profileForm.invalid || isSaving() || isLoading()">
+        {{ isSaving() ? 'Saving...' : 'Save Changes' }}
+      </button>
+
+    </form>
+
+    <!-- Password Management -->
+    <fieldset>
+      <legend>Password</legend>
+
+      <button type="button"
+              routerLink="/resetpassword"
+              [state]="{ fromProfile: true }"
+              [disabled]="isSaving()">
+        Reset Password
+      </button>
+    </fieldset>
+
+  </div>
+</div>
