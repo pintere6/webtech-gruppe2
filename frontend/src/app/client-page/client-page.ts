@@ -22,12 +22,14 @@ export class ClientPage implements OnInit {
   services = signal<ListItem[]>([]);
   tickets = signal<ListItem[]>([]);
   categories = signal<{ id: number; title: string }[]>([]);
+  priorities = signal<{id: number, value: string}[]>([]);
+  states = signal<{id: number, value: string}[]>([]);
   searchS = "";
   category = "";
   minRating = "";
   minPrice = "";
   maxPrice = "";
-  available = "";
+  available = true;
   coverage = "";
   searchT = "";
   priority = "";
@@ -44,7 +46,7 @@ export class ClientPage implements OnInit {
     if (this.minRating) params.set("rating", this.minRating);
     if (this.minPrice) params.set("minPrice", this.minPrice);
     if (this.maxPrice) params.set("maxPrice", this.maxPrice);
-    if (this.available) params.set("available", this.available);
+    params.set("available", String(this.available));
 
     const query = params.toString();
     const response = await fetch(
@@ -68,6 +70,20 @@ export class ClientPage implements OnInit {
     if (response.status === 401) kickOut(this.router);
     return await response.json();
   }
+  async fetchPriorities(): Promise<{ priorities: { id: number; value: string }[] }> {
+    const response = await fetch("/api/priorities", {
+      headers: { Authorization: `Bearer ${localStorage["auth_token"]}` }
+    });
+    if (response.status === 401) kickOut(this.router);
+    return await response.json();
+  }
+  async fetchStates(): Promise<{ states: { id: number; value: string }[] }> {
+    const response = await fetch("/api/states", {
+      headers: { Authorization: `Bearer ${localStorage["auth_token"]}` }
+    });
+    if (response.status === 401) kickOut(this.router);
+    return await response.json();
+  }
 
   applyServiceFilters(): void {
     this.fetchServices()
@@ -80,14 +96,14 @@ export class ClientPage implements OnInit {
     this.minRating = "";
     this.minPrice = ""; 
     this.maxPrice = ""; 
-    this.available = "";
+    this.available = true;
     this.applyServiceFilters();
 }
 
 applyTicketFilters(): void {
     this.fetchTickets()
       .then(res => this.insertTickets(res))
-      .catch(() => this.failureText.set("Failed to filter services"));
+      .catch(() => this.failureText.set("Failed to filter tickets"));
   }
   async fetchTickets(): Promise<Ticket[]> {
     const params = new URLSearchParams();
@@ -135,6 +151,12 @@ resetTicketFilters() {
     this.fetchCategories()
       .then(res => this.categories.set(res))
       .catch(() => this.failureText.set("Failed to fetch service categories"));
+      this.fetchPriorities()
+      .then(res => this.priorities.set(res.priorities))
+      .catch(() => this.failureText.set("Failed to fetch priorities"));
+      this.fetchStates()
+      .then(res => this.states.set(res.states))
+      .catch(() => this.failureText.set("Failed to fetch states"));
 
     this.fetchServices()
       .then(res => {

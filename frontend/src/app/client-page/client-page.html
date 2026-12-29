@@ -10,21 +10,18 @@
             Status:
             <select [(ngModel)]="state">
                 <option value="">All</option>
-                <option value="NEW">New</option>
-                <option value="ASSIGNED">Assigned</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="RESOLVED">Resolved</option>
-                <option value="CLOSED">Closed</option>
+                @for (item of states(); track item.id) {
+                <option [value]="item.value">{{ item.value }}</option>
+                }
             </select>
         </label>
         <label>
             Priority:
             <select [(ngModel)]="priority">
                 <option value="">All</option>
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="CRITICAL">Critical</option>
+                @for (item of priorities(); track item.id) {
+                <option [value]="item.value">{{ item.value }}</option>
+                }
             </select>
         </label>
         <br>
@@ -79,12 +76,8 @@
             <input type="number" min="0" [(ngModel)]="maxPrice" />
         </label>
         <label>
-            Availability:
-            <select [(ngModel)]="available">
-                <option value="">All</option>
-                <option value="true">Available</option>
-                <option value="false">Unavailable</option>
-            </select>
+            <input id="myToggle" class="toggle" type="checkbox" [(ngModel)]="available" role="switch" />
+            {{ available ? "Available" : "Unavailable" }}
         </label>
         <br>
         <button class="filterbtn" (click)="applyServiceFilters()">Filter/Search</button>

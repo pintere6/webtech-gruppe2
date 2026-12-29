@@ -92,12 +92,19 @@ function buildServiceFilters(query, baseConditions = []) {
         havingClause = `HAVING COALESCE(AVG(r.rating), 0) >= ${addParam(minRating)}`;
     }
 
-    if (minPrice !== undefined) {
-        conditions.push(`s.price >= ${addParam(parseNumber(minPrice, "minPrice", 0))}`);
+    const parsedMinPrice = minPrice !== undefined ? parseNumber(minPrice, "minPrice", 0) : undefined;
+    const parsedMaxPrice = maxPrice !== undefined ? parseNumber(maxPrice, "maxPrice", 0) : undefined;
+
+    if (parsedMinPrice !== undefined && parsedMaxPrice !== undefined && parsedMinPrice > parsedMaxPrice) {
+        throw new Error("minPrice can't be bigger than maxPrice");
     }
 
-    if (maxPrice !== undefined) {
-        conditions.push(`s.price <= ${addParam(parseNumber(maxPrice, "maxPrice", 0))}`);
+    if (parsedMinPrice !== undefined) {
+        conditions.push(`s.price >= ${addParam(parsedMinPrice)}`);
+    }
+
+    if (parsedMaxPrice !== undefined) {
+        conditions.push(`s.price <= ${addParam(parsedMaxPrice)}`);
     }
 
     if (available !== undefined) {

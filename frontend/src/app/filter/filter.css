@@ -25,7 +25,12 @@
   font-size: small;
   border-radius: 5px;
   font-weight: bold;
+  cursor: pointer;
   margin: 5px;
+  
+}
+ :host ::ng-deep .filter-content .filterbtn:hover {
+  background-color: darkcyan;
   
 }
 :host ::ng-deep .filter-content label {
@@ -35,3 +40,13 @@
     align-items: center;
     gap: 5px;
 }
+:host ::ng-deep .toggle {
+    width: 22px;
+    border-radius: 11px;
+    cursor: pointer;
+}
+
+:host ::ng-deep .toggle:checked {
+    background: #00bcd4;
+}
+
