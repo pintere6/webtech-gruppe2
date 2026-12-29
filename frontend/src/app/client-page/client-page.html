@@ -2,10 +2,10 @@
     <h2>My Tickets</h2>
 
     <app-filter class="filter">
- <label>
+        <label>
             Search:
             <input type="search" [(ngModel)]="searchT" />
-        </label> 
+        </label>
         <label>
             Status:
             <select [(ngModel)]="state">
@@ -17,7 +17,7 @@
                 <option value="CLOSED">Closed</option>
             </select>
         </label>
-          <label>
+        <label>
             Priority:
             <select [(ngModel)]="priority">
                 <option value="">All</option>
@@ -27,8 +27,9 @@
                 <option value="CRITICAL">Critical</option>
             </select>
         </label>
-         <button class="filterbtn" (click)="applyTicketFilters()">Filter/Search</button>
-            <button class="filterbtn" (click)="resetTicketFilters()">Reset</button>
+        <br>
+        <button class="filterbtn" (click)="applyTicketFilters()">Filter/Search</button>
+        <button class="filterbtn" (click)="resetTicketFilters()">Reset</button>
     </app-filter>
 
     <div>
@@ -44,7 +45,10 @@
     <h2>Services</h2>
 
     <app-filter class="filter">
-        
+        <label>
+            Search:
+            <input type="search" [(ngModel)]="searchS" />
+        </label>
         <label>
             Category:
             <select [(ngModel)]="category">
@@ -53,10 +57,6 @@
                 <option [value]="item.title">{{ item.title }}</option>
                 }
             </select>
-        </label>
-        <label>
-            Search:
-            <input type="search" [(ngModel)]="searchS" />
         </label>
         <label>
             Minimum rating:
@@ -85,8 +85,9 @@
                 <option value="false">Unavailable</option>
             </select>
         </label>
+        <br>
         <button class="filterbtn" (click)="applyServiceFilters()">Filter/Search</button>
-            <button class="filterbtn" (click)="resetServiceFilters()">Reset</button>
+        <button class="filterbtn" (click)="resetServiceFilters()">Reset</button>
     </app-filter>
 
     <div>

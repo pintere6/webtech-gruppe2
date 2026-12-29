@@ -15,11 +15,10 @@
 }
 
 .filter-content {
-    position: absolute;
+    position: static;
     min-width: 200px;
     padding: 15px;
     background: white;
     border: 1px solid #ddd;
     border-radius: 6px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }

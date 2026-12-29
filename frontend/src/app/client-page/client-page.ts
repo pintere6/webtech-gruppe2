@@ -72,7 +72,7 @@ export class ClientPage implements OnInit {
   applyServiceFilters(): void {
     this.fetchServices()
       .then(res => this.insertServices(res))
-      .catch(() => alert("Failed to filter services"));
+      .catch(() => this.failureText.set("Failed to filter services"));
   }
   resetServiceFilters() {
     this.category = "";
@@ -87,7 +87,7 @@ export class ClientPage implements OnInit {
 applyTicketFilters(): void {
     this.fetchTickets()
       .then(res => this.insertTickets(res))
-      .catch(() => alert("Failed to filter services"));
+      .catch(() => this.failureText.set("Failed to filter services"));
   }
   async fetchTickets(): Promise<Ticket[]> {
     const params = new URLSearchParams();
@@ -134,15 +134,14 @@ resetTicketFilters() {
   ngOnInit(): void {
     this.fetchCategories()
       .then(res => this.categories.set(res))
-      .catch(() => alert("Failed to fetch service categories"));
+      .catch(() => this.failureText.set("Failed to fetch service categories"));
 
     this.fetchServices()
       .then(res => {
         this.insertServices(res);
       })
       .catch(err => {
-        // todo: replace with proper error text
-        alert("Failed to fetch services");
+        this.failureText.set("Failed to fetch services");
       });
 
     this.fetchTickets()
@@ -150,8 +149,7 @@ resetTicketFilters() {
         this.insertTickets(res);
       })
       .catch(err => {
-        // todo: replace with proper error text
-        alert("Failed to fetch tickets");
+        this.failureText.set("Failed to fetch tickets");
       });
   }
 }

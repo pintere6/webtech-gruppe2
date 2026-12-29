@@ -75,7 +75,6 @@ function buildServiceFilters(query, baseConditions = []) {
         conditions.push(`(
             s.name ILIKE ${addParam(pattern)}
             OR s.description ILIKE ${addParam(pattern)}
-            OR sc.title ILIKE ${addParam(pattern)}
         )`);
     }
 
