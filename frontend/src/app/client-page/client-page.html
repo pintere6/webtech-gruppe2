@@ -76,8 +76,9 @@
             <input type="number" min="0" [(ngModel)]="maxPrice" />
         </label>
         <label>
+            Availability: 
             <input id="myToggle" class="toggle" type="checkbox" [(ngModel)]="available" role="switch" />
-            {{ available ? "Available" : "Unavailable" }}
+            {{ available ? "All" : "Only Available" }}
         </label>
         <br>
         <button class="filterbtn" (click)="applyServiceFilters()">Filter/Search</button>

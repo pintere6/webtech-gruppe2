@@ -46,7 +46,9 @@ export class ClientPage implements OnInit {
     if (this.minRating) params.set("rating", this.minRating);
     if (this.minPrice) params.set("minPrice", this.minPrice);
     if (this.maxPrice) params.set("maxPrice", this.maxPrice);
-    params.set("available", String(this.available));
+    if(this.available==false) {
+      params.set("available", "true")
+    };
 
     const query = params.toString();
     const response = await fetch(
