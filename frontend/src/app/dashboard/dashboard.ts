@@ -1,5 +1,5 @@
 import { Component, signal, OnInit, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { jwtDecode } from 'jwt-decode';
 
@@ -10,7 +10,7 @@ import { ManagerPage } from '../manager-page/manager-page';
 import { OwnerPage } from '../owner-page/owner-page';
 
 @Component({
-  imports: [ClientPage, ManagerPage, OwnerPage],
+  imports: [ClientPage, ManagerPage, OwnerPage, RouterLink],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
