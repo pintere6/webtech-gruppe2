@@ -1,11 +1,11 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { DecodedJWT } from '../util/DecodedToken';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   selector: 'app-profile-page',
   styleUrl: './profile-page.css',
   templateUrl: './profile-page.html',
@@ -155,6 +155,36 @@ export class ProfilePage implements OnInit {
     } finally {
       this.isSaving.set(false);
     }
+  }
+
+  // field validation and error displaying
+  getErrorMessage(control: AbstractControl, fieldName: string): string {
+
+    if (!control.touched) {
+      return '';
+    }
+
+    if (control.hasError('required')) {
+      return `${fieldName} is required.`;
+    }
+
+    if (control.hasError('email')) {
+      return 'Please enter a valid email address.';
+    }
+
+    if (control.hasError('maxlength')) {
+      return `${fieldName} must not exceed ${control.getError('maxlength').requiredLength} characters.`;
+    }
+
+    if (control.hasError('minlength')) {
+      return `${fieldName} must contain at least ${control.getError('minlength').requiredLength} characters.`;
+    }
+
+    if (control.hasError('min')) {
+      return `${fieldName} must be at least ${control.getError('min').min}.`;
+    }
+
+    return '';
   }
 
 }
