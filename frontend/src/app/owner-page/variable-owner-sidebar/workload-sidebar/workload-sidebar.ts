@@ -1,10 +1,10 @@
-import { Component, signal, OnInit, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, signal, OnInit, inject } from "@angular/core";
+import { Router } from "@angular/router";
 
-import { jwtDecode } from 'jwt-decode';
+import { jwtDecode } from "jwt-decode";
 
-import { DecodedJWT } from '../../../util/DecodedToken';
-import { kickOut } from '../../../util/kick';
+import { DecodedJWT } from "../../../util/DecodedToken";
+import { kickOut } from "../../../util/kick";
 
 class Statistic {
   status: TicketStatus;
@@ -16,17 +16,17 @@ class Statistic {
 }
 
 type TicketStatus =
-  | 'ASSIGNED'
-  | 'IN_PROGRESS'
-  | 'ON_HOLD'
-  | 'RESOLVED'
-  | 'CLOSED';
+  | "ASSIGNED"
+  | "IN_PROGRESS"
+  | "ON_HOLD"
+  | "RESOLVED"
+  | "CLOSED";
 
 @Component({
   imports: [],
-  selector: 'app-workload-sidebar',
-  styleUrl: './workload-sidebar.css',
-  templateUrl: 'workload-sidebar.html',
+  selector: "app-workload-sidebar",
+  styleUrl: "./workload-sidebar.css",
+  templateUrl: "workload-sidebar.html",
 })
 export class WorkloadSidebar implements OnInit {
   statistics = {
@@ -37,7 +37,7 @@ export class WorkloadSidebar implements OnInit {
     CLOSED: signal<number | string>(NaN),
   };
 
-  user = jwtDecode<DecodedJWT>(localStorage['auth_token']);
+  user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
 
   private router = inject(Router);
 
@@ -47,7 +47,7 @@ export class WorkloadSidebar implements OnInit {
 
   async fetchStatistics(): Promise<Statistic[]> {
     const response = await fetch(`/api/tickets/workload/${this.user.id}`, {
-      headers: { Authorization: `Bearer ${localStorage['auth_token']}` },
+      headers: { Authorization: `Bearer ${localStorage["auth_token"]}` },
     });
 
     if (response.status === 401) {
@@ -75,11 +75,11 @@ export class WorkloadSidebar implements OnInit {
         }
       })
       .catch((error) => {
-        this.statistics.ASSIGNED.set('?');
-        this.statistics.IN_PROGRESS.set('?');
-        this.statistics.ON_HOLD.set('?');
-        this.statistics.RESOLVED.set('?');
-        this.statistics.CLOSED.set('?');
+        this.statistics.ASSIGNED.set("?");
+        this.statistics.IN_PROGRESS.set("?");
+        this.statistics.ON_HOLD.set("?");
+        this.statistics.RESOLVED.set("?");
+        this.statistics.CLOSED.set("?");
       });
   }
 }

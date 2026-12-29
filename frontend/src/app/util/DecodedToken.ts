@@ -1,4 +1,4 @@
-import { JwtPayload } from 'jwt-decode';
+import { JwtPayload } from "jwt-decode";
 
 export interface DecodedJWT extends JwtPayload {
     id: number;

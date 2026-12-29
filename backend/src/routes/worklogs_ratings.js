@@ -1,27 +1,27 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const pool = require('../db');
-const authenticateToken = require('../middlewares/auth');
+const pool = require("../db");
+const authenticateToken = require("../middlewares/auth");
 
 function validateWorklogBody(body) {
     const { ticketID, timeSpent, material } = body;
     let errors = [];
 
-    if (ticketID === undefined) errors.push('Missing ticketID');
-    if (timeSpent === undefined) errors.push('Missing timeSpent');
-    if (material === undefined) errors.push('Missing material');
+    if (ticketID === undefined) errors.push("Missing ticketID");
+    if (timeSpent === undefined) errors.push("Missing timeSpent");
+    if (material === undefined) errors.push("Missing material");
 
-    if (!Number.isInteger(Number(ticketID)) || ticketID < 0) errors.push('ticketID must be a non-negative integer');
-    if (isNaN(Number(timeSpent)) || timeSpent < 0) errors.push('timeSpent must be a non-negative number');
-    if (typeof material !== 'string') errors.push('material must be a string');
+    if (!Number.isInteger(Number(ticketID)) || ticketID < 0) errors.push("ticketID must be a non-negative integer");
+    if (isNaN(Number(timeSpent)) || timeSpent < 0) errors.push("timeSpent must be a non-negative number");
+    if (typeof material !== "string") errors.push("material must be a string");
 
     return errors;
 }
 
 // create work log
-router.post('/worklogs', authenticateToken, async (req, res) => {
-    if (req.user.role !== 'SERVICE_OWNER') {
-        return res.status(403).json({error: 'Access denied!'});
+router.post("/worklogs", authenticateToken, async (req, res) => {
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
     }
 
     const errors = validateWorklogBody(req.body);
@@ -37,7 +37,7 @@ router.post('/worklogs', authenticateToken, async (req, res) => {
             [ticketID]
         );
         if (existingCheck.rowCount > 0) {
-            return res.status(409).json({error: 'Ticket already has a work log. Please edit it instead.'});
+            return res.status(409).json({error: "Ticket already has a work log. Please edit it instead."});
         }
 
         const logID = await pool.query(
@@ -50,7 +50,7 @@ router.post('/worklogs', authenticateToken, async (req, res) => {
         res.status(201).json({logID: logID.rows[0].id});
 
     } catch (error) {
-        return res.status(500).json({error: 'Internal server error'});
+        return res.status(500).json({error: "Internal server error"});
     }
 
 });
@@ -59,23 +59,23 @@ function validateRatingBody(body, serviceID, clientID) {
     const { rating, message } = body;
     let errors = [];
 
-    if (rating === undefined) errors.push('Missing rating');
-    if (message === undefined) errors.push('Missing message');
-    if (serviceID === undefined) errors.push('Missing serviceID');
-    if (clientID === undefined) errors.push('Missing clientID');
+    if (rating === undefined) errors.push("Missing rating");
+    if (message === undefined) errors.push("Missing message");
+    if (serviceID === undefined) errors.push("Missing serviceID");
+    if (clientID === undefined) errors.push("Missing clientID");
 
-    if (!Number.isInteger(Number(rating)) || rating > 5 || rating < 1) errors.push('Rating must be an integer 1-5');
-    if (typeof message !== 'string') errors.push('Message must be a string');
-    if (!Number.isInteger(Number(serviceID)) || serviceID < 0) errors.push('serviceID must be a non-negative integer');
-    if (!Number.isInteger(Number(clientID)) || clientID < 0) errors.push('clientID must be a non-negative integer');
+    if (!Number.isInteger(Number(rating)) || rating > 5 || rating < 1) errors.push("Rating must be an integer 1-5");
+    if (typeof message !== "string") errors.push("Message must be a string");
+    if (!Number.isInteger(Number(serviceID)) || serviceID < 0) errors.push("serviceID must be a non-negative integer");
+    if (!Number.isInteger(Number(clientID)) || clientID < 0) errors.push("clientID must be a non-negative integer");
 
     return errors;
 }
 
 // create rating
-router.post('/ratings/:service', authenticateToken, async (req, res) => {
-    if (req.user.role !== 'CLIENT') {
-        return res.status(403).json({error: 'Access denied!'});
+router.post("/ratings/:service", authenticateToken, async (req, res) => {
+    if (req.user.role !== "CLIENT") {
+        return res.status(403).json({error: "Access denied!"});
     }
 
     const errors = validateRatingBody(req.body, req.params.service, req.user.id);
@@ -92,18 +92,18 @@ router.post('/ratings/:service', authenticateToken, async (req, res) => {
             [req.params.service, req.user.id, rating, message]
         );
 
-        return res.status(201).json({message: 'success'});
+        return res.status(201).json({message: "success"});
 
     } catch (error) {
-        return res.status(500).json({error: 'Internal server error'});
+        return res.status(500).json({error: "Internal server error"});
     }
 
 });
 
 // update work log
-router.put('/worklogs', authenticateToken, async (req, res) => {
-    if (req.user.role !== 'SERVICE_OWNER') {
-        return res.status(403).json({error: 'Access denied!'});
+router.put("/worklogs", authenticateToken, async (req, res) => {
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
     }
 
     const errors = validateWorklogBody(req.body);
@@ -120,7 +120,7 @@ router.put('/worklogs', authenticateToken, async (req, res) => {
             [ticketID]
         );
         if (existingCheck.rowCount === 0) {
-            return res.status(404).json({error: 'Ticket does not have a work log. Please create one instead.'});
+            return res.status(404).json({error: "Ticket does not have a work log. Please create one instead."});
         }
 
         const id = await pool.query(
@@ -134,19 +134,19 @@ router.put('/worklogs', authenticateToken, async (req, res) => {
         return res.status(201).json({logID: id.rows[0].id});
 
     } catch (error) {
-        return res.status(500).json({error: 'Internal server error'});
+        return res.status(500).json({error: "Internal server error"});
     }
 });
 
 // get the log for a ticket
-router.get('/worklogs/:ticketID', authenticateToken, async (req, res) => {
+router.get("/worklogs/:ticketID", authenticateToken, async (req, res) => {
     const ticketID = Number(req.params.ticketID);
     if (!Number.isInteger(ticketID) || ticketID < 0) {
-        return res.status(400).json({ error: 'Ticket ID must be a non-negative integer!' });
+        return res.status(400).json({ error: "Ticket ID must be a non-negative integer!" });
     }
 
-    if (req.user.role !== 'SERVICE_OWNER') {
-        return res.status(403).json({error: 'Access denied!'});
+    if (req.user.role !== "SERVICE_OWNER") {
+        return res.status(403).json({error: "Access denied!"});
     }
 
     try {
@@ -158,24 +158,24 @@ router.get('/worklogs/:ticketID', authenticateToken, async (req, res) => {
             [ticketID]
         );
         if (response.rowCount < 1) {
-            return res.status(404).json({error: 'log not found'});
+            return res.status(404).json({error: "log not found"});
         } else {
             return res.status(200).json(response.rows[0]);
         }
 
     } catch (error) {
         console.log(error);
-        return res.status(500).json({error: 'Internal server error'});
+        return res.status(500).json({error: "Internal server error"});
     }
 });
 
 // get all ratings for a service
-router.get('/ratings/:service', async (req, res) => {
+router.get("/ratings/:service", async (req, res) => {
 
     // input validation
     const serviceID = Number(req.params.service);
     if (!Number.isInteger(serviceID) || serviceID < 0) {
-        return res.status(400).json({error: 'Service ID must be a non-negative integer!'});
+        return res.status(400).json({error: "Service ID must be a non-negative integer!"});
     }
 
     try {
@@ -187,7 +187,7 @@ router.get('/ratings/:service', async (req, res) => {
         );
         res.status(200).json(response.rows);
     } catch (err) {
-        return res.status(500).json({error: 'Database query failed: ' + err.message})
+        return res.status(500).json({error: "Database query failed: " + err.message})
     }
 })
 

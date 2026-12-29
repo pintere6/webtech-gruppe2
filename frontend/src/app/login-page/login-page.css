@@ -38,7 +38,7 @@ form button {
     font-weight: bold;
 }
 
-form button[type='submit'] {
+form button[type="submit"] {
     padding: 10px;
     font-size: larger;
     display: block;

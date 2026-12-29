@@ -1,33 +1,33 @@
-<div class='box'>
-    <section>Service: <em>'{{servicename}}'</em></section>
+<div class="box">
+    <section>Service: <em>"{{servicename}}"</em></section>
     <section>
-        <form [formGroup]='createTicketForm' (ngSubmit)='onSubmit()'>
-            <div class='flex'>
+        <form [formGroup]="createTicketForm" (ngSubmit)="onSubmit()">
+            <div class="flex">
                 <div>
-                    <label for='title'>Title:</label>
-                    <input type='text' name='title' id='title' formControlName='title'><br>
+                    <label for="title">Title:</label>
+                    <input type="text" name="title" id="title" formControlName="title"><br>
                 </div>
                 <div>
-                    <label for='desc'>Description:</label>
-                    <input type='text' name='desc' id='desc' formControlName='desc'><br>
+                    <label for="desc">Description:</label>
+                    <input type="text" name="desc" id="desc" formControlName="desc"><br>
                 </div>
                 <div>
-                    <label for='urgency'>Priority:</label>
-                    <select name='urgency' id='urgency' formControlName='urgency'>
-                        <option value='LOW'>LOW</option>
-                        <option value='MEDIUM'>MEDIUM</option>
-                        <option value='HIGH'>HIGH</option>
-                        <option value='CRITICAL'>CRITICAL</option>
+                    <label for="urgency">Priority:</label>
+                    <select name="urgency" id="urgency" formControlName="urgency">
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="CRITICAL">CRITICAL</option>
                     </select><br>
                 </div>
 
                 @if(errorText()) {
-                <p class='errortext'>{{ errorText() }}</p>
+                <p class="errortext">{{ errorText() }}</p>
 
                 }
             </div> <span>
-                <button id='back' type='button' routerLink='/dashboard'>Back to dashboard</button>
-                <button type='submit'>Submit changes</button>
+                <button id="back" type="button" routerLink="/dashboard">Back to dashboard</button>
+                <button type="submit">Submit changes</button>
 
             </span>
         </form>
