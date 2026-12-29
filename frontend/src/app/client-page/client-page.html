@@ -1,7 +1,7 @@
 <div>
     <h2>My Tickets</h2>
 
-    <app-filter class="filter">
+    <app-filter>
         <label>
             Search:
             <input type="search" [(ngModel)]="searchT" />
@@ -44,7 +44,7 @@
 <div>
     <h2>Services</h2>
 
-    <app-filter class="filter">
+    <app-filter>
         <label>
             Search:
             <input type="search" [(ngModel)]="searchS" />
@@ -73,6 +73,7 @@
             Minimum price:
             <input type="number" min="0" [(ngModel)]="minPrice" /> <!--  inputs like "a" are "" -->
         </label>
+        <br>
         <label>
             Maximum price:
             <input type="number" min="0" [(ngModel)]="maxPrice" />
