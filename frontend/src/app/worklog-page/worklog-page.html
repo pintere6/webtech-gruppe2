@@ -1,0 +1,29 @@
+@if (validTicketID()) {
+
+<div class="box">
+    <section>Work log for ticket: <em>"{{ticketData()?.title}}"</em></section>
+    <section>
+        <form [formGroup]="logForm" (ngSubmit)="onSubmit()">
+            <div class="flex">
+                <div>
+                    <label for="hours">Hours spent:</label>
+                    <input formControlName="hours" id="hours" type="number" min="0" step="1.00" placeholder="1.00" />
+                </div>
+                <div>
+                    <label for="materials">Materials used</label>
+                    <textarea formControlName="materials" id="materials">
+                </textarea>
+                </div>
+            </div>
+            <span>
+                <button id="back" type="button" routerLink="/dashboard">Discard changes</button>
+                <button type="submit" [disabled]="logForm.controls.hours.invalid">Submit changes</button>
+            </span>
+        </form>
+    </section>
+</div>
+
+} @else {
+<button class="returnbtn" routerLink="/dashboard">Return to Dashboard</button>
+<p class="errortext">Invalid Ticket ID</p>
+}

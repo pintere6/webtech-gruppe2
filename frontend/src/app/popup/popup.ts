@@ -5,28 +5,27 @@ import {
   signal,
   output,
   inject,
-} from '@angular/core';
-import { ListItem } from '../util/ListItem';
-import { UnixTimeConverterPipe } from '../pipes/unix-time-converter-pipe';
-import { Router } from '@angular/router';
+} from "@angular/core";
+import { ListItem } from "../util/ListItem";
+import { UnixTimeConverterPipe } from "../pipes/unix-time-converter-pipe";
+import { Router } from "@angular/router";
+import { jwtDecode } from "jwt-decode";
 
-import { jwtDecode } from 'jwt-decode';
-
-import { DecodedJWT } from '../util/DecodedToken';
-import { kickOut } from '../util/kick';
+import { DecodedJWT } from "../util/DecodedToken";
+import { kickOut } from "../util/kick";
 
 @Component({
   imports: [UnixTimeConverterPipe],
-  selector: 'app-popup',
-  styleUrl: './popup.css',
-  templateUrl: './popup.html',
+  selector: "app-popup",
+  styleUrl: "./popup.css",
+  templateUrl: "./popup.html",
 })
 export class Popup {
   private router = inject(Router);
-  failureText = signal('');
-  dialog = viewChild.required<ElementRef<HTMLDialogElement>>('popup');
+  failureText = signal("");
+  dialog = viewChild.required<ElementRef<HTMLDialogElement>>("popup");
   selectedItem = signal<(ListItem & { service_category?: any }) | null>(null);
-  ticketNotes = viewChild<ElementRef<HTMLTextAreaElement>>('notes');
+  ticketNotes = viewChild<ElementRef<HTMLTextAreaElement>>("notes");
   showMissingNotes = signal(false);
 
   async open(item: ListItem) {
@@ -35,8 +34,8 @@ export class Popup {
   }
 
   private refresh() {
-    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-      this.router.navigate(['dashboard']);
+    this.router.navigateByUrl("/", { skipLocationChange: true }).then(() => {
+      this.router.navigate(["dashboard"]);
     });
   }
 
@@ -45,19 +44,19 @@ export class Popup {
     this.selectedItem.set(null);
   }
   async cancel(item: ListItem, reason: string) {
-    this.failureText.set('');
+    this.failureText.set("");
     if (!reason.trim()) {
-      this.failureText.set('Please enter a reason for closing!');
+      this.failureText.set("Please enter a reason for closing!");
       return;
     }
     try {
       const response = await fetch(
         `/api/tickets/${item.data?.value.id}/CLOSED`,
         {
-          method: 'PATCH',
+          method: "PATCH",
           headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage['auth_token']}`,
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage["auth_token"]}`,
           },
           body: JSON.stringify({
             notes: reason,
@@ -71,33 +70,38 @@ export class Popup {
     } catch (error) {
       console.log(error);
     } finally {
-      this.close();
       this.refresh();
     }
   }
-  async history(id: number, title: string) {
-    await this.router.navigate(['history'], {
-      state: { id, title },
+  async history(ticket_id: number, title: string) {
+    await this.router.navigate(["history"], {
+      state: { ticket_id, title },
+    });
+  }
+
+  async createTicket(service_id: number, name: string, urgency: string) {
+    await this.router.navigate(["createTicket"], {
+      state: { service_id, name, urgency },
     });
   }
   private readTicketNotes() {
-    return this.ticketNotes()?.nativeElement.value ?? '';
+    return this.ticketNotes()?.nativeElement.value ?? "";
   }
 
   private async removeAssignee() {
     const item = this.selectedItem();
 
-    if (!item || item.data?.type !== 'ticket') {
-      throw new Error('Not a ticket');
+    if (!item || item.data?.type !== "ticket") {
+      throw new Error("Not a ticket");
     }
 
     const ticketID = item.data.value.id;
 
     const response = await fetch(`/api/tickets/assignee/${ticketID}`, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage['auth_token']}`,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage["auth_token"]}`,
       },
     });
 
@@ -109,8 +113,8 @@ export class Popup {
   private async submitTicketStateChange(newState: string) {
     const item = this.selectedItem();
 
-    if (!item || item.data?.type !== 'ticket') {
-      throw new Error('Not a ticket');
+    if (!item || item.data?.type !== "ticket") {
+      throw new Error("Not a ticket");
     }
 
     const ticketID = item.data.value.id;
@@ -118,15 +122,15 @@ export class Popup {
     const notes = this.readTicketNotes().trim();
     if (notes.length <= 0) {
       this.showMissingNotes.set(true);
-      throw new Error('Missing notes');
+      throw new Error("Missing notes");
     }
     this.showMissingNotes.set(false);
 
     const response = await fetch(`/api/tickets/${ticketID}/${newState}`, {
-      method: 'PATCH',
+      method: "PATCH",
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage['auth_token']}`,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage["auth_token"]}`,
       },
       body: JSON.stringify({
         notes: notes,
@@ -138,39 +142,46 @@ export class Popup {
     }
 
     if (!response.ok) {
-      throw new Error('State change failed');
+      throw new Error("State change failed");
     }
   }
 
   ticketStart() {
-    this.submitTicketStateChange('IN_PROGRESS').then((res) => {
+    this.submitTicketStateChange("IN_PROGRESS").then((res) => {
       this.refresh();
     });
   }
   ticketHold() {
-    this.submitTicketStateChange('ON_HOLD').then((res) => {
+    this.submitTicketStateChange("ON_HOLD").then((res) => {
       this.refresh();
     });
   }
   ticketResolve() {
-    this.submitTicketStateChange('RESOLVED').then((res) => {
+    this.submitTicketStateChange("RESOLVED").then((res) => {
       this.refresh();
     });
   }
   ticketReject() {
-    this.submitTicketStateChange('NEW').then((res) => {
+    this.submitTicketStateChange("NEW").then((res) => {
       this.removeAssignee();
       this.refresh();
     });
   }
   ticketResume() {
-    this.submitTicketStateChange('IN_PROGRESS').then((res) => {
+    this.submitTicketStateChange("IN_PROGRESS").then((res) => {
       this.refresh();
     });
   }
   ticketReopen() {
-    this.submitTicketStateChange('IN_PROGRESS').then((res) => {
+    this.submitTicketStateChange("IN_PROGRESS").then((res) => {
       this.refresh();
     });
+  }
+
+  viewLog() {
+    const item = this.selectedItem();
+    const ticketID = item?.data?.value.id;
+
+    this.router.navigate([`/worklog/${ticketID}`]);
   }
 }

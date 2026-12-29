@@ -158,13 +158,14 @@
     background-color: #e5e7eb;
 }
 
+.reason-field textarea {
+    resize: none;
+}
+
 textarea {
     resize: none;
 }
 
-.errortext {
-    color: red;
-}
 
 button {
     padding: 8px 16px;
@@ -184,7 +185,8 @@ button {
     gap: 10px;
 }
 
-.reopenbtn, .startbtn {
+.reopenbtn,
+.startbtn {
     background-color: cyan;
 }
 
@@ -210,4 +212,8 @@ button {
 
 .resolvebtn:hover {
     background-color: rgb(129, 192, 34);
+}
+
+.logbutton:hover {
+    background-color: grey;
 }

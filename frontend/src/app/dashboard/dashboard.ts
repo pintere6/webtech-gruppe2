@@ -1,13 +1,13 @@
 import { Component, signal, OnInit, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { jwtDecode } from 'jwt-decode';
+import { jwtDecode } from "jwt-decode";
 
-import { DecodedJWT } from '../util/DecodedToken';
+import { DecodedJWT } from "../util/DecodedToken";
 
-import { ClientPage } from '../client-page/client-page';
-import { ManagerPage } from '../manager-page/manager-page';
-import { OwnerPage } from '../owner-page/owner-page';
+import { ClientPage } from "../client-page/client-page";
+import { ManagerPage } from "../manager-page/manager-page";
+import { OwnerPage } from "../owner-page/owner-page";
 
 @Component({
   imports: [ClientPage, ManagerPage, OwnerPage, RouterLink],
@@ -25,6 +25,6 @@ export class Dashboard implements OnInit {
 
   logout() {
     delete localStorage["auth_token"];
-    this.router.navigate(['']);
+    this.router.navigate([""]);
   }
 }

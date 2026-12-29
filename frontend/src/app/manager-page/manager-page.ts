@@ -6,6 +6,4 @@ import { Component } from "@angular/core";
   styleUrl: "../app.css",
   templateUrl: "./manager-page.html",
 })
-export class ManagerPage {
-
-}
+export class ManagerPage {}

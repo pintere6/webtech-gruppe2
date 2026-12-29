@@ -1,11 +1,19 @@
 import { Component, inject, signal } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
-import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from "@angular/forms";
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from "@angular/forms";
 
 import { hashTextSha256 } from "../util/sha256";
 import { emailError } from "@angular/forms/signals";
 
-function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
+function passwordMatchValidator(
+  group: AbstractControl,
+): ValidationErrors | null {
   const password = group.get("resetpassword")?.value;
   const confirm = group.get("resetpasswordconfirm")?.value;
 
@@ -23,15 +31,14 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
   templateUrl: "./reset-password-page.html",
 })
 export class ResetPasswordPage {
-
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
   fromProfile = history.state?.fromProfile ?? false;
 
   userId: number | null = null;
-  questionId :number | null = null;
-  questionText :string = "";
+  questionId: number | null = null;
+  questionText: string = "";
   failureText = signal("");
 
   emailChecked = signal(false);
@@ -40,14 +47,20 @@ export class ResetPasswordPage {
   showPasswordError = signal(false);
   isLoading = signal(false);
 
-  resetForm = this.fb.group({
-    resetemail: ["", [Validators.required, Validators.email]],
-    resetquestionanswer: ["", [Validators.required]],
-    resetpassword: ["", [Validators.required, Validators.minLength(8)]],
-    resetpasswordconfirm: ["", [Validators.required, Validators.minLength(8)]]
-  }, {
-    validators: passwordMatchValidator
-  });
+  resetForm = this.fb.group(
+    {
+      resetemail: ["", [Validators.required, Validators.email]],
+      resetquestionanswer: ["", [Validators.required]],
+      resetpassword: ["", [Validators.required, Validators.minLength(8)]],
+      resetpasswordconfirm: [
+        "",
+        [Validators.required, Validators.minLength(8)],
+      ],
+    },
+    {
+      validators: passwordMatchValidator,
+    },
+  );
 
   constructor() {
     this.resetForm.controls.resetquestionanswer.disable();
@@ -65,7 +78,9 @@ export class ResetPasswordPage {
     }
 
     try {
-      const response = await fetch(`/api/users/security-question?email=${encodeURIComponent(email)}`);
+      const response = await fetch(
+        `/api/users/security-question?email=${encodeURIComponent(email)}`,
+      );
 
       if (!response.ok) {
         this.showEmailError.set(true);
@@ -84,14 +99,13 @@ export class ResetPasswordPage {
       this.resetForm.controls.resetquestionanswer.enable();
       this.resetForm.controls.resetpassword.enable();
       this.resetForm.controls.resetpasswordconfirm.enable();
-
     } catch (err) {
       this.showEmailError.set(true);
     }
   }
 
   async onSubmit() {
-    if(this.isLoading()) return;
+    if (this.isLoading()) return;
     this.isLoading.set(true);
     this.failureText.set("");
     this.showAnswerError.set(false);
@@ -100,10 +114,10 @@ export class ResetPasswordPage {
     if (this.resetForm.invalid || !this.userId || !this.questionId) {
       if (this.resetForm.hasError("passwordMismatch")) {
         this.showPasswordError.set(true);
-      }else {
-        this.failureText.set("Password is to short")
+      } else {
+        this.failureText.set("Password is to short");
       }
-       this.isLoading.set(false);
+      this.isLoading.set(false);
       return;
     }
 
@@ -111,7 +125,9 @@ export class ResetPasswordPage {
 
     try {
       const passwordHash = await hashTextSha256(formData.resetpassword ?? "");
-      const answerHash = await hashTextSha256(formData.resetquestionanswer ?? "");
+      const answerHash = await hashTextSha256(
+        formData.resetquestionanswer ?? "",
+      );
 
       const response = await fetch(`/api/users/${this.userId}`, {
         method: "PATCH",
@@ -121,7 +137,7 @@ export class ResetPasswordPage {
         body: JSON.stringify({
           question_id: this.questionId,
           answer: answerHash,
-          newPassword: passwordHash
+          newPassword: passwordHash,
         }),
       });
 
@@ -134,7 +150,7 @@ export class ResetPasswordPage {
     } catch (err) {
       this.failureText.set("Server not reachable: " + err);
     } finally {
-      this.isLoading.set(false); 
+      this.isLoading.set(false);
     }
   }
 }

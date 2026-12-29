@@ -25,7 +25,8 @@
         </div>
         @if (current.role === "CLIENT") {
         <div class="popup-footer">
-            <button class="btn request">Request</button>
+            <button class="btn request"
+                (click)="createTicket(current.data!.value.id,current.data!.value.name, current.data!.value.priority )">Request</button>
         </div>
         }
         } @else {
@@ -66,7 +67,7 @@
         @if (current.data!.value.status === 'NEW' && current.role === "CLIENT") {
         <label class="reason-field">
             Reason for closing
-            <textarea #reason placeholder="Enter a reason"></textarea>
+            <textarea #reason rows="3" placeholder="Enter a reason"></textarea>
             <p class="errortext">{{failureText()}}</p>
         </label>
         <div class="popup-footer">
@@ -142,6 +143,7 @@
                 }
                 }
             </div>
+            <button class="logbutton" (click)="viewLog()">Edit Log</button>
             <button class="btn history"
                 (click)="history(current.data?.value.id,current.data?.value.title )">History</button>
 

@@ -10,5 +10,4 @@ import { Popup } from "../popup/popup";
 })
 export class HorizontalList {
   items = input<ListItem[]>([]);
- 
 }

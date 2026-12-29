@@ -134,7 +134,7 @@ CREATE TABLE work_log (
     ticket_id INT NOT NULL,
     time_spent decimal(10,2) NOT NULL,
     material TEXT,
-    created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
+    updated_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
     CONSTRAINT fk_worklog_ticket
         FOREIGN KEY (ticket_id)
         REFERENCES ticket (id)
@@ -159,15 +159,18 @@ CREATE TABLE rating (
 );
 -- 1. address
 INSERT INTO address (country, province, plz, city, street, house_nr, room_nr, floor) VALUES
-('AT', 'Kärnten', 9581, 'Ledenitzen', 'Mittagskogelweg', '12', NULL, NULL),
-('AT', 'Kärnten', 9500, 'Spital', 'Spittaler Straße', '10', NULL, 1),
-('AT', 'Kärnten', 8000, 'Irgendwas', 'St. Martiner Straße', '30', NULL, NULL);
+('AT', 'Carinthia', 9581, 'Ledenitzen', 'Mittagskogelweg', '12', NULL, NULL),
+('AT', 'Carinthia', 9500, 'Spital', 'Spittalerstraße', '10', NULL, 1),
+('AT', 'Carinthia', 8000, 'Sample City', 'St. Martin Straße', '30', NULL, NULL);
 
 
 -- 2. security_question
 INSERT INTO security_question (question_TEXT) VALUES
-('Wie lautet der Name Ihres ersten Haustiers?'),
-('In welcher Stadt wurden Sie geboren?');
+('What was the name of your first pet?'),
+('In which city were you born?'),
+('What was the name of your elementary school?'),
+('What is the name of the street where you grew up?'),
+('What was your childhood nickname?');
 
 -- 3. users (1 Client, 1 Serviceowner)
 INSERT INTO users (email, hashed_pw, role, firstname, lastname, address_id) VALUES
@@ -178,8 +181,8 @@ INSERT INTO users (email, hashed_pw, role, firstname, lastname, address_id) VALU
 
 -- 4. service_category
 INSERT INTO service_category (title, description) VALUES
-('IT-Support', 'Hilfe bei Hard- und Softwareproblemen'),
-('Gebäudetechnik', 'Wartung, Reparaturen und Haustechnik-Services');
+('IT Support', 'Help with hardware and software issues'),
+('Building Services', 'Maintenance, repairs, and facility services');
 
 -- 5. user_question
 INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
@@ -188,40 +191,64 @@ INSERT INTO user_question (user_id, question_id, correct_answer) VALUES
 (3, 1, '$argon2id$v=19$m=65536,t=3,p=4$GV8yIeeBNjutDik43Z1DGg$ZAA+TqTp6ABT2sZIpsldF7BFPXrLwK0IEGSApS2JKrQ');
 
 -- 6. service (erstellt von Serviceowner mit id = 2)
-INSERT INTO service (owner_id, category_id, terms, name, description, price, available, visible) VALUES
-(2, 1, 'Wichtige Regeln','Arbeitsplatz-Einrichtung', 'Komplette Einrichtung von Laptop, Monitoren und VPN-Zugang', 89.90, true, true),
-(2, 1, 'Wichtige Regeln','MS-Office Hilfe', 'Hilfe mit MS-Office Produkte', 10.90, true, true),
-(2, 1, 'Wichtige Regeln','Windows Hilfe', 'Hilfe mit Windows-Problemen', 15.00, true, true),
-(2, 1, 'Wichtige Regeln','Microsoft Account Setup', 'Setup von Microsoft Account mit Windows und Office', 28.95, true, true),
-(2, 1, 'Wichtige Regeln','Schlüsseldienst', 'Austauschen von Chipkarten-Schlössern und Ausstellen neuer Karten', 70.00, true, true),
-(2, 1, 'Wichtige Regeln','Glühbirne Wechseln', 'Austausch von Glühbirnen', 1.99, true, true),
-(2, 2, 'Wichtige Regeln','Klimaanlagen-Wartung', 'Jährliche Inspektion und Filterreinigung für Büroräume', 149.00, true, true);
+INSERT INTO service (owner_id, category_id, terms, name, description, price, available, visible, priority) VALUES
+(2, 1, 'Provide device and account details upfront. Active network required for VPN.', 'Workstation Setup', 'Complete setup of a laptop, monitors, and VPN access', 89.90, true, true, 'HIGH'),
+(2, 1, 'Have Microsoft account credentials ready. Licenses not included.', 'Microsoft Office Help', 'Help with Microsoft Office applications', 10.90, true, true, 'LOW'),
+(2, 1, 'Describe the issue and share your Windows version. Restart may be required.', 'Windows Support', 'Help with Windows issues', 15.00, true, true, 'LOW'),
+(2, 1, 'Access to verification email required. License fees not included.', 'Microsoft Account Setup', 'Set up a Microsoft account for Windows and Office', 28.95, true, true, 'MEDIUM'),
+(2, 1, 'ID required. Replacement cards issued to authorized holders only.', 'Access Card Service', 'Replace chip-card locks and issue new access cards', 70.00, true, true, 'CRITICAL'),
+(2, 1, 'Specify bulb type and ensure safe access. Special bulbs cost extra.', 'Light Bulb Replacement', 'Replace light bulbs', 1.99, true, true, 'LOW'),
+(2, 2, 'Ensure clear access to the unit. Replacement parts billed separately.', 'Air Conditioning Maintenance', 'Annual inspection and filter cleaning for office rooms', 149.00, true, true, 'MEDIUM');
 
 -- 7. ticket (erstellt von Client mit id = 1)
 INSERT INTO ticket (service_id, client_id, assigned_id, title, description, priority, status, reason, resolve_summary) VALUES
-(1, 1, 2, 'VPN-Verbindung bricht ständig ab', 'Seit dem letzten Update trennt sich der VPN-Client alle 10 Minuten.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
-(2, 1, 2, 'Word funktioniert nicht', ':(', 'LOW', 'RESOLVED', NULL, NULL),
-(2, 1, 2, 'Word funktioniert schon WIEDER nicht', '>:(', 'MEDIUM', 'ON_HOLD', NULL, NULL),
-(2, 1, 2, 'PowerPoint Präsentation corrupted', 'PowerPoint gibt eine Fehlermeldung aus, dass presentation_final_v2.pptx corrupted ist.', 'MEDIUM', 'CLOSED', NULL, NULL),
-(5, 1, 2, 'Schlüssel verloren', 'Hab die Chipkarte verlegt', 'HIGH', 'IN_PROGRESS', NULL, NULL),
-(6, 1, 2, 'Ich sitz im Dunkeln', 'Die Glühbirne ist kaputt. Ich will nur Word im dark-mode, nicht mein Büro!', 'HIGH', 'ASSIGNED', NULL, NULL),
-(7, 1, 2, 'Klimaanlage im Besprechungsraum kühlt nicht', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'CLOSED', 'Kein Bedarf', NULL),
-(7, 1, NULL, 'Klimaanlage im Besprechungsraum kühlt nicht schon wieder', 'Das Gerät läuft, aber es kommt nur warme Luft heraus.', 'MEDIUM', 'NEW', NULL, NULL);
+(1, 1, 2, 'VPN connection keeps dropping', 'Since the latest update, the VPN client disconnects every 10 minutes.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
+(2, 1, 2, 'Word is not working', 'Microsoft Word fails to open documents.', 'LOW', 'RESOLVED', NULL, 'Repaired the Office installation and confirmed that documents open correctly.'),
+(2, 1, 2, 'Word stopped working again', 'Microsoft Word closes unexpectedly when opening a document.', 'MEDIUM', 'ON_HOLD', NULL, NULL),
+(2, 1, 2, 'PowerPoint presentation is corrupted', 'PowerPoint reports that presentation_final_v2.pptx is corrupted.', 'MEDIUM', 'CLOSED', NULL, 'Recovered the presentation from the latest available backup.'),
+(5, 1, 2, 'Lost access card', 'I misplaced my access card.', 'HIGH', 'IN_PROGRESS', NULL, NULL),
+(6, 1, 2, 'The office light is out', 'The bulb is broken. I only wanted dark mode in Word, not in my office!', 'HIGH', 'ASSIGNED', NULL, NULL),
+(7, 1, 2, 'Meeting room air conditioner is not cooling', 'The unit is running, but only warm air is coming out.', 'MEDIUM', 'CLOSED', NULL, 'Cooling was restored after cleaning the filter.'),
+(7, 1, NULL, 'Meeting room air conditioner is not cooling again', 'The unit is running, but only warm air is coming out.', 'MEDIUM', 'NEW', NULL, NULL);
 
 
 -- 8. ticket_state_change
-INSERT INTO ticket_state_change (ticket_id, changed_by_id, old_status, new_status, notes) VALUES
-(1, 3, 'NEW', 'ASSIGNED', 'Ticket akzeptiert.'),
-(1, 2, 'ASSIGNED', 'IN_PROGRESS', 'Analyse der Log-Dateien gestartet.'),
-(2, 2, 'NEW', 'RESOLVED', 'Ticket nicht akzeptiert.');
+INSERT INTO ticket_state_change(ticket_id, changed_by_id, old_status, new_status, notes, updated_at) VALUES
+(1, 1, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 1),
+(1, 3, 'NEW', 'ASSIGNED', 'Ticket assigned to the service owner.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 2),
+(1, 2, 'ASSIGNED', 'IN_PROGRESS', 'Started analyzing the connection logs.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 3),
+(2, 3, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 4),
+(2, 3, 'NEW', 'ASSIGNED', 'Ticket assigned to the service owner.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 5),
+(2, 2, 'ASSIGNED', 'IN_PROGRESS', 'Started troubleshooting the Office installation.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 6),
+(2, 2, 'IN_PROGRESS', 'RESOLVED', 'Repaired the Office installation and verified that it works.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 7),
+(3, 1, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 8),
+(3, 3, 'NEW', 'ASSIGNED', 'Ticket assigned to the service owner.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 9),
+(3, 2, 'ASSIGNED', 'IN_PROGRESS', 'Started investigating the repeated application failure.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 10),
+(3, 2, 'IN_PROGRESS', 'ON_HOLD', 'Paused troubleshooting while waiting for the client to provide more details.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 11),
+(4, 1, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 12),
+(4, 3, 'NEW', 'ASSIGNED', 'Ticket assigned to the service owner.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 13),
+(4, 2, 'ASSIGNED', 'IN_PROGRESS', 'Started recovery and validation of the presentation file.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 14),
+(4, 2, 'IN_PROGRESS', 'RESOLVED', 'Recovered the presentation from the latest available backup.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 15),
+(4, 3, 'RESOLVED', 'CLOSED', 'Client confirmed the file was recovered; ticket closed.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 16),
+(5, 1, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 17),
+(5, 3, 'NEW', 'ASSIGNED', 'Ticket assigned to the service owner.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 18),
+(5, 2, 'ASSIGNED', 'IN_PROGRESS', 'Started verifying access-card ownership before issuing a replacement.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 19),
+(6, 1, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 20),
+(6, 3, 'NEW', 'ASSIGNED', 'Ticket assigned to the service owner.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 21),
+(7, 3, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 22),
+(7, 3, 'NEW', 'ASSIGNED', 'Ticket assigned to the service owner.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 23),
+(7, 2, 'ASSIGNED', 'IN_PROGRESS', 'Started inspecting the air conditioning unit.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 24),
+(7, 2, 'IN_PROGRESS', 'RESOLVED', 'Cleaned the filter and verified that cooling was restored.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 25),
+(7, 3, 'RESOLVED', 'CLOSED', 'Client confirmed the resolve; ticket closed.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 26),
+(8, 1, 'NEW', 'NEW', 'Ticket created and awaiting assignment.', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT + 27);
 
 
 -- 9. work_log
 INSERT INTO work_log (ticket_id, time_spent, material) VALUES
-(1, 2, 'Keine Hardware benötigt, Software-Konfiguration angepasst'),
-(2, 5, '1x Ersatzfilter Typ B, 500ml Kältemittel R32');
+(1, 2, 'No hardware required; adjusted the software configuration.'),
+(2, 5, 'One type B replacement filter and 500 ml of R32 refrigerant.');
 
 -- 10. rating (Client id = 1 bewertet beide Services)
 INSERT INTO rating (service_id, client_id, rating, message) VALUES
-(1, 1, 4, 'Sehr schnelle Reaktion, Problem wird bereits aktiv bearbeitet.'),
-(2, 1, 5, 'Top Service! Techniker war pünktlich und alles läuft wieder einwandfrei.');
+(1, 1, 4, 'Very quick response; the issue is already being actively investigated.'),
+(2, 1, 5, 'Excellent service! The technician arrived on time and everything is working perfectly again.');

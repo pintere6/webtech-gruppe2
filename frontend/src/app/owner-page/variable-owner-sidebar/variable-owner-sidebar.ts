@@ -11,5 +11,4 @@ import { InboxSidebar } from "./inbox-sidebar/inbox-sidebar";
 })
 export class VariableOwnerSidebar {
   selectedOption = signal("Inbox");
-
 }
