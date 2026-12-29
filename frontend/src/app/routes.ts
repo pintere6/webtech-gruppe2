@@ -1,47 +1,47 @@
-import { Routes } from "@angular/router";
-import { LoginPage } from "./login-page/login-page";
-import { RegisterPage } from "./register-page/register-page";
-import { ResetPasswordPage } from "./reset-password-page/reset-password-page";
-import { Dashboard } from "./dashboard/dashboard";
-import { History } from "./history/history";
-import { CreateTicket } from "./create-ticket/create-ticket";
-import { WorklogPage } from "./worklog-page/worklog-page";
+import { Routes } from '@angular/router';
+import { LoginPage } from './login-page/login-page';
+import { RegisterPage } from './register-page/register-page';
+import { ResetPasswordPage } from './reset-password-page/reset-password-page';
+import { Dashboard } from './dashboard/dashboard';
+import { History } from './history/history';
+import { CreateTicket } from './create-ticket/create-ticket';
+import { WorklogPage } from './worklog-page/worklog-page';
 
 const routeConfig: Routes = [
   {
-    path: "",
+    path: '',
     component: LoginPage,
-    title: "Log In",
+    title: 'Log In',
   },
   {
-    path: "register",
+    path: 'register',
     component: RegisterPage,
-    title: "New User",
+    title: 'New User',
   },
   {
-    path: "resetpassword",
+    path: 'resetpassword',
     component: ResetPasswordPage,
-    title: "Reset Password",
+    title: 'Reset Password',
   },
   {
-    path: "worklog/:ticket",
+    path: 'worklog/:ticket',
     component: WorklogPage,
-    title: "Work log",
+    title: 'Work log',
   },
   {
-    path: "dashboard",
+    path: 'dashboard',
     component: Dashboard,
-    title: "Dashboard",
+    title: 'Dashboard',
   },
   {
-    path: "history",
+    path: 'history',
     component: History,
-    title: "History",
+    title: 'History',
   },
   {
-    path: "createTicket",
+    path: 'createTicket',
     component: CreateTicket,
-    title: "CreateTicket",
+    title: 'CreateTicket',
   },
 ];
 

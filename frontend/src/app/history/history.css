@@ -37,7 +37,7 @@ li::before {
     left: 0.75em;
     width: 2px;
     background: grey;
-    content: "";
+    content: '';
 }
 
 .dot {

@@ -1,106 +1,106 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const pool = require("../db");
-const argon2 = require("argon2");
-const jwt = require("jsonwebtoken");
+const pool = require('../db');
+const argon2 = require('argon2');
+const jwt = require('jsonwebtoken');
 
-const authenticateToken = require("../middlewares/auth");
-const VALID_ROLES = ["CLIENT", "MANAGER", "SERVICE_OWNER"];
+const authenticateToken = require('../middlewares/auth');
+const VALID_ROLES = ['CLIENT', 'MANAGER', 'SERVICE_OWNER'];
 
 function validateUserBody(body) {
     const errors = [];
 
-    if (!body || typeof body !== "object") {
-        return ["Request body is missing or invalid"];
+    if (!body || typeof body !== 'object') {
+        return ['Request body is missing or invalid'];
     }
 
-    if (typeof body.email !== "string" || body.email.trim() === "") {
-        errors.push("email must be a non-empty string");
+    if (typeof body.email !== 'string' || body.email.trim() === '') {
+        errors.push('email must be a non-empty string');
     } else if (body.email.length > 100) {
-        errors.push("email must not exceed 100 characters");
+        errors.push('email must not exceed 100 characters');
     }
 
-    if (typeof body.password !== "string" || body.password.trim() === "") {
-        errors.push("password must be a non-empty string");
+    if (typeof body.password !== 'string' || body.password.trim() === '') {
+        errors.push('password must be a non-empty string');
     }
 
-    if (typeof body.firstname !== "string" || body.firstname.trim() === "") {
-        errors.push("firstname must be a non-empty string");
+    if (typeof body.firstname !== 'string' || body.firstname.trim() === '') {
+        errors.push('firstname must be a non-empty string');
     } else if (body.firstname.length > 100) {
-        errors.push("firstname must not exceed 100 characters");
+        errors.push('firstname must not exceed 100 characters');
     }
 
-    if (typeof body.lastname !== "string" || body.lastname.trim() === "") {
-        errors.push("lastname must be a non-empty string");
+    if (typeof body.lastname !== 'string' || body.lastname.trim() === '') {
+        errors.push('lastname must be a non-empty string');
     } else if (body.lastname.length > 100) {
-        errors.push("lastname must not exceed 100 characters");
+        errors.push('lastname must not exceed 100 characters');
     }
 
     if (!Number.isInteger(body.question_id) || body.question_id <= 0) {
-        errors.push("question_id must be a positive integer");
+        errors.push('question_id must be a positive integer');
     }
 
-    if (typeof body.answer !== "string" || body.answer.trim() === "") {
-        errors.push("answer must be a non-empty string");
+    if (typeof body.answer !== 'string' || body.answer.trim() === '') {
+        errors.push('answer must be a non-empty string');
     }
 
-    if (typeof body.country !== "string" || body.country.trim().length !== 2) {
-        errors.push("country must be a 2-letter string");
+    if (typeof body.country !== 'string' || body.country.trim().length !== 2) {
+        errors.push('country must be a 2-letter string');
     }
 
-    if (typeof body.province !== "string" || body.province.trim() === "") {
-        errors.push("province must be a non-empty string");
+    if (typeof body.province !== 'string' || body.province.trim() === '') {
+        errors.push('province must be a non-empty string');
     } else if (body.province.length > 100) {
-        errors.push("province must not exceed 100 characters");
+        errors.push('province must not exceed 100 characters');
     }
 
     if (!Number.isInteger(body.plz) || body.plz <= 0) {
-        errors.push("plz must be a positive integer");
+        errors.push('plz must be a positive integer');
     }
 
-    if (typeof body.city !== "string" || body.city.trim() === "") {
-        errors.push("city must be a non-empty string");
+    if (typeof body.city !== 'string' || body.city.trim() === '') {
+        errors.push('city must be a non-empty string');
     } else if (body.city.length > 100) {
-        errors.push("city must not exceed 100 characters");
+        errors.push('city must not exceed 100 characters');
     }
 
-    if (typeof body.street !== "string" || body.street.trim() === "") {
-        errors.push("street must be a non-empty string");
+    if (typeof body.street !== 'string' || body.street.trim() === '') {
+        errors.push('street must be a non-empty string');
     } else if (body.street.length > 100) {
-        errors.push("street must not exceed 100 characters");
+        errors.push('street must not exceed 100 characters');
     }
 
-    if (typeof body.house_nr !== "string" || body.house_nr.trim() === "") {
-        errors.push("house_nr must be a non-empty string");
+    if (typeof body.house_nr !== 'string' || body.house_nr.trim() === '') {
+        errors.push('house_nr must be a non-empty string');
     } else if (body.house_nr.length > 5) {
-        errors.push("house_nr must not exceed 5 characters");
+        errors.push('house_nr must not exceed 5 characters');
     }
 
     if (body.room_nr !== undefined && body.room_nr !== null) {
-        if (typeof body.room_nr !== "string") {
-            errors.push("room_nr must be a string or null");
+        if (typeof body.room_nr !== 'string') {
+            errors.push('room_nr must be a string or null');
         } else if (body.room_nr.length > 10) {
-            errors.push("room_nr must not exceed 10 characters");
+            errors.push('room_nr must not exceed 10 characters');
         }
     }
 
     if (body.floor !== undefined && body.floor !== null && !Number.isInteger(body.floor)) {
-        errors.push("floor must be an integer or null");
+        errors.push('floor must be an integer or null');
     }
 
     return errors;
 }
 
 // user login
-router.post("/users/login", async (req, res) => {
+router.post('/users/login', async (req, res) => {
 
     // input validation
     const { email, password } = req.body ?? {};
 
-    if (typeof email !== "string" || email.trim() === "" ||
-        typeof password !== "string" || password.trim() === "") {
+    if (typeof email !== 'string' || email.trim() === '' ||
+        typeof password !== 'string' || password.trim() === '') {
 
-        return res.status(400).json({ error: "Email and password are required!" });
+        return res.status(400).json({ error: 'Email and password are required!' });
     }
 
     // db query
@@ -113,7 +113,7 @@ router.post("/users/login", async (req, res) => {
         );
 
         if (result.rowCount === 0) {
-            return res.status(401).json({ error: "Invalid email!" });
+            return res.status(401).json({ error: 'Invalid email!' });
         }
 
         const user = result.rows[0];
@@ -122,24 +122,24 @@ router.post("/users/login", async (req, res) => {
         const validPassword = await argon2.verify(user.hashed_pw, password);
 
         if (!validPassword) {
-            return res.status(401).json({ error: "Invalid password!" });
+            return res.status(401).json({ error: 'Invalid password!' });
         }
 
         // generate JWT
         const token = jwt.sign(
             { id: user.id, role: user.role },
             process.env.JWT_SECRET,
-            { expiresIn: "2h", algorithm: "HS256" }
+            { expiresIn: '2h', algorithm: 'HS256' }
         );
 
         return res.status(200).json({ token });
 
     } catch (error) {
-        return res.status(500).json({ error: "Internal server error." });
+        return res.status(500).json({ error: 'Internal server error.' });
     }
 });
 
-router.post("/users", async (req, res) => {
+router.post('/users', async (req, res) => {
     const { email, password, firstname, lastname, question_id, answer, country, province, plz, city, street, house_nr, room_nr = null, floor = null } = req.body ?? {};
     const errors = validateUserBody(req.body);
     if (errors.length > 0) {
@@ -147,14 +147,14 @@ router.post("/users", async (req, res) => {
     }
     const client = await pool.connect();
     try {
-        await client.query("BEGIN");
+        await client.query('BEGIN');
         const existingUser = await client.query(
             `SELECT id FROM users WHERE email = $1`,
             [email]
         );
 
         if (existingUser.rowCount > 0) {
-            return res.status(409).json({ error: "Email already registered!" });
+            return res.status(409).json({ error: 'Email already registered!' });
         }
 
         const hashedPassword = await argon2.hash(password);
@@ -181,19 +181,19 @@ router.post("/users", async (req, res) => {
              VALUES ($1, $2, $3)`,
             [userId, question_id, hashedAnswer]
         );
-        await client.query("COMMIT");
+        await client.query('COMMIT');
         return res.status(201).json({ id: userId, address_id: addressId });
 
     } catch (error) {
-        await client.query("ROLLBACK");
-        return res.status(500).json({ error: "Internal server error." });
+        await client.query('ROLLBACK');
+        return res.status(500).json({ error: 'Internal server error.' });
     } finally {
         client.release();
     }
 });
 
 // get all security questions
-router.get("/security-questions", async (req, res) => {
+router.get('/security-questions', async (req, res) => {
     try {
         const result = await pool.query(
             `SELECT id, question_text
@@ -204,17 +204,17 @@ router.get("/security-questions", async (req, res) => {
         return res.status(200).json(result.rows);
 
     } catch (error) {
-        return res.status(500).json({ error: "Internal server error." });
+        return res.status(500).json({ error: 'Internal server error.' });
     }
 });
 
 // get users security question
-router.get("/users/security-question", async (req, res) => {
+router.get('/users/security-question', async (req, res) => {
 
     const { email } = req.query;
 
-    if (typeof email !== "string" || email === "") {
-        return res.status(400).json({ error: "Email is required!" });
+    if (typeof email !== 'string' || email === '') {
+        return res.status(400).json({ error: 'Email is required!' });
     }
 
     try {
@@ -230,22 +230,22 @@ router.get("/users/security-question", async (req, res) => {
         );
 
         if (result.rowCount === 0) {
-            return res.status(404).json({ error: "Security question not found!" });
+            return res.status(404).json({ error: 'Security question not found!' });
         }
 
         return res.status(200).json(result.rows[0]);
 
     } catch (error) {
-        return res.status(500).json({ error: "Internal server error." });
+        return res.status(500).json({ error: 'Internal server error.' });
     }
 });
 
 // get user info
-router.get("/users", authenticateToken, async (req, res) => {
+router.get('/users', authenticateToken, async (req, res) => {
 
     // check authorization
-    if (req.user.role !== "MANAGER") {
-        return res.status(403).json({ error: "Access denied!" });
+    if (req.user.role !== 'MANAGER') {
+        return res.status(403).json({ error: 'Access denied!' });
     }
 
     try {
@@ -257,16 +257,16 @@ router.get("/users", authenticateToken, async (req, res) => {
         return res.status(200).json(userInfo.rows);
 
     } catch (err) {
-        return res.status(500).json({ error: "Database query failed: " + err.message });
+        return res.status(500).json({ error: 'Database query failed: ' + err.message });
     }
 });
 
 // get user info
-router.get("/users/:id", authenticateToken, async (req, res) => {
+router.get('/users/:id', authenticateToken, async (req, res) => {
 
     // check authorization
     if (req.user.id !== Number(req.params.id)) {
-        return res.status(403).json({ error: "Access denied!" });
+        return res.status(403).json({ error: 'Access denied!' });
     }
 
     try {
@@ -290,29 +290,29 @@ router.get("/users/:id", authenticateToken, async (req, res) => {
         return res.status(200).json(userInfo);
 
     } catch (err) {
-        return res.status(500).json({ error: "Database query failed: " + err.message });
+        return res.status(500).json({ error: 'Database query failed: ' + err.message });
     }
 });
 
 // update user info
-router.put("/users/:id", authenticateToken, async (req, res) => {
-    res.status(501).json({ error: "not yet implemented" });
+router.put('/users/:id', authenticateToken, async (req, res) => {
+    res.status(501).json({ error: 'not yet implemented' });
 });
 
 // Updates the role from a user
-router.patch("/users/role/:id", authenticateToken, async (req, res) => {
+router.patch('/users/role/:id', authenticateToken, async (req, res) => {
     // role validation
-    if (!(req.user.role === "MANAGER")) {
-        return res.status(403).json({ error: "Access denied!" });
+    if (!(req.user.role === 'MANAGER')) {
+        return res.status(403).json({ error: 'Access denied!' });
     }
     // input validation
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 0) {
-        return res.status(400).json({ error: "User ID must be a non-negative integer!" });
+        return res.status(400).json({ error: 'User ID must be a non-negative integer!' });
     }
     const role = req.body.role;
-    if (typeof role !== "string" || VALID_ROLES.includes(role)) {
-        return res.status(400).json({ error: "Invalid role!" });
+    if (typeof role !== 'string' || VALID_ROLES.includes(role)) {
+        return res.status(400).json({ error: 'Invalid role!' });
 
     }
     try {
@@ -322,19 +322,19 @@ router.patch("/users/role/:id", authenticateToken, async (req, res) => {
             RETURNING *;`,
             [role]);
         if (response.rowCount !== 1) {
-            return res.status(404).json({ error: "User not found!" });
+            return res.status(404).json({ error: 'User not found!' });
         }
-        return res.status(200).json({ message: "Role updated successful!", user: response.rows[0] });
+        return res.status(200).json({ message: 'Role updated successful!', user: response.rows[0] });
 
     } catch (error) {
         console.log(error);
-        return res.status(500).json({ error: "Internal server error." });
+        return res.status(500).json({ error: 'Internal server error.' });
 
     }
 });
 
 // reset password
-router.patch("/users/:id", async (req, res) => {
+router.patch('/users/:id', async (req, res) => {
 
     // input validation
     const id = Number(req.params.id);
@@ -342,10 +342,10 @@ router.patch("/users/:id", async (req, res) => {
 
     if (!Number.isInteger(id) || id <= 0 ||
         !Number.isInteger(question_id) || question_id <= 0 ||
-        typeof answer !== "string" || answer === "" ||
-        typeof newPassword !== "string" || newPassword === "") {
+        typeof answer !== 'string' || answer === '' ||
+        typeof newPassword !== 'string' || newPassword === '') {
 
-        return res.status(400).json({ error: "All fields are required and must be valid!" });
+        return res.status(400).json({ error: 'All fields are required and must be valid!' });
     }
 
     try {
@@ -358,7 +358,7 @@ router.patch("/users/:id", async (req, res) => {
         );
 
         if (result.rowCount === 0) {
-            return res.status(404).json({ error: "Not found!" });
+            return res.status(404).json({ error: 'Not found!' });
         }
 
         const userQuestion = result.rows[0];
@@ -367,7 +367,7 @@ router.patch("/users/:id", async (req, res) => {
         const validAnswer = await argon2.verify(userQuestion.correct_answer, answer);
 
         if (!validAnswer) {
-            return res.status(400).json({ error: "Invalid security answer!" });
+            return res.status(400).json({ error: 'Invalid security answer!' });
         }
 
         // hash new password
@@ -382,13 +382,13 @@ router.patch("/users/:id", async (req, res) => {
         );
 
         if (updateResult.rowCount !== 1) {
-            return res.status(404).json({ error: "User not found!" });
+            return res.status(404).json({ error: 'User not found!' });
         }
 
-        return res.status(200).json({ message: "Password successfully updated!" });
+        return res.status(200).json({ message: 'Password successfully updated!' });
 
     } catch (error) {
-        return res.status(500).json({ error: "Internal server error." });
+        return res.status(500).json({ error: 'Internal server error.' });
     }
 });
 
