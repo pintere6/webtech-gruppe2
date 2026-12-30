@@ -1,18 +1,18 @@
-<div class="page">
-    <section class="selectShow">
-        <label for="options">Show </label>
-        <select id="options" [(ngModel)]="selectedOption">
+<div class='page'>
+    <section class='selectShow'>
+        <label for='options'>Show </label>
+        <select id='options' [(ngModel)]='selectedOption'>
             <option>Inbox</option>
             <option>Workload</option>
         </select>
     </section>
-    <section class="content">
-        @if(selectedOption() === "Workload") {
+    <section class='content'>
+        @if(selectedOption() === 'Workload') {
             <app-workload-sidebar/>
-        } @else if (selectedOption() === "Inbox") {
+        } @else if (selectedOption() === 'Inbox') {
             <app-inbox-sidebar/>
         } @else {
-            <p class="errorText">Invalid option for variable-owner-sidebar</p>
+            <p class='errorText'>Invalid option for variable-owner-sidebar</p>
         }
     </section>
 </div>

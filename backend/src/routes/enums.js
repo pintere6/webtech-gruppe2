@@ -1,10 +1,10 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const pool = require("../db");
-const authenticateToken = require("../middlewares/auth");
+const pool = require('../db');
+const authenticateToken = require('../middlewares/auth');
 
 // get priorities
-router.get("/priorities", authenticateToken, async (req, res) => {
+router.get('/priorities', authenticateToken, async (req, res) => {
     try {
         const response = await pool.query(
             `SELECT unnest(enum_range(NULL::priorities)) AS value;`
@@ -15,11 +15,11 @@ router.get("/priorities", authenticateToken, async (req, res) => {
         res.status(200).json({priorities });
 
     } catch (error) {
-        return res.status(500).json({error: "Internal server error"});
+        return res.status(500).json({error: 'Internal server error'});
     }
 
 });
-router.get("/states", authenticateToken, async (req, res) => {
+router.get('/states', authenticateToken, async (req, res) => {
     try {
        const response = await pool.query(
             `SELECT unnest(enum_range(NULL::states)) AS value;`
@@ -30,7 +30,7 @@ router.get("/states", authenticateToken, async (req, res) => {
         res.status(200).json({ states });
 
     } catch (error) {
-        return res.status(500).json({error: "Internal server error"});
+        return res.status(500).json({error: 'Internal server error'});
     }
 
 });
