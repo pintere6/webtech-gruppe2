@@ -1,11 +1,11 @@
-<div id="history">
-    <h2>History of <em>"{{title}}"</em></h2>
+<div id='history'>
+    <h2>History of <em>'{{title}}'</em></h2>
     @if(ticketHistory().length !== 0) {
     <ol>
         @for(change of ticketHistory(); track change.id) {
         <li>
-            <span class="dot"></span>
-            <div class="content">
+            <span class='dot'></span>
+            <div class='content'>
                 <strong>{{ change.new_status }}</strong>
                 @if(change.email){
                 <p>Changed By: {{ change.email}} </p>
@@ -18,9 +18,9 @@
         }
     </ol>
     } @else {
-    <p class="errortext">No history found!</p>
+    <p class='errortext'>No history found!</p>
     }
     <span>
-        <button routerLink="/dashboard">Back to dashboard</button>
+        <button routerLink='/dashboard'>Back to dashboard</button>
     </span>
 </div>

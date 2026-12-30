@@ -63,16 +63,6 @@ button {
     cursor: pointer;
 }
 
-/* Save button */
-button[type="submit"] {
-    background-color: #AAEEFF;
-}
-
-/* Hover effect */
-button:hover {
-    background-color: #d7f7ff;
-}
-
 /* Disabled buttons */
 button:disabled {
     background-color: lightgrey;

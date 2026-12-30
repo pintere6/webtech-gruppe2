@@ -1,18 +1,18 @@
-import { Component, signal } from "@angular/core";
+import { Component, signal } from '@angular/core';
 
 @Component({
   imports: [],
-  selector: "app-filter",
-  styleUrl: "./filter.css",
+  selector: 'app-filter',
+  styleUrl: './filter.css',
   template: `
-    <div class="filter-container">
-      <button class="filter-button" (click)="toggleFilter()">
+    <div class='filter-container'>
+      <button class='filter-button' (click)='toggleFilter()'>
         Filter
-        <span>{{ isOpen() ? "▲" : "▼" }}</span>
+        <span>{{ isOpen() ? '▲' : '▼' }}</span>
       </button>
 
       @if (isOpen()) {
-        <div class="filter-content">
+        <div class='filter-content'>
           <ng-content></ng-content>
         </div>
       }

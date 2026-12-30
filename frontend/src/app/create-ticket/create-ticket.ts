@@ -1,20 +1,20 @@
-import { Component, inject, signal } from "@angular/core";
-import { RouterLink, Router } from "@angular/router";
-import { ReactiveFormsModule, FormBuilder, Validators } from "@angular/forms";
-import { jwtDecode } from "jwt-decode";
-import { kickOut } from "../util/kick";
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink, Router } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { jwtDecode } from 'jwt-decode';
+import { kickOut } from '../util/kick';
 
-import { DecodedJWT } from "../util/DecodedToken";
+import { DecodedJWT } from '../util/DecodedToken';
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
-  selector: "app-create-ticket",
-  styleUrl: "./create-ticket.css",
-  templateUrl: "create-ticket.html",
+  selector: 'app-create-ticket',
+  styleUrl: './create-ticket.css',
+  templateUrl: 'create-ticket.html',
 })
 export class CreateTicket {
   private fb = inject(FormBuilder);
   private router = inject(Router);
-  user = jwtDecode<DecodedJWT>(localStorage["auth_token"]);
+  user = jwtDecode<DecodedJWT>(localStorage['auth_token']);
   id = history.state?.service_id;
   servicename = history.state?.name;
   urgency = history.state?.urgency;
@@ -23,25 +23,25 @@ export class CreateTicket {
 
   isLoading = signal(false);
   createTicketForm = this.fb.group({
-    title: ["", [Validators.required]],
-    desc: ["", [Validators.required]],
-    urgency: [this.urgency ?? "LOW", [Validators.required]],
+    title: ['', [Validators.required]],
+    desc: ['', [Validators.required]],
+    urgency: [this.urgency ?? 'LOW', [Validators.required]],
   });
   async onSubmit() {
     this.isLoading = signal(true);
     if (this.createTicketForm.invalid) {
-      this.errorText.set("All inputs are required");
+      this.errorText.set('All inputs are required');
       this.isLoading.set(false);
       return;
     }
 
     const formData = this.createTicketForm.value;
     try {
-      const response = await fetch("api/tickets", {
-        method: "POST",
+      const response = await fetch('api/tickets', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-          Authorization: `Bearer ${localStorage["auth_token"]}`,
+          'Content-Type': 'application/json; charset=UTF-8',
+          Authorization: `Bearer ${localStorage['auth_token']}`,
         },
         body: JSON.stringify({
           clientID: this.user.id,
@@ -55,13 +55,13 @@ export class CreateTicket {
         kickOut(this.router);
       }
       if (!response.ok) {
-        this.errorText.set("Failure during creation!");
+        this.errorText.set('Failure during creation!');
         return;
       }
 
-      this.router.navigate(["dashboard"]);
+      this.router.navigate(['dashboard']);
     } catch (error) {
-      this.errorText.set("Failure during creation!");
+      this.errorText.set('Failure during creation!');
     } finally {
       this.isLoading.set(false);
     }

@@ -1,18 +1,18 @@
-import { Component, input } from "@angular/core";
-import { UnixTimeConverterPipe } from "../../../../pipes/unix-time-converter-pipe";
+import { Component, input } from '@angular/core';
+import { UnixTimeConverterPipe } from '../../../../pipes/unix-time-converter-pipe';
 
 export interface NewsEntry {
-  ticketName: string;
-  newStatus: string;
+  ticket_name: string;
+  new_status: string;
   notes: string;
-  updatedAt: number;
+  updated_at: number;
 }
 
 @Component({
   imports: [UnixTimeConverterPipe],
-  selector: "app-inbox-list",
-  styleUrl: "./inbox-list.css",
-  templateUrl: "inbox-list.html",
+  selector: 'app-inbox-list',
+  styleUrl: './inbox-list.css',
+  templateUrl: 'inbox-list.html',
 })
 export class InboxList {
   entries = input<NewsEntry[]>([]);
