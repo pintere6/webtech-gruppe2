@@ -1,0 +1,52 @@
+
+.filter-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    cursor: pointer;
+    border: 1px solid silver;
+    border-radius: 6px;
+    background: white;
+}
+
+.filter-content {
+    position: static;
+    width: fit-content;
+    padding: 15px;
+    background: white;
+    border: 1px solid silver;
+    border-radius: 6px;
+}
+ :host ::ng-deep .filter-content .filterbtn {
+  background-color: cyan;
+  border: none;
+  padding: 5px;
+  font-size: small;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+  
+}
+ :host ::ng-deep .filter-content .filterbtn:hover {
+  background-color: darkcyan;
+  
+}
+:host ::ng-deep .filter-content label {
+    display: inline-flex; 
+    margin-right: 15px;    
+    margin-bottom: 5px;   
+    align-items: center;
+    gap: 5px;
+}
+:host ::ng-deep .toggle {
+    width: 22px;
+    border-radius: 11px;
+    cursor: pointer;
+}
+
+:host ::ng-deep .toggle:checked {
+    background: #00bcd4;
+}
+

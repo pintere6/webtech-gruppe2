@@ -39,6 +39,7 @@ button {
     border: none;
     border-radius: 5px;
     background-color: cyan;
+    cursor: pointer;
 }
 
 button:hover {

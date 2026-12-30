@@ -1,22 +1,94 @@
 <div>
-    <h2>Services</h2>
-    <button>Filter</button>
+    <h2>My Tickets</h2>
+
+    <app-filter>
+        <label>
+            Search:
+            <input type="search" [(ngModel)]="searchT" />
+        </label>
+        <label>
+            Status:
+            <select [(ngModel)]="state">
+                <option value="">All</option>
+                @for (item of states(); track item.id) {
+                <option [value]="item.value">{{ item.value }}</option>
+                }
+            </select>
+        </label>
+        <label>
+            Priority:
+            <select [(ngModel)]="priority">
+                <option value="">All</option>
+                @for (item of priorities(); track item.id) {
+                <option [value]="item.value">{{ item.value }}</option>
+                }
+            </select>
+        </label>
+        <br>
+        <button class="filterbtn" (click)="applyTicketFilters()">Filter/Search</button>
+        <button class="filterbtn" (click)="resetTicketFilters()">Reset</button>
+    </app-filter>
+
     <div>
-@if(services().length !==0) {
-<app-horizontal-list [items]="services()"/>
-} @else {
-    <h3>No Services found!</h3>
-}</div>
+        @if (tickets().length !== 0) {
+        <app-horizontal-list [items]="tickets()" />
+        } @else {
+        <p class="errortext">No tickets found</p>
+        }
+    </div>
 </div>
 
 <div>
-    <h2>My Tickets</h2>
-        <button>Filter</button>
+    <h2>Services</h2>
+
+    <app-filter>
+        <label>
+            Search:
+            <input type="search" [(ngModel)]="searchS" />
+        </label>
+        <label>
+            Category:
+            <select [(ngModel)]="category">
+                <option value="">All</option>
+                @for (item of categories(); track item.id) {
+                <option [value]="item.title">{{ item.title }}</option>
+                }
+            </select>
+        </label>
+        <label>
+            Minimum rating:
+            <select [(ngModel)]="minRating">
+                <option value="">Any</option>
+                <option value="1">1+</option>
+                <option value="2">2+</option>
+                <option value="3">3+</option>
+                <option value="4">4+</option>
+                <option value="5">5</option>
+            </select>
+        </label>
+        <label>
+            Minimum price:
+            <input type="number" min="0" [(ngModel)]="minPrice" /> <!--  inputs like "a" are "" -->
+        </label>
+        <br>
+        <label>
+            Maximum price:
+            <input type="number" min="0" [(ngModel)]="maxPrice" />
+        </label>
+        <label>
+            Availability: 
+            <input id="myToggle" class="toggle" type="checkbox" [(ngModel)]="available" role="switch" />
+            {{ available ? "All" : "Only Available" }}
+        </label>
+        <br>
+        <button class="filterbtn" (click)="applyServiceFilters()">Filter/Search</button>
+        <button class="filterbtn" (click)="resetServiceFilters()">Reset</button>
+    </app-filter>
 
     <div>
-@if(tickets().length !==0) {
-<app-horizontal-list [items]="tickets()"/>
-} @else {
-    <h3>No tickets found!</h3>
-}</div>
-</div>
+        @if (services().length !== 0) {
+        <app-horizontal-list [items]="services()" />
+        } @else {
+        <p class="errortext">No services found</p>
+        }
+    </div>

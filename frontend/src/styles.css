@@ -85,6 +85,7 @@ form button {
   border-radius: 5px;
   font-weight: bold;
   margin-bottom: 10px;
+  cursor: pointer;
 }
 
 form span {
@@ -106,3 +107,5 @@ button:hover {
 #back:hover {
   background-color: gray;
 }
+
+
