@@ -95,6 +95,10 @@ router.post('/ratings/:service', authenticateToken, async (req, res) => {
         return res.status(201).json({message: 'success'});
 
     } catch (error) {
+        if(error.code ==23505) {
+            return res.status(409).json({error: 'Rating already exists for this service and client.'});
+
+        }
         return res.status(500).json({error: 'Internal server error'});
     }
 

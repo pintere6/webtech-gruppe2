@@ -20,7 +20,7 @@
             </span>
              <span class='label'>Average Rating</span>
             <span class='value'>
-                <span class='badge'>{{ current.data!.value.average_rating }}</span>
+                <span class='badge' >{{ current.data!.value.average_rating?.toFixed(2) }}</span>
             </span>
             <span class='label'>Price</span>
             <span class='value price'>{{ current.data!.value.price }} €</span>
@@ -75,16 +75,24 @@
         @if (current.data!.value.status === 'NEW' || current.data!.value.status === 'RESOLVED' && current.role ===
         'CLIENT') {
         <label class='reason-field'>
+            @if(current.data!.value.status === 'NEW') {
+                Reason for closing
+            } @else{
             Reason for closing/reopening
+
+            }
             <textarea #notes rows='3' placeholder='Enter a reason'></textarea>
             <p class='errortext'>{{failureText()}}</p>
         </label>
         <div class='popup-footer'>
             <button class='btn cancel' (click)='cancel(current, notes.value)'>Closing</button>
+            @if (current.data!.value.status === 'RESOLVED') {
             <button (click)='ticketReopen()' class='reopenbtn'>Reopen</button>
+    <button (click)='rating.open(current.data!.value)'>Rating</button>
+            }
             <button class='btn history'
                 (click)='history(current.data?.value.id,current.data?.value.title )'>History</button>
-
+<app-rating #rating />
         </div>
         } @else {
         <div class='popup-footer'>

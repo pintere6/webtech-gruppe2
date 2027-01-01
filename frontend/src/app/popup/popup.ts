@@ -13,9 +13,10 @@ import { jwtDecode } from 'jwt-decode';
 
 import { DecodedJWT } from '../util/DecodedToken';
 import { kickOut } from '../util/kick';
+import { Rating } from './rating/rating';
 
 @Component({
-  imports: [UnixTimeConverterPipe],
+  imports: [UnixTimeConverterPipe, Rating],
   selector: 'app-popup',
   styleUrl: './popup.css',
   templateUrl: './popup.html',
