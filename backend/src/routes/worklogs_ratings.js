@@ -2,7 +2,22 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 const authenticateToken = require('../middlewares/auth');
+function validateRatingBody(body, serviceID, clientID) {
+    const { rating, message } = body;
+    let errors = [];
 
+    if (rating === undefined) errors.push('Missing rating');
+    if (message === undefined) errors.push('Missing message');
+    if (serviceID === undefined) errors.push('Missing serviceID');
+    if (clientID === undefined) errors.push('Missing clientID');
+
+    if (!Number.isInteger(Number(rating)) || rating > 5 || rating < 1) errors.push('Rating must be an integer 1-5');
+    if (typeof message !== 'string') errors.push('Message must be a string');
+    if (!Number.isInteger(Number(serviceID)) || serviceID < 0) errors.push('serviceID must be a non-negative integer');
+    if (!Number.isInteger(Number(clientID)) || clientID < 0) errors.push('clientID must be a non-negative integer');
+
+    return errors;
+}
 function validateWorklogBody(body) {
     const { ticketID, timeSpent, material } = body;
     let errors = [];
@@ -17,6 +32,58 @@ function validateWorklogBody(body) {
 
     return errors;
 }
+// create rating
+router.get('/ratings/:service', authenticateToken, async (req, res) => {
+    if (req.user.role !== 'CLIENT') {
+        return res.status(403).json({error: 'Access denied!'});
+    }
+    try {
+
+        const response =await pool.query(
+            `SELECT * FROM rating WHERE service_id = $1 and client_id = $2`,
+             [req.params.service, req.user.id ]
+        );
+    
+
+        return res.status(201).json(response.rows[0]);
+
+    } catch (error) {
+     
+        return res.status(500).json({error: 'Internal server error'});
+    }
+
+});
+// create rating
+router.post('/ratings/:service', authenticateToken, async (req, res) => {
+    if (req.user.role !== 'CLIENT') {
+        return res.status(403).json({error: 'Access denied!'});
+    }
+
+    const errors = validateRatingBody(req.body, req.params.service, req.user.id);
+    if (errors.length > 0) {
+        return res.status(400).json({error: errors});
+    }
+
+    const { rating, message } = req.body;
+
+    try {
+        await pool.query(
+            `INSERT INTO rating (service_id, client_id, rating, message)
+            VALUES ($1, $2, $3, $4);`,
+            [req.params.service, req.user.id, rating, message]
+        );
+
+        return res.status(201).json({message: 'success'});
+
+    } catch (error) {
+        if(error.code ==23505) {
+            return res.status(409).json({error: 'Rating already exists for this service and client.'});
+
+        }
+        return res.status(500).json({error: 'Internal server error'});
+    }
+
+});
 
 // create work log
 router.post('/worklogs', authenticateToken, async (req, res) => {
@@ -55,54 +122,6 @@ router.post('/worklogs', authenticateToken, async (req, res) => {
 
 });
 
-function validateRatingBody(body, serviceID, clientID) {
-    const { rating, message } = body;
-    let errors = [];
-
-    if (rating === undefined) errors.push('Missing rating');
-    if (message === undefined) errors.push('Missing message');
-    if (serviceID === undefined) errors.push('Missing serviceID');
-    if (clientID === undefined) errors.push('Missing clientID');
-
-    if (!Number.isInteger(Number(rating)) || rating > 5 || rating < 1) errors.push('Rating must be an integer 1-5');
-    if (typeof message !== 'string') errors.push('Message must be a string');
-    if (!Number.isInteger(Number(serviceID)) || serviceID < 0) errors.push('serviceID must be a non-negative integer');
-    if (!Number.isInteger(Number(clientID)) || clientID < 0) errors.push('clientID must be a non-negative integer');
-
-    return errors;
-}
-
-// create rating
-router.post('/ratings/:service', authenticateToken, async (req, res) => {
-    if (req.user.role !== 'CLIENT') {
-        return res.status(403).json({error: 'Access denied!'});
-    }
-
-    const errors = validateRatingBody(req.body, req.params.service, req.user.id);
-    if (errors.length > 0) {
-        return res.status(400).json({error: errors});
-    }
-
-    const { rating, message } = req.body;
-
-    try {
-        await pool.query(
-            `INSERT INTO rating (service_id, client_id, rating, message)
-            VALUES ($1, $2, $3, $4);`,
-            [req.params.service, req.user.id, rating, message]
-        );
-
-        return res.status(201).json({message: 'success'});
-
-    } catch (error) {
-        if(error.code ==23505) {
-            return res.status(409).json({error: 'Rating already exists for this service and client.'});
-
-        }
-        return res.status(500).json({error: 'Internal server error'});
-    }
-
-});
 
 // update work log
 router.put('/worklogs', authenticateToken, async (req, res) => {
