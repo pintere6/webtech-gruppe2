@@ -36,7 +36,7 @@ export class Popup {
   }
 
   private refresh() {
-    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
       this.router.navigate(['dashboard']);
     });
   }
@@ -44,7 +44,6 @@ export class Popup {
   close() {
     this.dialog().nativeElement.close();
     this.selectedItem.set(null);
-    this.refresh();
   }
  async fetchRatings()  {
   if(this.selectedItem()?.data?.type == 'service') {
@@ -70,6 +69,7 @@ export class Popup {
         {
           method: 'PATCH',
           headers: {
+          
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage['auth_token']}`,
           },
@@ -129,6 +129,7 @@ export class Popup {
     this.failureText.set('');
     const item = this.selectedItem();
 
+  
     if (!item || item.data?.type !== 'ticket') {
       throw new Error('Not a ticket');
     }
@@ -140,6 +141,7 @@ export class Popup {
       this.showMissingNotes.set(true);
       this.failureText.set('Please enter a reopening reason!')
       throw new Error('Missing notes');
+
     }
     this.showMissingNotes.set(false);
 
@@ -202,3 +204,4 @@ export class Popup {
     this.router.navigate([`/worklog/${ticketID}`]);
   }
 }
+  

@@ -99,7 +99,7 @@ export class Rating {
         const error = await response.json();
         return this.failureText.set(error.error);
       }
-      this.close();
+      this.close(true);
     } catch (error) {
       console.log(error);
     }
@@ -130,12 +130,19 @@ export class Rating {
         const error = await response.json();
         return this.failureText.set(error.error);
       }
-      this.close();
+      this.close(true);
     } catch (error) {
       console.log(error);
     }
   }
-  close() {
+  close(submit: boolean) {
+
     this.dialog().nativeElement.close();
+    if(submit) {
+         this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+      this.router.navigate(['dashboard']);
+  })
+    }
+ 
   }
 }
