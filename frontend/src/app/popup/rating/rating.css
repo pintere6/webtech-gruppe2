@@ -93,7 +93,7 @@
 .star-rating label:hover,
 .star-rating label:hover~label,
 .star-rating input:checked~label {
-    color: #f5b301;
+    color: goldenrod;
 }
 
 textarea {

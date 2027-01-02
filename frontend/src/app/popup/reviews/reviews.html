@@ -1,0 +1,24 @@
+    <section class='reviews'>
+      <div class='review-list'>
+        @for (item of reviews(); track item.ticket_id) {
+          <article class='review-card'>
+            <div class='review-card-header'>
+              <div class='review-content'>
+                <div>
+                  <span class='ticket-label'>Ticket #{{ item.ticket_id }} </span>
+                  <time>{{ item.created_at | formatUnixTime }}</time>
+                </div>
+              </div>
+
+              <div class='star-rating' >
+                @for (star of stars; track star) {
+                  <span [class.filled]='star <= item.rating'>&#9733;</span>
+                }
+              </div>
+            </div>
+
+            <p class='review-message'>{{ item.message }}</p>
+          </article>
+        }
+      </div>
+    </section>
