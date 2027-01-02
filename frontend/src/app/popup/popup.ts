@@ -43,6 +43,7 @@ export class Popup {
   close() {
     this.dialog().nativeElement.close();
     this.selectedItem.set(null);
+    this.refresh();
   }
   async cancel(item: ListItem, reason: string) {
     this.failureText.set('');

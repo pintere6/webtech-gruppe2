@@ -44,22 +44,26 @@ export class Rating {
   async getRating() {
     this.failureText.set('');
     try {
-      const response = await fetch(
-        `/api/ratings/${this.selectedItem()?.service_id}`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage['auth_token']}`,
-          },
+      const response = await fetch(`/api/ratings/${this.selectedItem()?.id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage['auth_token']}`,
         },
-      );
+      });
 
       if (response.status === 401) {
         return kickOut(this.router);
       }
-      const rating = await response.json();
-      return rating;
+      if (response.ok) {
+        const rating = await response.json();
+        return rating;
+      } else {
+        return {
+          message: '',
+          rating: 0,
+        };
+      }
     } catch (error) {
       console.log(error);
     }
@@ -82,9 +86,8 @@ export class Rating {
           },
           body: JSON.stringify({
             message: this.message()?.nativeElement.value,
-            rating: this.selectedRating,
-            clientID: this.selectedItem()?.client_id,
-            serviceID: this.selectedItem()?.service_id,
+            rating: this.selectedRating(),
+            ticketID: this.selectedItem()?.id,
           }),
         },
       );
@@ -102,7 +105,35 @@ export class Rating {
     }
   }
   async updateRating() {
+    this.failureText.set('');
+    if (!this.message()?.nativeElement.value.trim()) {
+      this.failureText.set('Please enter a review for rating!');
+      return;
+    }
+    try {
+      const response = await fetch(`/api/ratings/${this.selectedItem()?.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage['auth_token']}`,
+        },
+        body: JSON.stringify({
+          message: this.message()?.nativeElement.value,
+          rating: this.selectedRating(),
+        }),
+      });
 
+      if (response.status === 401) {
+        return kickOut(this.router);
+      }
+      if (response.status === 409) {
+        const error = await response.json();
+        return this.failureText.set(error.error);
+      }
+      this.close();
+    } catch (error) {
+      console.log(error);
+    }
   }
   close() {
     this.dialog().nativeElement.close();

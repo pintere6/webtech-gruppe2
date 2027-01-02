@@ -21,7 +21,7 @@
     <p class='errortext'>{{failureText()}}</p>
 
     <div class='popup-footer'>
-      @if(!ratingS()) {
+      @if(ratingS()?.rating==0) {
               <button class='btn cancel' (click)='submitRating()'>Submit Rating</button>
 
       } @else {
