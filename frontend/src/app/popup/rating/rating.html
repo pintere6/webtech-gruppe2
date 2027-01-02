@@ -1,0 +1,36 @@
+<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css'> 
+<dialog #rating class='popup-container'>
+  <div class='popup-header'>
+    <h2>Rating for '{{ selectedItem()?.title }}'</h2>
+
+    <button class='X' (click)='close(false)'>x</button>
+  </div>
+  <div class='popup-body'>
+    <label class='review'>
+      Review:
+      <textarea #notes rows='3' placeholder='Enter a review'></textarea>
+    </label>
+    Rating:<form>
+      <div class='star-rating'>
+        @for (star of stars; track star) {
+        <input type='radio' name='rating' [id]="'star' + star" [value]='star' [(ngModel)]='selectedRating'>
+        <label [for]="'star' + star" class='fa fa-star'></label>
+        }
+      </div>
+    </form>
+    <p class='errortext'>{{failureText()}}</p>
+
+    <div class='popup-footer'>
+      @if(ratingS()?.rating==0) {
+              <button class='btn cancel' (click)='submitRating()'>Submit Rating</button>
+
+      } @else {
+                      <button class='btn cancel' (click)='updateRating()'>Update Rating</button>
+
+      }
+    </div>
+  </div>
+
+
+
+</dialog>

@@ -144,10 +144,11 @@ CREATE TABLE work_log (
 CREATE TABLE rating (
     service_id INT NOT NULL,
     client_id INT NOT NULL,
+    ticket_id INT NOT NULL,
     rating INT NOT NULL check (rating >= 1 and rating <= 5),
     message TEXT,
     created_at BIGINT NOT NULL DEFAULT (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT,
-    PRIMARY KEY (service_id, client_id),
+    PRIMARY KEY (service_id, client_id, ticket_id),
     CONSTRAINT fk_rating_service
         FOREIGN KEY (service_id)
         REFERENCES service (id)
@@ -155,7 +156,11 @@ CREATE TABLE rating (
     CONSTRAINT fk_rating_client
         FOREIGN KEY (client_id)
         REFERENCES users (id)
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT fk_rating_ticket
+        FOREIGN KEY (ticket_id)
+        REFERENCES ticket (id)
+        ON DELETE SET NULL
 );
 -- 1. address
 INSERT INTO address (country, province, plz, city, street, house_nr, room_nr, floor) VALUES
@@ -249,6 +254,6 @@ INSERT INTO work_log (ticket_id, time_spent, material) VALUES
 (2, 5, 'One type B replacement filter and 500 ml of R32 refrigerant.');
 
 -- 10. rating (Client id = 1 bewertet beide Services)
-INSERT INTO rating (service_id, client_id, rating, message) VALUES
-(1, 1, 4, 'Very quick response; the issue is already being actively investigated.'),
-(2, 1, 5, 'Excellent service! The technician arrived on time and everything is working perfectly again.');
+INSERT INTO rating (ticket_id, service_id, client_id, rating, message) VALUES
+(1,1, 1, 4, 'Very quick response; the issue is already being actively investigated.'),
+(2,2, 1, 5, 'Excellent service! The technician arrived on time and everything is working perfectly again.');

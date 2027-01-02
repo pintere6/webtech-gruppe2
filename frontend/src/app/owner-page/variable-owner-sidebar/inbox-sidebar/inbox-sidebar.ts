@@ -30,7 +30,6 @@ export class InboxSidebar implements OnInit {
     }
 
     const entries = await response.json();
-    console.log(entries)
 
     return entries;
   }

@@ -18,21 +18,28 @@
             <span class='value'>
                 <span class='badge'>{{ current.data!.value.priority }}</span>
             </span>
-             <span class='label'>Average Rating</span>
+            <span class='label'>Average Rating</span>
             <span class='value'>
-                <span class='badge'>{{ current.data!.value.average_rating }}</span>
+                <span class='badge'>{{ current.data!.value.average_rating?.toFixed(2) }}</span>
+
             </span>
             <span class='label'>Price</span>
             <span class='value price'>{{ current.data!.value.price }} €</span>
             <span class='label'>Created at</span>
             <span class='value'>{{ current.data!.value.created_at | formatUnixTime }}</span>
         </div>
+
+
         @if (current.role === 'CLIENT') {
         <div class='popup-footer'>
             <button class='btn request'
                 (click)='createTicket(current.data!.value.id,current.data!.value.name, current.data!.value.priority )'>Request</button>
         </div>
         }
+        <div>
+            <app-reviews [reviews]='reviews()' />
+            
+        </div>
         } @else {
         <!-- manager -->
         }
@@ -63,7 +70,8 @@
             <span class='label'>Closing Reason</span>
             <span class='value'>{{ current.data!.value.reason }}</span>
             }
-            @if(current.data!.value.resolve_summary !== null && (current.data!.value.status === 'RESOLVED' ||current.data!.value.status === 'CLOSED')) {
+            @if(current.data!.value.resolve_summary !== null && (current.data!.value.status === 'RESOLVED'
+            ||current.data!.value.status === 'CLOSED')) {
             <span class='label'>Resolve Summary</span>
             <span class='value'>{{ current.data!.value.resolve_summary }}</span>
             }
@@ -75,16 +83,25 @@
         @if (current.data!.value.status === 'NEW' || current.data!.value.status === 'RESOLVED' && current.role ===
         'CLIENT') {
         <label class='reason-field'>
+            @if(current.data!.value.status === 'NEW') {
+            Reason for closing
+            } @else{
             Reason for closing/reopening
+
+
+            }
             <textarea #notes rows='3' placeholder='Enter a reason'></textarea>
             <p class='errortext'>{{failureText()}}</p>
         </label>
         <div class='popup-footer'>
             <button class='btn cancel' (click)='cancel(current, notes.value)'>Closing</button>
+            @if (current.data!.value.status === 'RESOLVED') {
             <button (click)='ticketReopen()' class='reopenbtn'>Reopen</button>
+            <button (click)='rating.open(current.data!.value)'>Rating</button>
+            }
             <button class='btn history'
                 (click)='history(current.data?.value.id,current.data?.value.title )'>History</button>
-
+            <app-rating #rating />
         </div>
         } @else {
         <div class='popup-footer'>
@@ -110,7 +127,8 @@
             <span class='label'>Closing Reason</span>
             <span class='value'>{{ current.data!.value.reason }}</span>
             }
-            @if(current.data!.value.resolve_summary !== null && (current.data!.value.status === 'RESOLVED' ||current.data!.value.status === 'CLOSED')) {
+            @if(current.data!.value.resolve_summary !== null && (current.data!.value.status === 'RESOLVED'
+            ||current.data!.value.status === 'CLOSED')) {
             <span class='label'>Resolve Summary</span>
             <span class='value'>{{ current.data!.value.resolve_summary }}</span>
             }

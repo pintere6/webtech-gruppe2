@@ -9,13 +9,13 @@ import {
 import { ListItem } from '../util/ListItem';
 import { UnixTimeConverterPipe } from '../pipes/unix-time-converter-pipe';
 import { Router } from '@angular/router';
-import { jwtDecode } from 'jwt-decode';
+import { Reviews } from './reviews/reviews';
 
-import { DecodedJWT } from '../util/DecodedToken';
 import { kickOut } from '../util/kick';
+import { Rating } from './rating/rating';
 
 @Component({
-  imports: [UnixTimeConverterPipe],
+  imports: [UnixTimeConverterPipe, Rating, Reviews],
   selector: 'app-popup',
   styleUrl: './popup.css',
   templateUrl: './popup.html',
@@ -27,14 +27,16 @@ export class Popup {
   selectedItem = signal<(ListItem & { service_category?: any }) | null>(null);
   ticketNotes = viewChild<ElementRef<HTMLTextAreaElement>>('notes');
   showMissingNotes = signal(false);
+  reviews = signal<{ticket_id: number,message:string, rating: number, created_at:number}[]>([]);
 
   async open(item: ListItem) {
     this.dialog().nativeElement.showModal();
     this.selectedItem.set(item);
+    this.reviews.set(await this.fetchRatings());
   }
 
   private refresh() {
-    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
       this.router.navigate(['dashboard']);
     });
   }
@@ -43,6 +45,18 @@ export class Popup {
     this.dialog().nativeElement.close();
     this.selectedItem.set(null);
   }
+ async fetchRatings()  {
+  if(this.selectedItem()?.data?.type == 'service') {
+     const response = await fetch(
+       `/api/ratings/service/${this.selectedItem()?.data?.value.id}`,
+       { headers: { Authorization: `Bearer ${localStorage['auth_token']}` } }
+     );
+     if (response.status === 401) {
+       kickOut(this.router);
+     }
+     const ratings = await response.json();
+     return ratings;
+   }}
   async cancel(item: ListItem, reason: string) {
     this.failureText.set('');
     if (!reason.trim()) {
@@ -55,6 +69,7 @@ export class Popup {
         {
           method: 'PATCH',
           headers: {
+          
             'Content-Type': 'application/json',
             Authorization: `Bearer ${localStorage['auth_token']}`,
           },
@@ -114,6 +129,7 @@ export class Popup {
     this.failureText.set('');
     const item = this.selectedItem();
 
+  
     if (!item || item.data?.type !== 'ticket') {
       throw new Error('Not a ticket');
     }
@@ -125,6 +141,7 @@ export class Popup {
       this.showMissingNotes.set(true);
       this.failureText.set('Please enter a reopening reason!')
       throw new Error('Missing notes');
+
     }
     this.showMissingNotes.set(false);
 
@@ -187,3 +204,4 @@ export class Popup {
     this.router.navigate([`/worklog/${ticketID}`]);
   }
 }
+  
